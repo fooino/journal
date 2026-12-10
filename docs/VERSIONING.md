@@ -5,7 +5,7 @@
 - **0.x** — active development. The data model and UX may change. Changes must still be data-preserving whenever possible.
 - **1.0.0** — the deliberately frozen, stable daily-driver release. After 1.0, existing trade data must not be lost or silently altered by an upgrade.
 
-The current version is displayed in the sidebar and comes from `APP_VERSION` (`config('app.version')`). The current release is **0.2.0**.
+The current version is displayed in the sidebar and comes from `APP_VERSION` (`config('app.version')`). The current release is **0.2.1**.
 
 ## Non-negotiables
 

@@ -17,7 +17,7 @@ The project runs on localhost and is not a SaaS. There is no registration, no pa
 
 > **Vibe-coded by AI agents**, directed, reviewed and owned by Sajad Sholi.
 
-Current version: **0.2.0** (pre-1.0, actively evolving).
+Current version: **0.2.1** (pre-1.0, actively evolving).
 
 ---
 

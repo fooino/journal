@@ -2,6 +2,13 @@
 
 All notable changes to this journal are recorded here. The project follows semantic versioning, with the 1.0 release reserved for the stable data model.
 
+## [0.2.1] - 2026-12-10
+
+### Fixed
+
+- Calendar day cells now show daily R totals in addition to net P&L and position counts.
+- Refreshing the news calendar from the timeline now redraws the chart immediately.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

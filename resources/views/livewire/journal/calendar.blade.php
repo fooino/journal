@@ -25,7 +25,7 @@
         <x-ui.stat
             label="Monthly net"
             :value="$currency.' '.$monthlyNet->format(precision: 2)"
-            :hint="$greenDays.' green days · '.$redDays.' red days'"
+            :hint="$monthlyR->format(precision: 2).'R · '.$greenDays.' green days · '.$redDays.' red days'"
             :tone="$monthlyNet->isPositive() ? 'positive' : ($monthlyNet->isNegative() ? 'negative' : 'neutral')"
             icon="chart"
         />
@@ -97,6 +97,9 @@
 
                                 @if ($hasNet)
                                     <p class="tabular mt-4 text-[11px] font-semibold {{ $net->isPositive() ? 'text-positive' : 'text-negative' }}">{{ $net->format(precision: 2) }}</p>
+                                @endif
+                                @if ($day['r']->isPositive() || $day['r']->isNegative())
+                                    <p class="tabular text-[9px] {{ $day['r']->isPositive() ? 'text-positive/80' : 'text-negative/80' }}">{{ $day['r']->format(precision: 2) }}R</p>
                                 @endif
 
                                 <div class="absolute bottom-2 left-2 flex items-center gap-2 text-[9px] text-faint">

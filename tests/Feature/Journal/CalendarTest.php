@@ -29,7 +29,8 @@ test('the calendar renders and saves a daily journal', function (): void {
         ->assertOk()
         ->assertSee('Calendar')
         ->assertSee('December 2026')
-        ->assertSee('100.00');
+        ->assertSee('100.00')
+        ->assertSee('2.00R');
 
     Livewire::test(Calendar::class)
         ->set('month', '2026-12')

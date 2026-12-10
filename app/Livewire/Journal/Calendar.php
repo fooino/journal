@@ -189,6 +189,7 @@ final class Calendar extends Component
 
         $days = [];
         $monthlyNet = Decimal::zero();
+        $monthlyR = Decimal::zero();
         $monthlyPositions = 0;
         $monthlyCloses = 0;
         $greenDays = 0;
@@ -201,10 +202,12 @@ final class Calendar extends Component
             $openGroup = $openedByDate->get($key, collect());
             $closedGroup = $closedByDate->get($key, collect());
             $net = $this->sumNet(rows: $closedGroup);
+            $r = $this->sumR(rows: $closedGroup);
             $isInMonth = $date->month === $monthStart->month && $date->year === $monthStart->year;
 
             if ($isInMonth) {
                 $monthlyNet = $monthlyNet->add($net);
+                $monthlyR = $monthlyR->add($r);
                 $monthlyPositions += $openGroup->count();
                 $monthlyCloses += $closedGroup->count();
 
@@ -229,6 +232,7 @@ final class Calendar extends Component
                 'in_month' => $isInMonth,
                 'is_today' => $date->isToday(),
                 'net' => $net,
+                'r' => $r,
                 'positions' => $openGroup->count(),
                 'closes' => $closedGroup->count(),
                 'has_journal' => $journals->has($key),
@@ -265,6 +269,7 @@ final class Calendar extends Component
             'weeks' => array_chunk($days, 7),
             'monthLabel' => $monthStart->format('F Y'),
             'monthlyNet' => $monthlyNet,
+            'monthlyR' => $monthlyR,
             'monthlyPositions' => $monthlyPositions,
             'monthlyCloses' => $monthlyCloses,
             'greenDays' => $greenDays,
@@ -287,6 +292,19 @@ final class Calendar extends Component
     {
         return $rows->reduce(
             callback: static fn (Decimal $carry, Trade $trade): Decimal => $carry->add($trade->net_pnl ?? Decimal::zero()),
+            initial: Decimal::zero(),
+        );
+    }
+
+    /**
+     * Sum R multiples of trades closed in a local day.
+     *
+     * @param  Collection<int, Trade>  $rows
+     */
+    private function sumR(Collection $rows): Decimal
+    {
+        return $rows->reduce(
+            callback: static fn (Decimal $carry, Trade $trade): Decimal => $carry->add($trade->r_multiple ?? Decimal::zero()),
             initial: Decimal::zero(),
         );
     }

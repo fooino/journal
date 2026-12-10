@@ -80,6 +80,10 @@ final class Timeline extends Component
             $sync->execute();
             $this->lastSyncedAt = $sync->lastSyncedAt()?->setTimezone(app(TimezoneContext::class)->get())->format('M j, H:i');
             $this->newsError = null;
+
+            if (! app()->runningUnitTests()) {
+                $this->dispatch('timeline:render', data: $this->timelinePayload());
+            }
         } catch (Throwable $exception) {
             $this->newsError = $exception->getMessage();
         }
