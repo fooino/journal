@@ -101,3 +101,38 @@ Audit envelope for statement imports: source, original filename, status, account
 ## Why both initial and current values?
 
 The journal is designed to compare **the plan** with **the intervention**. `initial_stop_loss` is the denominator of R and the basis for risk. `current_stop_loss` and the adjustment timeline describe what actually happened. Moving a stop to break-even does not rewrite history.
+
+## Daily journal
+
+`daily_journals` stores one row per local calendar date:
+
+- `journal_date` — unique local date (`YYYY-MM-DD`).
+- `pre_session_notes` — plan, bias, levels, news expectations.
+- `post_session_notes` — review, discipline, lessons.
+- `market_notes` — context and surprises.
+
+The calendar groups positions by local **entry** date and realized P&L by local **close** date. The user's timezone is request-scoped, not stored.
+
+## Emotions
+
+`emotions` is a shared vocabulary (calm, confident, FOMO, greedy, fearful, revengeful, tired, …). `trade_emotions` links a trade to an emotion with a `phase`:
+
+- `before` — recorded at entry;
+- `after` — recorded after close.
+
+The composite primary key is `(trade_id, emotion_id, phase)`. Emotions are deliberately separate from tags: tags remain free-form context/mistakes, while emotions are normalized and reportable.
+
+## Economic events
+
+`economic_events` stores high-impact scheduled events:
+
+| Column | Notes |
+|---|---|
+| `source`, `external_id` | Unique pair; idempotent sync |
+| `title`, `currency` | Event label and affected currency |
+| `impact` | Currently only `high` is persisted |
+| `scheduled_at` | UTC datetime |
+| `actual`, `forecast`, `previous`, `unit` | Display values |
+| `raw` | Provider payload for troubleshooting |
+
+The table is filled by `news:sync` and read by the timeline. It is not part of the trading result calculation.

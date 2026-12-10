@@ -6,6 +6,7 @@ namespace App\Actions\Trades;
 
 use App\Domain\Data\TradeData;
 use App\Domain\Exceptions\InvalidTradeException;
+use App\Domain\Services\SyncTradeEmotions;
 use App\Domain\Services\SyncTradeTags;
 use App\Domain\Services\TradePlanningService;
 use App\Domain\Services\TradePlanValidator;
@@ -20,6 +21,7 @@ final readonly class UpdateTradeAction
         private TradePlanValidator $planValidator,
         private TradePlanningService $planningService,
         private SyncTradeTags $syncTradeTags,
+        private SyncTradeEmotions $syncTradeEmotions,
         private RecalculateTradeResultAction $recalculateTradeResult,
     ) {}
 
@@ -105,6 +107,7 @@ final readonly class UpdateTradeAction
             $locked->save();
 
             $this->syncTradeTags->execute(trade: $locked, tagIds: $data->tagIds);
+            $this->syncTradeEmotions->execute(trade: $locked, beforeIds: $data->emotionIdsBefore, afterIds: $data->emotionIdsAfter);
 
             $locked = $this->recalculateTradeResult->execute(trade: $locked);
 

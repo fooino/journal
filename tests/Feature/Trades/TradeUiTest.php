@@ -11,6 +11,7 @@ use App\Enums\TradeStatus;
 use App\Livewire\Trades\Form;
 use App\Livewire\Trades\Show;
 use App\Models\Account;
+use App\Models\Emotion;
 use App\Models\Symbol;
 use App\Models\Tag;
 use App\Models\Trade;
@@ -160,4 +161,26 @@ test('the trade page records a partial exit and a stop move', function (): void 
     expect($trade->exits)->toHaveCount(1)
         ->and($trade->current_stop_loss?->value())->toBe('4020')
         ->and($trade->became_risk_free_at)->not->toBeNull();
+});
+
+test('the trade form stores before and after emotions', function (): void {
+    ['account' => $account, 'symbol' => $symbol] = tradeFormContext();
+    $before = Emotion::query()->create(['name' => 'fomo']);
+    $after = Emotion::query()->create(['name' => 'relieved']);
+
+    Livewire::test(Form::class)
+        ->set('account_id', $account->id)
+        ->set('symbol_id', $symbol->id)
+        ->set('entry_price', '4020')
+        ->set('initial_stop_loss', '4010')
+        ->set('lot_size', '0.05')
+        ->set('emotion_ids_before', [$before->id])
+        ->set('emotion_ids_after', [$after->id])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $trade = Trade::query()->firstOrFail()->load('emotions');
+
+    expect($trade->emotionsBefore)->toHaveCount(1)
+        ->and($trade->emotionsAfter)->toHaveCount(1);
 });

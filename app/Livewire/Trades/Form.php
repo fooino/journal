@@ -18,6 +18,7 @@ use App\Enums\Direction;
 use App\Enums\OrderType;
 use App\Enums\TradeStatus;
 use App\Models\Account;
+use App\Models\Emotion;
 use App\Models\Symbol;
 use App\Models\Tag;
 use App\Models\Trade;
@@ -78,6 +79,15 @@ final class Form extends Component
     /** @var array<int, int> */
     public array $tag_ids = [];
 
+    /** @var array<int, int> */
+    public array $emotion_ids_before = [];
+
+    /** @var array<int, int> */
+    public array $emotion_ids_after = [];
+
+    /** @var array<int, array{id: int, name: string, color: string|null}> */
+    public array $emotions = [];
+
     /** @var array<int, TemporaryUploadedFile> */
     public array $screenshots = [];
 
@@ -105,6 +115,7 @@ final class Form extends Component
     public function mount(?Trade $trade = null): void
     {
         $this->loadLibraries();
+        $this->emotions = $this->loadEmotions();
 
         if ($trade !== null) {
             $this->tradeId = $trade->id;
@@ -127,6 +138,20 @@ final class Form extends Component
             $this->mfe_price = $trade->mfe_price?->value() ?? '';
             $this->notes = $trade->notes ?? '';
             $this->tag_ids = $trade->tags()->pluck('tags.id')->map(static fn ($id): int => (int) $id)->all();
+
+            $trade->load(relations: 'emotions');
+            $this->emotion_ids_before = $trade->emotions
+                ->filter(static fn (Emotion $emotion): bool => $emotion->phase() === 'before')
+                ->pluck('id')
+                ->map(static fn ($id): int => (int) $id)
+                ->values()
+                ->all();
+            $this->emotion_ids_after = $trade->emotions
+                ->filter(static fn (Emotion $emotion): bool => $emotion->phase() === 'after')
+                ->pluck('id')
+                ->map(static fn ($id): int => (int) $id)
+                ->values()
+                ->all();
 
             return;
         }
@@ -197,6 +222,8 @@ final class Form extends Component
             mfePrice: $this->blank($this->mfe_price) ? null : Decimal::from(value: $this->mfe_price),
             notes: $this->blank($this->notes) ? null : trim($this->notes),
             tagIds: array_values(array_map(static fn ($id): int => (int) $id, $this->tag_ids)),
+            emotionIdsBefore: array_values(array_map(static fn ($id): int => (int) $id, $this->emotion_ids_before)),
+            emotionIdsAfter: array_values(array_map(static fn ($id): int => (int) $id, $this->emotion_ids_after)),
         );
 
         try {
@@ -270,6 +297,25 @@ final class Form extends Component
         }
 
         $this->tag_ids[] = $tagId;
+    }
+
+    /**
+     * Toggle an emotion for the before or after phase.
+     */
+    public function toggleEmotion(string $phase, int $emotionId): void
+    {
+        $property = $phase === 'after' ? 'emotion_ids_after' : 'emotion_ids_before';
+
+        if (in_array($emotionId, $this->{$property}, true)) {
+            $this->{$property} = array_values(array_filter(
+                array: $this->{$property},
+                callback: static fn (int $id): bool => $id !== $emotionId,
+            ));
+
+            return;
+        }
+
+        $this->{$property}[] = $emotionId;
     }
 
     /**
@@ -368,6 +414,10 @@ final class Form extends Component
             'notes' => ['nullable', 'string', 'max:20000'],
             'tag_ids' => ['array'],
             'tag_ids.*' => ['integer', Rule::exists(table: 'tags', column: 'id')],
+            'emotion_ids_before' => ['array'],
+            'emotion_ids_before.*' => ['integer', Rule::exists(table: 'emotions', column: 'id')],
+            'emotion_ids_after' => ['array'],
+            'emotion_ids_after.*' => ['integer', Rule::exists(table: 'emotions', column: 'id')],
             'screenshots' => ['array', 'max:8'],
             'screenshots.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'exit_at_local' => [$requiresExit ? 'required' : 'nullable', 'string', 'max:19'],
@@ -453,6 +503,26 @@ final class Form extends Component
     private function blank(string $value): bool
     {
         return trim($value) === '';
+    }
+
+    /**
+     * Load the active emotion vocabulary.
+     *
+     * @return array<int, array{id: int, name: string, color: string|null}>
+     */
+    private function loadEmotions(): array
+    {
+        return Emotion::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->map(static fn (Emotion $emotion): array => [
+                'id' => $emotion->id,
+                'name' => $emotion->name,
+                'color' => $emotion->color,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

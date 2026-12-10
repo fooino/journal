@@ -2,8 +2,10 @@
     $sections = [
         'Overview' => [
             ['label' => 'Dashboard', 'icon' => 'home', 'route' => 'dashboard', 'path' => 'dashboard'],
+            ['label' => 'Calendar', 'icon' => 'calendar', 'route' => 'journal.calendar', 'path' => 'calendar'],
             ['label' => 'Trades', 'icon' => 'trades', 'route' => 'trades.index', 'path' => 'trades'],
             ['label' => 'Analytics', 'icon' => 'chart', 'route' => 'analytics.index', 'path' => 'analytics'],
+            ['label' => 'News timeline', 'icon' => 'clock', 'route' => 'analytics.timeline', 'path' => 'analytics/timeline'],
         ],
         'Library' => [
             ['label' => 'Accounts', 'icon' => 'wallet', 'route' => 'accounts.index', 'path' => 'accounts'],

@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Services\Analytics;
 
+use App\Domain\Data\BaselineComparison;
 use App\Domain\Data\BehaviorComparison;
 use App\Domain\Data\BreakdownRow;
 use App\Domain\Data\ClosedTradeRow;
+use App\Domain\Data\ConcentrationReport;
 use App\Domain\Data\DistributionBucket;
 use App\Domain\Data\EquityPoint;
+use App\Domain\Data\ExitEfficiencyPoint;
+use App\Domain\Data\ExitEfficiencyReport;
 use App\Domain\Data\ManagementSummary;
+use App\Domain\Data\MetricDelta;
 use App\Domain\Data\PerformanceReport;
 use App\Domain\Data\PerformanceSummary;
 use App\Domain\Data\ReportDataset;
@@ -17,6 +22,7 @@ use App\Domain\Data\ReportFilter;
 use App\Domain\Services\ExcursionCalculator;
 use App\Domain\ValueObjects\Decimal;
 use App\Queries\Analytics\ClosedTradeReportQuery;
+use Carbon\CarbonImmutable;
 use Throwable;
 
 final readonly class AnalyticsService
@@ -24,6 +30,8 @@ final readonly class AnalyticsService
     public function __construct(
         private ClosedTradeReportQuery $query,
         private ExcursionCalculator $excursionCalculator,
+        private AdvancedMetricsCalculator $advancedMetricsCalculator,
+        private MonteCarloSimulator $monteCarloSimulator,
     ) {}
 
     /**
@@ -35,18 +43,26 @@ final readonly class AnalyticsService
         $equityCurve = $this->equityCurve(dataset: $dataset, timezone: $filter->timezone);
 
         return new PerformanceReport(
-            summary: $this->summary(dataset: $dataset, equityCurve: $equityCurve),
+            summary: $this->summarize(dataset: $dataset, equityCurve: $equityCurve),
             equityCurve: $equityCurve,
             rDistribution: $this->rDistribution(rows: $dataset->rows),
             breakdowns: [
                 'symbol' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->symbol, label: static fn (ClosedTradeRow $row): string => $row->symbol),
                 'tag' => $this->tagBreakdown(rows: $dataset->rows),
+                'emotion_before' => $this->emotionBreakdown(rows: $dataset->rows, phase: 'before'),
+                'emotion_after' => $this->emotionBreakdown(rows: $dataset->rows, phase: 'after'),
+                'risk' => $this->riskBreakdown(rows: $dataset->rows),
                 'direction' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->direction->value, label: static fn (ClosedTradeRow $row): string => $row->direction->label()),
                 'order_type' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->orderType->value, label: static fn (ClosedTradeRow $row): string => $row->orderType->label()),
                 'weekday' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('D'), label: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('l')),
                 'hour' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('H:00'), label: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('H:00')),
             ],
             management: $this->management(rows: $dataset->rows),
+            exitEfficiency: $this->exitEfficiency(rows: $dataset->rows),
+            concentration: $this->concentration(rows: $dataset->rows),
+            advanced: $this->advancedMetricsCalculator->calculate(rows: $dataset->rows),
+            monteCarlo: $this->monteCarloSimulator->simulate(rows: $dataset->rows),
+            rows: $dataset->rows,
         );
     }
 
@@ -92,7 +108,7 @@ final readonly class AnalyticsService
      *
      * @param  list<EquityPoint>  $equityCurve
      */
-    private function summary(ReportDataset $dataset, array $equityCurve): PerformanceSummary
+    private function summarize(ReportDataset $dataset, array $equityCurve): PerformanceSummary
     {
         $rows = $dataset->rows;
         $total = count($rows);
@@ -249,6 +265,335 @@ final readonly class AnalyticsService
             partialExitCount: $partialExitCount,
             currency: $dataset->currency,
         );
+    }
+
+    /**
+     * Build the headline summary for an arbitrary filter.
+     */
+    public function summary(ReportFilter $filter): PerformanceSummary
+    {
+        $dataset = $this->query->fetch(filter: $filter);
+
+        return $this->summarize(
+            dataset: $dataset,
+            equityCurve: $this->equityCurve(dataset: $dataset, timezone: $filter->timezone),
+        );
+    }
+
+    /**
+     * Compare the filtered period with the immediately preceding period.
+     */
+    public function compare(ReportFilter $filter, int $baselineDays = 30): BaselineComparison
+    {
+        $now = CarbonImmutable::now();
+        $currentTo = $filter->toUtc ?? $now;
+        $currentFrom = $filter->fromUtc ?? $currentTo->subDays($baselineDays);
+        $duration = max(1, (int) $currentFrom->diffInSeconds($currentTo));
+        $baselineTo = $currentFrom;
+        $baselineFrom = $currentFrom->subSeconds($duration);
+
+        $currentSummary = $this->summary(filter: new ReportFilter(
+            accountId: $filter->accountId,
+            symbolId: $filter->symbolId,
+            tagId: $filter->tagId,
+            fromUtc: $currentFrom,
+            toUtc: $currentTo,
+            timezone: $filter->timezone,
+        ));
+
+        $baselineSummary = $this->summary(filter: new ReportFilter(
+            accountId: $filter->accountId,
+            symbolId: $filter->symbolId,
+            tagId: $filter->tagId,
+            fromUtc: $baselineFrom,
+            toUtc: $baselineTo,
+            timezone: $filter->timezone,
+        ));
+
+        $metrics = [
+            $this->metricDelta(label: 'Net P&L', current: $currentSummary->netPnl, baseline: $baselineSummary->netPnl, suffix: '', higherIsBetter: true),
+            $this->metricDelta(label: 'Win rate', current: $currentSummary->winRate, baseline: $baselineSummary->winRate, suffix: '%', higherIsBetter: true),
+            $this->metricDelta(label: 'Average R', current: $currentSummary->avgR, baseline: $baselineSummary->avgR, suffix: 'R', higherIsBetter: true),
+            $this->metricDelta(label: 'Profit factor', current: $currentSummary->profitFactor, baseline: $baselineSummary->profitFactor, suffix: '', higherIsBetter: true),
+            $this->metricDelta(label: 'Expectancy', current: $currentSummary->expectancy, baseline: $baselineSummary->expectancy, suffix: '', higherIsBetter: true),
+            $this->metricDelta(label: 'Trades', current: Decimal::from($currentSummary->totalTrades), baseline: Decimal::from($baselineSummary->totalTrades), suffix: '', higherIsBetter: false),
+            $this->metricDelta(label: 'Max drawdown', current: $currentSummary->maxDrawdownPercent, baseline: $baselineSummary->maxDrawdownPercent, suffix: '%', higherIsBetter: false),
+        ];
+
+        return new BaselineComparison(
+            current: $currentSummary,
+            baseline: $baselineSummary,
+            currentFrom: $currentFrom,
+            currentTo: $currentTo,
+            baselineFrom: $baselineFrom,
+            baselineTo: $baselineTo,
+            baselineDays: max(1, (int) $baselineFrom->diffInDays($baselineTo)),
+            metrics: $metrics,
+            lowSample: $currentSummary->totalTrades < 20 || $baselineSummary->totalTrades < 20,
+        );
+    }
+
+    /**
+     * Build the MFE-versus-realized exit efficiency report.
+     *
+     * @param  list<ClosedTradeRow>  $rows
+     */
+    private function exitEfficiency(array $rows): ExitEfficiencyReport
+    {
+        $points = [];
+        $captureSum = Decimal::zero();
+        $leftSum = Decimal::zero();
+        $earlyExits = 0;
+
+        foreach ($rows as $row) {
+            if ($row->mfePrice === null || $row->initialStopLoss === null || $row->rMultiple === null) {
+                continue;
+            }
+
+            try {
+                $mfeR = $this->excursionCalculator->calculate(
+                    direction: $row->direction,
+                    entryPrice: $row->entryPrice,
+                    initialStopLoss: $row->initialStopLoss,
+                    price: $row->mfePrice,
+                );
+            } catch (Throwable) {
+                continue;
+            }
+
+            if (! $mfeR->isPositive()) {
+                continue;
+            }
+
+            $realizedR = $row->rMultiple;
+            $capture = $realizedR->divide($mfeR)->multiply(Decimal::from(100));
+
+            if ($mfeR->greaterThanOrEqual(Decimal::from(1)) && $realizedR->lessThan(Decimal::from(1))) {
+                $earlyExits++;
+            }
+
+            $captureSum = $captureSum->add($capture);
+            $leftSum = $leftSum->add($mfeR->subtract($realizedR));
+
+            $points[] = new ExitEfficiencyPoint(
+                tradeId: $row->id,
+                label: $row->symbol.' #'.$row->id,
+                mfeR: $mfeR,
+                realizedR: $realizedR,
+                capturePercent: $capture,
+            );
+        }
+
+        $count = count($points);
+
+        return new ExitEfficiencyReport(
+            points: $points,
+            total: $count,
+            earlyExits: $earlyExits,
+            averageCapturePercent: $count > 0 ? $captureSum->divide(Decimal::from($count)) : null,
+            totalLeftR: $count > 0 ? $leftSum : null,
+        );
+    }
+
+    /**
+     * Measure how much of the net result depends on the largest winners.
+     *
+     * @param  list<ClosedTradeRow>  $rows
+     */
+    private function concentration(array $rows): ConcentrationReport
+    {
+        $sorted = $rows;
+        usort(
+            array: $sorted,
+            callback: static fn (ClosedTradeRow $left, ClosedTradeRow $right): int => $right->netPnl->compare($left->netPnl),
+        );
+
+        $net = Decimal::zero();
+        $grossProfit = Decimal::zero();
+        $topWinners = [];
+        $largestWinner = Decimal::zero();
+
+        foreach ($rows as $row) {
+            $net = $net->add($row->netPnl);
+
+            if ($row->isWin()) {
+                $grossProfit = $grossProfit->add($row->netPnl);
+                $topWinners[] = $row->netPnl;
+            }
+        }
+
+        usort(
+            array: $topWinners,
+            callback: static fn (Decimal $left, Decimal $right): int => $right->compare($left),
+        );
+        $largestWinner = $topWinners[0] ?? Decimal::zero();
+        $top1 = $this->sumTop(values: $topWinners, count: 1);
+        $top3 = $this->sumTop(values: $topWinners, count: 3);
+        $top5 = $this->sumTop(values: $topWinners, count: 5);
+        $topFivePercentCount = max(1, (int) ceil(count($rows) * 0.05));
+        $topFivePercent = $this->sumTop(values: $topWinners, count: $topFivePercentCount);
+
+        return new ConcentrationReport(
+            totalTrades: count($rows),
+            netPnl: $net,
+            netWithoutTop1: $net->subtract($top1),
+            netWithoutTop3: $net->subtract($top3),
+            netWithoutTop5: $net->subtract($top5),
+            largestWinner: $largestWinner,
+            largestWinnerShare: $grossProfit->isPositive() ? $largestWinner->divide($grossProfit)->multiply(Decimal::from(100)) : null,
+            topFivePercentShare: $grossProfit->isPositive() ? $topFivePercent->divide($grossProfit)->multiply(Decimal::from(100)) : null,
+            tradesFor50Percent: $this->tradesToReach(rows: $sorted, targetShare: 50),
+            tradesFor80Percent: $this->tradesToReach(rows: $sorted, targetShare: 80),
+        );
+    }
+
+    /**
+     * @param  list<Decimal>  $values
+     */
+    private function sumTop(array $values, int $count): Decimal
+    {
+        $sum = Decimal::zero();
+
+        foreach (array_slice($values, 0, $count) as $value) {
+            $sum = $sum->add($value);
+        }
+
+        return $sum;
+    }
+
+    /**
+     * @param  list<ClosedTradeRow>  $rows
+     */
+    private function tradesToReach(array $rows, int $targetShare): ?int
+    {
+        $grossProfit = Decimal::zero();
+
+        foreach ($rows as $row) {
+            if ($row->isWin()) {
+                $grossProfit = $grossProfit->add($row->netPnl);
+            }
+        }
+
+        if (! $grossProfit->isPositive()) {
+            return null;
+        }
+
+        $target = $grossProfit->multiply(Decimal::from($targetShare))->divide(Decimal::from(100));
+        $cumulative = Decimal::zero();
+
+        foreach ($rows as $index => $row) {
+            if (! $row->isWin()) {
+                continue;
+            }
+
+            $cumulative = $cumulative->add($row->netPnl);
+
+            if ($cumulative->greaterThanOrEqual($target)) {
+                return $index + 1;
+            }
+        }
+
+        return null;
+    }
+
+    private function metricDelta(
+        string $label,
+        Decimal|int|null $current,
+        Decimal|int|null $baseline,
+        string $suffix,
+        bool $higherIsBetter,
+    ): MetricDelta {
+        $currentDecimal = $current === null ? null : ($current instanceof Decimal ? $current : Decimal::from($current));
+        $baselineDecimal = $baseline === null ? null : ($baseline instanceof Decimal ? $baseline : Decimal::from($baseline));
+        $delta = null;
+
+        if ($currentDecimal !== null && $baselineDecimal !== null && ! $baselineDecimal->isZero()) {
+            $delta = $currentDecimal->subtract($baselineDecimal)->divide($baselineDecimal->absolute())->multiply(Decimal::from(100));
+        }
+
+        return new MetricDelta(
+            label: $label,
+            current: $currentDecimal === null ? '—' : $currentDecimal->format(precision: 2).$suffix,
+            baseline: $baselineDecimal === null ? '—' : $baselineDecimal->format(precision: 2).$suffix,
+            deltaPercent: $delta,
+            higherIsBetter: $higherIsBetter,
+        );
+    }
+
+    /**
+     * @param  list<ClosedTradeRow>  $rows
+     * @return list<BreakdownRow>
+     */
+    private function emotionBreakdown(array $rows, string $phase): array
+    {
+        $groups = [];
+
+        foreach ($rows as $row) {
+            $emotions = $phase === 'after' ? $row->emotionsAfter : $row->emotionsBefore;
+            $emotions = $emotions === [] ? ['Not recorded'] : $emotions;
+
+            foreach ($emotions as $emotion) {
+                $groups[$emotion]['rows'][] = $row;
+            }
+        }
+
+        $result = [];
+
+        foreach ($groups as $emotion => $group) {
+            $result[] = $this->breakdownRow(key: (string) $emotion, label: (string) $emotion, rows: $group['rows']);
+        }
+
+        usort(
+            array: $result,
+            callback: static fn (BreakdownRow $left, BreakdownRow $right): int => $right->netPnl->compare($left->netPnl),
+        );
+
+        return $result;
+    }
+
+    /**
+     * @param  list<ClosedTradeRow>  $rows
+     * @return list<BreakdownRow>
+     */
+    private function riskBreakdown(array $rows): array
+    {
+        $order = ['0.25' => 1, '0.50' => 2, '0.75' => 3, 'above' => 4, 'none' => 5];
+        $groups = [];
+
+        foreach ($rows as $row) {
+            $risk = $row->riskPercent;
+
+            $key = match (true) {
+                $risk === null => 'none',
+                $risk->lessThanOrEqual(Decimal::from('0.25')) => '0.25',
+                $risk->lessThanOrEqual(Decimal::from('0.50')) => '0.50',
+                $risk->lessThanOrEqual(Decimal::from('0.75')) => '0.75',
+                default => 'above',
+            };
+
+            $groups[$key][] = $row;
+        }
+
+        $labels = [
+            '0.25' => '≤ 0.25%',
+            '0.50' => '0.25–0.50%',
+            '0.75' => '0.50–0.75%',
+            'above' => '> 0.75%',
+            'none' => 'No risk data',
+        ];
+
+        $result = [];
+
+        foreach ($groups as $key => $group) {
+            $result[] = $this->breakdownRow(key: $key, label: $labels[$key], rows: $group);
+        }
+
+        usort(
+            array: $result,
+            callback: static fn (BreakdownRow $left, BreakdownRow $right): int => ($order[$left->key] ?? 99) <=> ($order[$right->key] ?? 99),
+        );
+
+        return $result;
     }
 
     /**

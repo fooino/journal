@@ -16,6 +16,8 @@ final readonly class ClosedTradeRow
 {
     /**
      * @param  list<string>  $tags
+     * @param  list<string>  $emotionsBefore
+     * @param  list<string>  $emotionsAfter
      */
     public function __construct(
         public int $id,
@@ -28,6 +30,7 @@ final readonly class ClosedTradeRow
         public CarbonImmutable $closedAt,
         public Decimal $entryPrice,
         public ?Decimal $initialStopLoss,
+        public ?Decimal $initialTakeProfit,
         public Decimal $grossPnl,
         public Decimal $netPnl,
         public Decimal $commission,
@@ -41,6 +44,8 @@ final readonly class ClosedTradeRow
         public int $stopAdjustmentCount,
         public int $exitCount,
         public array $tags,
+        public array $emotionsBefore = [],
+        public array $emotionsAfter = [],
     ) {}
 
     /**

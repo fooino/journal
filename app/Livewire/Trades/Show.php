@@ -239,7 +239,7 @@ final class Show extends Component
     private function trade(): Trade
     {
         return Trade::query()
-            ->with(relations: ['account', 'symbol', 'exits', 'adjustments', 'tags', 'attachments'])
+            ->with(relations: ['account', 'symbol', 'exits', 'adjustments', 'tags', 'emotions', 'attachments'])
             ->findOrFail($this->tradeId);
     }
 

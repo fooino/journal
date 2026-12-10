@@ -200,6 +200,39 @@ final class Trade extends Model
     }
 
     /**
+     * Emotions attached to the trade, with their before/after phase.
+     *
+     * @return BelongsToMany<Emotion, $this, TradeEmotion>
+     */
+    public function emotions(): BelongsToMany
+    {
+        return $this->belongsToMany(related: Emotion::class, table: 'trade_emotions')
+            ->using(TradeEmotion::class)
+            ->withPivot('phase')
+            ->withTimestamps();
+    }
+
+    /**
+     * Emotions recorded before the position was opened.
+     *
+     * @return BelongsToMany<Emotion, $this, TradeEmotion>
+     */
+    public function emotionsBefore(): BelongsToMany
+    {
+        return $this->emotions()->wherePivot('phase', 'before');
+    }
+
+    /**
+     * Emotions recorded after the position was closed.
+     *
+     * @return BelongsToMany<Emotion, $this, TradeEmotion>
+     */
+    public function emotionsAfter(): BelongsToMany
+    {
+        return $this->emotions()->wherePivot('phase', 'after');
+    }
+
+    /**
      * Screenshots attached to the position.
      *
      * @return HasMany<TradeAttachment, $this>

@@ -2,6 +2,28 @@
 
 All notable changes to this journal are recorded here. The project follows semantic versioning, with the 1.0 release reserved for the stable data model.
 
+## [0.2.0] - 2026-12-10
+
+### Added
+
+- Daily journal with pre-session, post-session and market notes.
+- Calendar heatmap with daily P&L, position count, green/red days, best/worst day and journal indicators.
+- Before/after emotion system with a seeded vocabulary and multi-select chips.
+- Analytics redesign with Overview, Performance, Behavior, Timing and Advanced tabs.
+- Current-period versus 30/90-day baseline comparison, with low-sample warnings.
+- Fixed risk bands around the 0.25% / 0.50% / 0.75% tiers.
+- Exit-efficiency scatter (MFE versus realized R) and summary.
+- Profit-concentration analysis: net without top 1/3/5 winners, largest-winner share, trades needed for 50%/80% of profit, Pareto chart.
+- Advanced metrics: standard deviation, Sortino, Sharpe, Updraw/Drawdown, planned R:R quality buckets and Monte Carlo simulation.
+- High-impact economic-event timeline with session bands, position intervals, event markers and an event list.
+- Abstract economic-calendar provider with Forex Factory (free, current week) and Finnhub drivers. The provided Finnhub key does not include economic-calendar access (HTTP 403); Forex Factory is the default.
+- `news:sync` command and a 30-minute scheduler entry.
+
+### Notes
+
+- The free Forex Factory feed covers the current week only; historical event backfill is not included.
+- Session/timeframe fields are deferred to the future position-score system; the timeline derives sessions from timestamps.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added

@@ -8,6 +8,7 @@ use App\Domain\Data\TradeData;
 use App\Domain\Data\TradeExitInput;
 use App\Domain\Exceptions\InvalidTradeException;
 use App\Domain\Exceptions\InvalidTradePlanException;
+use App\Domain\Services\SyncTradeEmotions;
 use App\Domain\Services\SyncTradeTags;
 use App\Domain\Services\TradePlanningService;
 use App\Domain\Services\TradePlanValidator;
@@ -23,6 +24,7 @@ final readonly class CreateTradeAction
         private TradePlanValidator $planValidator,
         private TradePlanningService $planningService,
         private SyncTradeTags $syncTradeTags,
+        private SyncTradeEmotions $syncTradeEmotions,
         private RecalculateTradeResultAction $recalculateTradeResult,
     ) {}
 
@@ -98,6 +100,7 @@ final readonly class CreateTradeAction
             }
 
             $this->syncTradeTags->execute(trade: $trade, tagIds: $data->tagIds);
+            $this->syncTradeEmotions->execute(trade: $trade, beforeIds: $data->emotionIdsBefore, afterIds: $data->emotionIdsAfter);
 
             $trade = $this->recalculateTradeResult->execute(trade: $trade);
 

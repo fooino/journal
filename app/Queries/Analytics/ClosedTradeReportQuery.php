@@ -22,7 +22,7 @@ final readonly class ClosedTradeReportQuery
     public function fetch(ReportFilter $filter): ReportDataset
     {
         $trades = Trade::query()
-            ->with(relations: ['symbol:id,name', 'account:id,name,currency', 'tags:id,name'])
+            ->with(relations: ['symbol:id,name', 'account:id,name,currency', 'tags:id,name', 'emotions:id,name'])
             ->withCount([
                 'adjustments as stop_adjustments_count' => fn ($query) => $query->where('type', AdjustmentType::StopLossMoved->value),
                 'exits as exits_count',
@@ -46,6 +46,17 @@ final readonly class ClosedTradeReportQuery
                 $tags[] = $tag->name;
             }
 
+            $emotionsBefore = [];
+            $emotionsAfter = [];
+
+            foreach ($trade->emotions as $emotion) {
+                if ($emotion->phase() === 'before') {
+                    $emotionsBefore[] = $emotion->name;
+                } else {
+                    $emotionsAfter[] = $emotion->name;
+                }
+            }
+
             $symbolName = $trade->symbol === null ? '—' : $trade->symbol->name;
             $account = $trade->account;
             $accountName = $account === null ? '—' : $account->name;
@@ -65,6 +76,7 @@ final readonly class ClosedTradeReportQuery
                 closedAt: CarbonImmutable::instance($trade->closed_at),
                 entryPrice: $trade->entry_price,
                 initialStopLoss: $trade->initial_stop_loss,
+                initialTakeProfit: $trade->initial_take_profit,
                 grossPnl: $trade->gross_pnl ?? Decimal::zero(),
                 netPnl: $trade->net_pnl ?? Decimal::zero(),
                 commission: $trade->commission,
@@ -78,6 +90,8 @@ final readonly class ClosedTradeReportQuery
                 stopAdjustmentCount: (int) $trade->stop_adjustments_count,
                 exitCount: (int) $trade->exits_count,
                 tags: $tags,
+                emotionsBefore: $emotionsBefore,
+                emotionsAfter: $emotionsAfter,
             );
         }
 

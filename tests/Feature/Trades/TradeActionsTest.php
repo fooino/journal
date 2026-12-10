@@ -15,6 +15,7 @@ use App\Enums\Direction;
 use App\Enums\OrderType;
 use App\Enums\TradeStatus;
 use App\Models\Account;
+use App\Models\Emotion;
 use App\Models\Symbol;
 use App\Models\Tag;
 use Carbon\CarbonImmutable;
@@ -41,8 +42,29 @@ function tradeData(Account $account, Symbol $symbol, array $overrides = []): Tra
         mfePrice: null,
         notes: $overrides['notes'] ?? null,
         tagIds: $overrides['tagIds'] ?? [],
+        emotionIdsBefore: $overrides['emotionIdsBefore'] ?? [],
+        emotionIdsAfter: $overrides['emotionIdsAfter'] ?? [],
     );
 }
+
+test('it stores before and after emotions per trade', function (): void {
+    $account = Account::factory()->create(['balance' => '10000']);
+    $symbol = Symbol::factory()->gold()->create();
+    $fomo = Emotion::query()->create(['name' => 'fomo']);
+    $relieved = Emotion::query()->create(['name' => 'relieved']);
+
+    $trade = app(CreateTradeAction::class)->execute(
+        data: tradeData(account: $account, symbol: $symbol, overrides: [
+            'emotionIdsBefore' => [$fomo->id],
+            'emotionIdsAfter' => [$relieved->id],
+        ]),
+    )->load('emotions');
+
+    expect($trade->emotionsBefore)->toHaveCount(1)
+        ->and($trade->emotionsBefore->first()?->name)->toBe('fomo')
+        ->and($trade->emotionsAfter)->toHaveCount(1)
+        ->and($trade->emotionsAfter->first()?->name)->toBe('relieved');
+});
 
 test('it creates an open trade with risk and planned rr', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);

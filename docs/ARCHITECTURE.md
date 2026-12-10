@@ -46,6 +46,7 @@ Single-purpose transactional write use cases:
 - `RecalculateTradeResultAction`
 - `DeleteTradeAction`
 - `StoreTradeAttachmentsAction`, `DeleteTradeAttachmentAction`
+- `SyncEconomicEventsAction` — idempotent high-impact calendar sync.
 
 Actions accept typed DTOs, enforce domain invariants and return models or DTOs. They never read HTTP input.
 
@@ -63,7 +64,11 @@ Application services around the domain:
 - `AnalyticsService` — summary, equity/drawdown, R distribution, breakdowns, management comparisons.
 - `ChartData` — Chart.js configuration; the only place Decimal is converted to float for display.
 - `TradeTimeline` — chronological trade story.
+- `AdvancedMetricsCalculator` — standard deviation, Sortino, Sharpe, Updraw/Drawdown, R:R quality.
+- `MonteCarloSimulator` — resampled R-multiple paths.
+- `ForexSessionResolver` — session bands in UTC.
 - `Imports/Mt5` — HTML parser and importer.
+- `News` — abstract `EconomicCalendarProvider` with Forex Factory (default free driver) and Finnhub adapters, plus the calendar manager.
 
 ### `app/Livewire`
 

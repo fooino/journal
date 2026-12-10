@@ -17,7 +17,7 @@ The project runs on localhost and is not a SaaS. There is no registration, no pa
 
 > **Vibe-coded by AI agents**, directed, reviewed and owned by Sajad Sholi.
 
-Current version: **0.1.0** (pre-1.0, actively evolving).
+Current version: **0.2.0** (pre-1.0, actively evolving).
 
 ---
 
@@ -37,12 +37,23 @@ Current version: **0.1.0** (pre-1.0, actively evolving).
   - stop-loss moves, take-profit moves, risk-free moment;
   - full history of initial versus final state.
 - Multiple screenshots per position.
-- Dashboard and analytics:
-  - equity curve, drawdown, R distribution;
-  - win rate, profit factor, expectancy, average R, streaks, hold time;
-  - performance by symbol, tag, direction, order type, weekday, close hour;
+- Daily journal and calendar heatmap:
+  - month view with daily P&L, position count and journal dots;
+  - pre-session, post-session and market notes per day.
+- Emotions:
+  - multi-select before entry and after close;
+  - performance by emotion and phase.
+- Analytics, organized into tabs:
+  - equity curve, drawdown, R distribution, win rate, profit factor, expectancy, streaks, hold time;
+  - current period vs rolling 30/90-day baseline, with low-sample warnings;
+  - performance by symbol, tag, emotion, risk band, direction, order type, weekday, close hour;
   - management comparison: moved stop vs. untouched, risk-free vs. not, partials vs. no partials;
-  - MAE/MFE efficiency.
+  - MFE/MAE exit-efficiency scatter;
+  - profit concentration / largest-winner dependency;
+  - standard deviation, Sortino, Sharpe, Updraw/Drawdown, R:R quality and a Monte Carlo simulator.
+- News timeline:
+  - high-impact economic events, positions and session bands on one Chart.js timeline;
+  - abstract calendar provider with Forex Factory (free, current week) and Finnhub drivers.
 - MT5 **HTML** statement import:
   - Positions become closed trades with one full exit;
   - Orders provide the original stop/target and optional canceled/unfilled entries;
@@ -106,11 +117,13 @@ The seed creates one login and a starter symbol library. The credentials live in
 ### Useful commands
 
 ```bash
-./bin/journal test                 # Pest (uses journal_testing)
+./vendor/bin/pest --parallel --tia  # fast Pest run (uses journal_testing)
 composer lint                      # Pint
 composer types:check               # PHPStan level 8
 composer test                      # lint check + PHPStan + Pest
 npm run build                      # production frontend assets
+./bin/journal news:sync --force    # refresh high-impact economic events
+./bin/journal schedule:work        # optional: run the 30-minute news scheduler
 ./bin/journal migrate              # apply additive migrations
 ```
 
@@ -129,6 +142,15 @@ Tests use a separate `journal_testing` MySQL database. They never touch the `jou
 The importer reads the **Positions** table for closed results and the **Orders** table for original stops/targets and canceled/unfilled orders. See [`docs/MT5_IMPORT.md`](docs/MT5_IMPORT.md) for the exact mapping and current limitations.
 
 ---
+
+## Economic calendar
+
+The timeline uses a provider contract with two drivers:
+
+- **forexfactory** — free current-week JSON feed, the default. It is enough for ongoing journaling but does not backfill old weeks.
+- **finnhub** — kept as a driver, but the economic-calendar endpoint requires a paid Finnhub plan; the current key receives HTTP 403.
+
+Switch the driver in `.env` with `ECONOMIC_CALENDAR_DRIVER`. The timeline refreshes at most once per 30 minutes; `./bin/journal schedule:work` runs the scheduled refresh, and opening the timeline also refreshes a stale cache. Events are stored in UTC; sessions and timestamps are rendered in your timezone. See [`docs/NEWS_TIMELINE.md`](docs/NEWS_TIMELINE.md).
 
 ## Data and precision rules
 
@@ -158,7 +180,7 @@ app/
 
 The domain never depends on Livewire, HTTP or Blade. Livewire components validate input, call an action/query, and render a DTO or model. The interfaces that matter (`RiskCalculator`, `PnlCalculator`, `StatementParser`) are bound in `DomainServiceProvider`.
 
-More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) · [`docs/METRICS.md`](docs/METRICS.md).
+More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) · [`docs/METRICS.md`](docs/METRICS.md) · [`docs/NEWS_TIMELINE.md`](docs/NEWS_TIMELINE.md).
 
 ---
 
@@ -185,9 +207,8 @@ mysqldump -uroot -p journal > "storage/backups/journal-$(date +%F-%H%M).sql"
 
 ## Roadmap
 
-- 0.2.0 — editing/deleting individual exits, import batch history, backup command.
-- 0.3.0 — richer reporting (calendar heatmap, setup/playbook grouping, export).
-- 0.4.0 — optional live MT5 bridge only if it becomes worth the complexity.
+- **0.2.0 — daily journal + calendar, emotions, baseline comparison, risk bands, exit efficiency, concentration, advanced metrics/Monte Carlo, news timeline.**
+- 0.3.0 — optional live MT5 bridge only if it becomes worth the complexity; editing individual exits; backup command.
 - 1.0.0 — frozen data model, data-preserving upgrade path, daily-driver stability.
 
 CSV/Excel import and the EA bridge are intentionally out of scope for now.

@@ -1,5 +1,6 @@
 import '@fontsource-variable/inter';
 import Chart from 'chart.js/auto';
+import './timeline';
 
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 

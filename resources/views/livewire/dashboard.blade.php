@@ -10,6 +10,7 @@
         description="A control room for the decisions behind your results, not just the results themselves."
     >
         <x-slot:actions>
+            <x-ui.button variant="secondary" :href="route('journal.calendar')" icon="calendar">Calendar</x-ui.button>
             <x-ui.button variant="secondary" :href="Route::has('imports.create') ? route('imports.create') : '#'" icon="upload">Import statement</x-ui.button>
             <x-ui.button :href="route('trades.create')" icon="plus">New trade</x-ui.button>
         </x-slot:actions>

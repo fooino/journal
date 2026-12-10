@@ -193,6 +193,18 @@ final readonly class Decimal implements JsonSerializable, Stringable
     }
 
     /**
+     * Return the square root of a non-negative decimal.
+     */
+    public function squareRoot(): self
+    {
+        if ($this->isNegative()) {
+            throw new InvalidDecimalException(message: 'The square root of a negative decimal is not real.');
+        }
+
+        return self::fromMathResult(Math::sqrt($this->value));
+    }
+
+    /**
      * Compare this value with another, returning -1, 0 or 1.
      */
     public function compare(self $other): int

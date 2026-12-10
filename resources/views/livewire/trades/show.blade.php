@@ -274,6 +274,34 @@
                 @endif
             </x-ui.card>
 
+            <x-ui.card title="Emotions" description="Structured state before entry and after close.">
+                @php
+                    $beforeEmotions = $trade->emotions->filter(static fn ($emotion): bool => $emotion->phase() === 'before');
+                    $afterEmotions = $trade->emotions->filter(static fn ($emotion): bool => $emotion->phase() === 'after');
+                @endphp
+
+                <div class="space-y-4">
+                    @foreach ([
+                        ['Before entry', $beforeEmotions],
+                        ['After close', $afterEmotions],
+                    ] as [$label, $group])
+                        <div>
+                            <p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-faint">{{ $label }}</p>
+                            <div class="mt-2 flex flex-wrap gap-1.5">
+                                @forelse ($group as $emotion)
+                                    <span class="inline-flex items-center gap-1.5 border border-line bg-canvas px-2 py-1 text-[10px] text-muted">
+                                        <span class="size-1.5" style="background: {{ $emotion->color ?? '#8c8c96' }}"></span>
+                                        {{ ucfirst($emotion->name) }}
+                                    </span>
+                                @empty
+                                    <span class="text-[11px] text-faint">Not recorded.</span>
+                                @endforelse
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </x-ui.card>
+
             <x-ui.card title="Tags" description="The qualitative labels attached to this decision.">
                 <div class="flex flex-wrap gap-1.5">
                     @forelse ($trade->tags as $tag)

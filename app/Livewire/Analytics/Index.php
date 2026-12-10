@@ -36,6 +36,12 @@ final class Index extends Component
     #[Url(as: 'to', except: '')]
     public string $to = '';
 
+    #[Url(as: 'tab', except: 'overview')]
+    public string $tab = 'overview';
+
+    #[Url(as: 'baseline', except: 30)]
+    public int $baselineDays = 30;
+
     /**
      * Reset every report filter.
      */
@@ -70,14 +76,28 @@ final class Index extends Component
             timezone: app(TimezoneContext::class)->get(),
         );
 
-        $report = app(AnalyticsService::class)->build(filter: $filter);
+        $analytics = app(AnalyticsService::class);
+        $report = $analytics->build(filter: $filter);
+        $baseline = $analytics->compare(filter: $filter, baselineDays: $this->baselineDays);
         $charts = app(ChartData::class);
 
         return view(view: 'livewire.analytics.index', data: [
             'report' => $report,
+            'baseline' => $baseline,
+            'tabs' => [
+                'overview' => 'Overview',
+                'performance' => 'Performance',
+                'behavior' => 'Behavior',
+                'timing' => 'Timing',
+                'advanced' => 'Advanced',
+            ],
             'equityChart' => $charts->equity(report: $report),
             'rChart' => $charts->rDistribution(report: $report),
             'symbolChart' => $charts->breakdown(rows: $report->breakdowns['symbol']),
+            'riskChart' => $charts->breakdown(rows: $report->breakdowns['risk']),
+            'exitChart' => $charts->exitEfficiency(report: $report->exitEfficiency),
+            'paretoChart' => $charts->pareto(rows: $report->rows),
+            'monteCarloChart' => $charts->monteCarlo(report: $report->monteCarlo),
             'accounts' => Account::query()->orderBy('name')->get(['id', 'name', 'currency']),
             'symbols' => Symbol::query()->orderBy('name')->get(['id', 'name']),
             'tags' => Tag::query()->orderBy('name')->get(['id', 'name']),

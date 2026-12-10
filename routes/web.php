@@ -5,8 +5,10 @@ declare(strict_types=1);
 use App\Http\Controllers\TradeAttachmentController;
 use App\Livewire\Accounts\Index as AccountsIndex;
 use App\Livewire\Analytics\Index as AnalyticsIndex;
+use App\Livewire\Analytics\Timeline as AnalyticsTimeline;
 use App\Livewire\Dashboard;
 use App\Livewire\Imports\Create as ImportCreate;
+use App\Livewire\Journal\Calendar as JournalCalendar;
 use App\Livewire\Symbols\Index as SymbolsIndex;
 use App\Livewire\Tags\Index as TagsIndex;
 use App\Livewire\Trades\Form as TradeForm;
@@ -18,8 +20,10 @@ Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth'])->group(function (): void {
     Route::get('dashboard', Dashboard::class)->name('dashboard');
+    Route::get('calendar', JournalCalendar::class)->name('journal.calendar');
     Route::get('accounts', AccountsIndex::class)->name('accounts.index');
     Route::get('analytics', AnalyticsIndex::class)->name('analytics.index');
+    Route::get('analytics/timeline', AnalyticsTimeline::class)->name('analytics.timeline');
     Route::get('imports', ImportCreate::class)->name('imports.create');
     Route::get('symbols', SymbolsIndex::class)->name('symbols.index');
     Route::get('tags', TagsIndex::class)->name('tags.index');

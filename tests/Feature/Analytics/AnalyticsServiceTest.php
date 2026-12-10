@@ -6,13 +6,16 @@ use App\Domain\Data\ReportFilter;
 use App\Enums\AdjustmentType;
 use App\Enums\Direction;
 use App\Enums\TradeStatus;
+use App\Livewire\Analytics\Index as AnalyticsIndex;
 use App\Models\Account;
+use App\Models\Emotion;
 use App\Models\Symbol;
 use App\Models\Tag;
 use App\Models\Trade;
 use App\Models\User;
 use App\Services\Analytics\AnalyticsService;
 use Carbon\CarbonImmutable;
+use Livewire\Livewire;
 
 function analyticsFixture(): array
 {
@@ -156,6 +159,100 @@ test('the analytics page renders a filtered report', function (): void {
         ->assertOk()
         ->assertSee('Analytics')
         ->assertSee('The result curve')
-        ->assertSee('Management analysis')
+        ->assertSee('Against baseline')
         ->assertSee('XAUUSD');
+});
+
+test('it exposes risk bands, emotions, exit efficiency, concentration and advanced metrics', function (): void {
+    $account = Account::factory()->create(['balance' => '10000']);
+    $symbol = Symbol::factory()->gold()->create();
+    $fomo = Emotion::query()->create(['name' => 'fomo']);
+    $relieved = Emotion::query()->create(['name' => 'relieved']);
+
+    foreach (range(1, 6) as $index) {
+        $trade = Trade::factory()->create([
+            'account_id' => $account->id,
+            'symbol_id' => $symbol->id,
+            'status' => TradeStatus::Closed,
+            'opened_at' => '2026-12-0'.$index.' 09:00:00',
+            'closed_at' => '2026-12-0'.$index.' 10:00:00',
+            'entry_price' => '4020',
+            'initial_stop_loss' => '4010',
+            'initial_take_profit' => '4040',
+            'lot_size' => '0.05',
+            'risk_percent' => $index <= 3 ? '0.50000' : '0.25000',
+            'planned_rr' => $index <= 3 ? '2' : '1',
+            'gross_pnl' => $index <= 3 ? '100' : '-50',
+            'net_pnl' => $index <= 3 ? '100' : '-50',
+            'r_multiple' => $index <= 3 ? '2' : '-1',
+            'mae_price' => $index <= 3 ? '4012' : '4010',
+            'mfe_price' => $index <= 3 ? '4060' : '4030',
+            'exited_lots' => '0.05',
+        ]);
+
+        $trade->emotions()->attach($fomo->id, ['phase' => 'before']);
+        $trade->emotions()->attach($relieved->id, ['phase' => 'after']);
+    }
+
+    $report = app(AnalyticsService::class)->build(
+        filter: new ReportFilter(timezone: 'UTC'),
+    );
+
+    expect($report->exitEfficiency->total)->toBe(6)
+        ->and($report->exitEfficiency->points)->toHaveCount(6)
+        ->and($report->concentration->netWithoutTop1->value())->toBe('50')
+        ->and($report->advanced->standardDeviationR)->not->toBeNull()
+        ->and($report->advanced->rrrBuckets)->not->toBeEmpty()
+        ->and($report->monteCarlo->hasData())->toBeTrue()
+        ->and($report->monteCarlo->bands)->not->toBeEmpty()
+        ->and(collect($report->breakdowns['risk'])->firstWhere('key', '0.50'))->not->toBeNull()
+        ->and(collect($report->breakdowns['emotion_before'])->firstWhere('key', 'fomo'))->not->toBeNull()
+        ->and(collect($report->breakdowns['emotion_after'])->firstWhere('key', 'relieved'))->not->toBeNull();
+});
+
+test('it compares the selected period with the preceding baseline period', function (): void {
+    $account = Account::factory()->create(['balance' => '10000']);
+    $symbol = Symbol::factory()->gold()->create();
+
+    Trade::factory()->closedWin()->create([
+        'account_id' => $account->id,
+        'symbol_id' => $symbol->id,
+        'closed_at' => '2026-12-09 10:00:00',
+    ]);
+    Trade::factory()->closedLoss()->create([
+        'account_id' => $account->id,
+        'symbol_id' => $symbol->id,
+        'closed_at' => '2026-12-02 10:00:00',
+    ]);
+
+    $comparison = app(AnalyticsService::class)->compare(
+        filter: new ReportFilter(
+            fromUtc: CarbonImmutable::parse('2026-12-05 00:00:00', 'UTC'),
+            toUtc: CarbonImmutable::parse('2026-12-10 00:00:00', 'UTC'),
+            timezone: 'UTC',
+        ),
+        baselineDays: 30,
+    );
+
+    expect($comparison->current->totalTrades)->toBe(1)
+        ->and($comparison->baseline->totalTrades)->toBe(1)
+        ->and($comparison->metrics)->not->toBeEmpty()
+        ->and($comparison->lowSample)->toBeTrue();
+});
+
+test('every analytics tab renders without errors', function (): void {
+    analyticsFixture();
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(AnalyticsIndex::class)
+        ->assertOk()
+        ->assertSee('Against baseline')
+        ->set('tab', 'performance')
+        ->assertSee('By risk band')
+        ->set('tab', 'behavior')
+        ->assertSee('Management analysis')
+        ->set('tab', 'timing')
+        ->assertSee('By weekday')
+        ->set('tab', 'advanced')
+        ->assertSee('Monte Carlo');
 });

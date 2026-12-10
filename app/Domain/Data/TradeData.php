@@ -18,6 +18,8 @@ final readonly class TradeData
 {
     /**
      * @param  list<int>  $tagIds
+     * @param  list<int>  $emotionIdsBefore
+     * @param  list<int>  $emotionIdsAfter
      */
     public function __construct(
         public int $accountId,
@@ -40,5 +42,7 @@ final readonly class TradeData
         public TradeSource $source = TradeSource::Manual,
         public ?string $externalId = null,
         public ?int $importBatchId = null,
+        public array $emotionIdsBefore = [],
+        public array $emotionIdsAfter = [],
     ) {}
 }

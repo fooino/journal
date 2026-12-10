@@ -240,6 +240,40 @@
                 @endif
             </x-ui.card>
 
+            <x-ui.card title="Emotional state" description="Select all that apply, before the entry and after the close.">
+                @php
+                    $emotionGroups = [
+                        'before' => ['label' => 'Before entry', 'ids' => $emotion_ids_before],
+                        'after' => ['label' => 'After close', 'ids' => $emotion_ids_after],
+                    ];
+                @endphp
+
+                <div class="space-y-5">
+                    @foreach ($emotionGroups as $phase => $group)
+                        <div>
+                            <div class="mb-2 flex items-center justify-between">
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">{{ $group['label'] }}</p>
+                                <span class="text-[9px] text-faint">{{ count($group['ids']) }} selected</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach ($emotions as $emotion)
+                                    @php($selected = in_array($emotion['id'], $group['ids'], true))
+                                    <button
+                                        type="button"
+                                        wire:click="toggleEmotion('{{ $phase }}', {{ $emotion['id'] }})"
+                                        class="inline-flex items-center gap-1.5 border px-2 py-1 text-[10px] transition-colors {{ $selected ? 'bg-raised text-ink' : 'border-line bg-canvas text-muted hover:border-line-strong hover:text-ink' }}"
+                                        style="{{ $selected && $emotion['color'] ? 'border-color:'.$emotion['color'] : '' }}"
+                                    >
+                                        <span class="size-1.5" style="background: {{ $emotion['color'] ?? '#8c8c96' }}"></span>
+                                        {{ ucfirst($emotion['name']) }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </x-ui.card>
+
             <x-ui.card title="Screenshots" description="Multiple chart images per position.">
                 <label class="flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-line bg-canvas px-4 py-6 text-center transition-colors hover:border-brand/50">
                     <x-ui.icon name="camera" class="size-5 text-faint" />
