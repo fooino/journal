@@ -54,15 +54,6 @@
         </div>
     </div>
 
-    <x-ui.nav-link
-        :href="Route::has('settings.index') ? route('settings.index') : '#'"
-        icon="settings"
-        :active="request()->is('settings*')"
-        :badge="Route::has('settings.index') ? null : 'Soon'"
-    >
-        Settings
-    </x-ui.nav-link>
-
     <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button type="submit" class="group flex h-9 w-full items-center gap-3 border-l-2 border-transparent px-3 text-[13px] font-medium text-muted transition-colors hover:bg-raised hover:text-negative">

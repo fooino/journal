@@ -41,7 +41,7 @@ class AppServiceProvider extends ServiceProvider
         Date::use(CarbonImmutable::class);
 
         DB::prohibitDestructiveCommands(
-            app()->isProduction(),
+            $this->shouldProhibitDestructiveCommands(),
         );
 
         Model::shouldBeStrict(! app()->isProduction());
@@ -55,5 +55,24 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Protect the real journal database from migrate:fresh and db:wipe.
+     */
+    private function shouldProhibitDestructiveCommands(): bool
+    {
+        if (app()->isProduction()) {
+            return true;
+        }
+
+        if (app()->runningUnitTests()) {
+            return false;
+        }
+
+        $connection = (string) config('database.default');
+        $database = config("database.connections.{$connection}.database");
+
+        return $connection === 'mysql' && $database === 'journal';
     }
 }

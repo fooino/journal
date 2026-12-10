@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services\Trades;
 
 use App\Domain\Data\TimelineEvent;
+use App\Domain\ValueObjects\Decimal;
+use App\Enums\TradeStatus;
 use App\Models\Trade;
 
 final readonly class TradeTimeline
@@ -52,17 +54,30 @@ final readonly class TradeTimeline
             );
         }
 
+        $cumulativeLots = Decimal::zero();
+
         foreach ($trade->exits as $exit) {
-            $isFullExit = $exit->lot_size->greaterThanOrEqual($trade->lot_size);
+            $cumulativeLots = $cumulativeLots->add($exit->lot_size);
+            $isFullExit = $cumulativeLots->greaterThanOrEqual($trade->lot_size);
+
             $events[] = new TimelineEvent(
                 type: 'exit',
                 title: $isFullExit ? 'Position closed' : 'Partial exit',
                 occurredAt: $exit->exited_at,
-                detail: sprintf('%s lots', $exit->lot_size->formatTrimmed(precision: 4)),
+                detail: sprintf('%s lots%s', $exit->lot_size->formatTrimmed(precision: 4), $isFullExit ? '' : ' · partial'),
                 price: $exit->price->value(),
                 lots: $exit->lot_size->value(),
                 note: $exit->note,
                 marker: $isFullExit,
+            );
+        }
+
+        if ($trade->closed_at !== null && $trade->status->isUnfilled()) {
+            $events[] = new TimelineEvent(
+                type: 'order_closed',
+                title: $trade->status === TradeStatus::Cancelled ? 'Order canceled' : 'Order not filled',
+                occurredAt: $trade->closed_at,
+                marker: true,
             );
         }
 

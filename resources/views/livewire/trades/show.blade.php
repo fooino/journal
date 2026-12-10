@@ -171,10 +171,11 @@
                                 'entry' => 'target',
                                 'exit' => 'arrow-down-right',
                                 'risk_free' => 'shield',
+                                'order_closed' => 'x',
                                 default => 'pencil',
                             };
                             $isExit = $event->type === 'exit';
-                            $isRiskFree = $event->type === 'risk_free';
+                            $isRiskFree = $event->type === 'risk_free' || $event->type === 'order_closed';
                         @endphp
                         <li class="relative pb-6 last:pb-0">
                             <span class="absolute -left-[31px] flex size-5 items-center justify-center border {{ $isRiskFree ? 'border-positive/50 bg-positive/10 text-positive' : ($isExit ? 'border-brand/40 bg-brand/10 text-brand' : 'border-line bg-surface text-faint') }}">
