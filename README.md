@@ -1,8 +1,12 @@
-# Journal
+<img src="public/logo/taursa-lockup.png" alt="Taursa — Taurus + Ursa" width="380">
 
-A private, local-first trading journal for one person, on one machine.
+# Taursa
 
-Most journals stop at “what did the trade make?”. This one records the full decision:
+**If you fail to plan, you plan to fail.**
+
+A private, local-first trading workspace for one person, on one machine. The name joins **Taurus** (the bull) and **Ursa** (the bear): both sides of the market, one disciplined process.
+
+Most trading logs stop at “what did the trade make?”. Taursa records the full decision:
 
 > **initial plan → every management change → final result → analysis of the person behind the numbers.**
 
@@ -17,7 +21,7 @@ The project runs on localhost and is not a SaaS. There is no registration, no pa
 
 > **Vibe-coded by AI agents**, directed, reviewed and owned by Sajad Sholi.
 
-Current version: **0.2.1** (pre-1.0, actively evolving).
+Current version: **0.3.0** (pre-1.0, actively evolving).
 
 ---
 
@@ -26,7 +30,7 @@ Current version: **0.2.1** (pre-1.0, actively evolving).
 - Single-user login only.
 - Accounts: firm, type, reference balance, derived current balance.
 - Symbols: type, base/quote, contract size, point size and optional logo.
-- Trade journal:
+- Trade log:
   - direction, order type and lifecycle state (`planned`, `open`, `closed`, `cancelled`, `not filled`);
   - entry time/price, initial stop, initial target, lot size;
   - risk amount and risk % calculated from the **reference balance**, contract size and stop distance;
@@ -37,8 +41,8 @@ Current version: **0.2.1** (pre-1.0, actively evolving).
   - stop-loss moves, take-profit moves, risk-free moment;
   - full history of initial versus final state.
 - Multiple screenshots per position.
-- Daily journal and calendar heatmap:
-  - month view with daily P&L, position count and journal dots;
+- Daily notes and calendar heatmap:
+  - month view with daily P&L, position count and note dots;
   - pre-session, post-session and market notes per day.
 - Emotions:
   - multi-select before entry and after close;
@@ -79,7 +83,7 @@ Current version: **0.2.1** (pre-1.0, actively evolving).
 | Backend | Laravel 13 |
 | Frontend | Livewire 4, Alpine.js, Tailwind CSS 4, Chart.js |
 | Database | MySQL 9.7 (`DECIMAL(40,10)` / `DECIMAL(10,5)`) |
-| Cache / queue | Redis (configured; the journal remains usable without a worker) |
+| Cache / queue | Redis (configured; Taursa remains usable without a worker) |
 | Auth | Laravel Fortify, login only |
 | Design | Dark-only, neon orange `#FF6B00`, sharp buttons, iOS-inspired grouped surfaces |
 | Domain support | [`fooino/core`](https://packagist.org/packages/fooino/core) for math and date conversion |
@@ -96,9 +100,9 @@ cp .env.example .env
 mysql -uroot -p -e "CREATE DATABASE journal CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
 composer install
-./bin/journal key:generate
-./bin/journal migrate --seed
-./bin/journal storage:link
+./bin/taursa key:generate
+./bin/taursa migrate --seed
+./bin/taursa storage:link
 npm install
 npm run build
 ```
@@ -106,11 +110,11 @@ npm run build
 Then start the app:
 
 ```bash
-./bin/journal serve
+./bin/taursa serve
 # http://localhost:8000
 ```
 
-`bin/journal` exports the project `.env` before running Artisan. Use it if your shell has globally exported `APP_ENV`/`DB_*` values, which take precedence over `.env` in Laravel.
+`bin/taursa` exports the project `.env` before running Artisan. Use it if your shell has globally exported `APP_ENV`/`DB_*` values, which take precedence over `.env` in Laravel.
 
 The seed creates one login and a starter symbol library. The credentials live in [`database/seeders/UserSeeder.php`](database/seeders/UserSeeder.php). There is intentionally no registration or password-reset flow.
 
@@ -122,19 +126,19 @@ composer lint                      # Pint
 composer types:check               # PHPStan level 8
 composer test                      # lint check + PHPStan + Pest
 npm run build                      # production frontend assets
-./bin/journal news:sync --force    # refresh high-impact economic events
-./bin/journal schedule:work        # optional: run the 30-minute news scheduler
-./bin/journal migrate              # apply additive migrations
+./bin/taursa news:sync --force    # refresh high-impact economic events
+./bin/taursa schedule:work        # optional: run the 30-minute news scheduler
+./bin/taursa migrate              # apply additive migrations
 ```
 
-Tests use a separate `journal_testing` MySQL database. They never touch the `journal` database.
+Tests use a separate `journal_testing` MySQL database. They never touch the `journal` MySQL database (legacy storage name retained).
 
 ---
 
 ## Importing a MetaTrader 5 statement
 
 1. In MT5: **History** → right-click → **Report** → **HTML**.
-2. In the journal: **Import statement**.
+2. In Taursa: **Import statement**.
 3. Upload the `.html`, choose the destination account, and select the **statement timezone** (MT5 timestamps are broker server time, not necessarily UTC).
 4. Review the preview: positions, orders, duplicates, unresolved symbols and the converted UTC range.
 5. Import. Re-importing the same file skips existing tickets.
@@ -147,10 +151,14 @@ The importer reads the **Positions** table for closed results and the **Orders**
 
 The timeline uses a provider contract with two drivers:
 
-- **forexfactory** — free current-week JSON feed, the default. It is enough for ongoing journaling but does not backfill old weeks.
+- **forexfactory** — free current-week JSON feed, the default. It is enough for ongoing logging but does not backfill old weeks.
 - **finnhub** — kept as a driver, but the economic-calendar endpoint requires a paid Finnhub plan; the current key receives HTTP 403.
 
-Switch the driver in `.env` with `ECONOMIC_CALENDAR_DRIVER`. The timeline refreshes at most once per 30 minutes; `./bin/journal schedule:work` runs the scheduled refresh, and opening the timeline also refreshes a stale cache. Events are stored in UTC; sessions and timestamps are rendered in your timezone. See [`docs/NEWS_TIMELINE.md`](docs/NEWS_TIMELINE.md).
+Switch the driver in `.env` with `ECONOMIC_CALENDAR_DRIVER`. The timeline refreshes at most once per 30 minutes; `./bin/taursa schedule:work` runs the scheduled refresh, and opening the timeline also refreshes a stale cache. Events are stored in UTC; sessions and timestamps are rendered in your timezone. See [`docs/NEWS_TIMELINE.md`](docs/NEWS_TIMELINE.md).
+
+## Rename note
+
+The product, package, commands and user-facing copy are now **Taursa**. The MySQL database, test database, `daily_journals` table and `journal_date` column keep their original names so the existing data and migrations remain intact. `DailyJournal` is a legacy internal model name; you will never see it in the UI.
 
 ## Data and precision rules
 
@@ -190,8 +198,8 @@ The project is on **0.x** until the data model and workflow are frozen. A **1.0.
 
 Rules already in force:
 
-- destructive Artisan commands (`migrate:fresh`, `db:wipe`) are blocked when the default connection points at the `journal` database;
-- never run `migrate:fresh` against the `journal` database after entering real data;
+- destructive Artisan commands (`migrate:fresh`, `db:wipe`) are blocked when the default connection points at the `journal` MySQL database (legacy storage name retained);
+- never run `migrate:fresh` against the `journal` MySQL database (legacy storage name retained) after entering real data;
 - prefer additive migrations; discuss breaking schema changes before 1.0;
 - trades are soft-deleted;
 - accounts and symbols with history are archived/deactivated, not deleted;
@@ -200,14 +208,14 @@ Rules already in force:
 
 ```bash
 mkdir -p storage/backups
-mysqldump -uroot -p journal > "storage/backups/journal-$(date +%F-%H%M).sql"
+mysqldump -uroot -p journal > "storage/backups/taursa-$(date +%F-%H%M).sql"
 ```
 
 ---
 
 ## Roadmap
 
-- **0.2.0 — daily journal + calendar, emotions, baseline comparison, risk bands, exit efficiency, concentration, advanced metrics/Monte Carlo, news timeline.**
+- **0.3.0 — Taursa rename, logo/favicon, slogan, calendar-aware package and remote URL; internal MySQL identifiers retained for data continuity. Daily notes + calendar, emotions, baseline comparison, risk bands, exit efficiency, concentration, advanced metrics/Monte Carlo, news timeline.**
 - 0.3.0 — optional live MT5 bridge only if it becomes worth the complexity; editing individual exits; backup command.
 - 1.0.0 — frozen data model, data-preserving upgrade path, daily-driver stability.
 

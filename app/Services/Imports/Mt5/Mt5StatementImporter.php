@@ -399,7 +399,7 @@ final readonly class Mt5StatementImporter
     }
 
     /**
-     * Map a canceled or expired order to an unfilled journal entry.
+     * Map a canceled or expired order to an unfilled trade entry.
      *
      * @param  list<string>  $warnings
      */
@@ -465,7 +465,7 @@ final readonly class Mt5StatementImporter
     }
 
     /**
-     * Resolve broker symbols against the journal library, ignoring suffixes.
+     * Resolve broker symbols against the symbol library, ignoring suffixes.
      *
      * @return array<string, Symbol>
      */

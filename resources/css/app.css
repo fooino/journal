@@ -134,7 +134,7 @@
     }
 }
 
-@keyframes journal-fade-in {
+@keyframes taursa-fade-in {
     from {
         opacity: 0;
         transform: translateY(4px);
@@ -145,6 +145,6 @@
     }
 }
 
-.animate-journal-in {
-    animation: journal-fade-in 180ms ease-out both;
+.animate-taursa-in {
+    animation: taursa-fade-in 180ms ease-out both;
 }

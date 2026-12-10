@@ -29,7 +29,7 @@ final readonly class CreateTradeAction
     ) {}
 
     /**
-     * Journal a new trade and its optional first exit atomically.
+     * Log a new trade and its optional first exit atomically.
      */
     public function execute(TradeData $data, ?TradeExitInput $exit = null): Trade
     {

@@ -18,7 +18,7 @@ use Livewire\Component;
 final class Dashboard extends Component
 {
     /**
-     * Render the journal overview.
+     * Render the Taursa overview.
      */
     public function render(): View
     {

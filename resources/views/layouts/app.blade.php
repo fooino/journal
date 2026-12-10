@@ -63,7 +63,7 @@
                 <header class="hidden h-14 items-center justify-between border-b border-line px-8 lg:flex xl:px-10">
                     <div class="flex items-center gap-3">
                         <span class="size-1.5 bg-brand"></span>
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-faint">Private trading journal</p>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-faint">Private trading workspace</p>
                         <span class="text-[10px] text-faint">/</span>
                         <p class="text-[10px] uppercase tracking-[0.16em] text-muted">{{ $title ?? 'Overview' }}</p>
                     </div>

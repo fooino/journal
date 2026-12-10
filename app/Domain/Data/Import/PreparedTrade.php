@@ -10,7 +10,7 @@ use App\Domain\ValueObjects\Decimal;
 use Carbon\CarbonImmutable;
 
 /**
- * A statement row mapped to the journal's write model, before persistence.
+ * A statement row mapped to Taursa's write model, before persistence.
  */
 final readonly class PreparedTrade
 {

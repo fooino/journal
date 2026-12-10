@@ -10,7 +10,7 @@
         description="A control room for the decisions behind your results, not just the results themselves."
     >
         <x-slot:actions>
-            <x-ui.button variant="secondary" :href="route('journal.calendar')" icon="calendar">Calendar</x-ui.button>
+            <x-ui.button variant="secondary" :href="route('calendar.index')" icon="calendar">Calendar</x-ui.button>
             <x-ui.button variant="secondary" :href="Route::has('imports.create') ? route('imports.create') : '#'" icon="upload">Import statement</x-ui.button>
             <x-ui.button :href="route('trades.create')" icon="plus">New trade</x-ui.button>
         </x-slot:actions>
@@ -29,7 +29,7 @@
     @elseif ($summary->totalTrades === 0)
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <x-ui.stat label="Accounts" :value="$accountCount" hint="Active accounts" icon="wallet" />
-            <x-ui.stat label="Journaled trades" :value="$tradeCount" hint="All statuses" icon="trades" />
+            <x-ui.stat label="Logged trades" :value="$tradeCount" hint="All statuses" icon="trades" />
             <x-ui.stat label="Open positions" :value="$openTradeCount" hint="Currently live" icon="target" />
             <x-ui.stat label="Closed results" value="0" hint="Import or backfill to unlock reports" icon="chart" />
         </div>
@@ -37,11 +37,11 @@
         <x-ui.empty-state
             icon="chart"
             title="The analysis starts with a closed trade"
-            description="Your account is ready. Journal a trade, import last week's MT5 statement, or backfill a completed position."
+            description="Your account is ready. Log a trade, import last week's MT5 statement, or backfill a completed position."
         >
             <x-slot:action>
                 <div class="flex flex-wrap justify-center gap-2">
-                    <x-ui.button :href="route('trades.create')" icon="plus">Journal a trade</x-ui.button>
+                    <x-ui.button :href="route('trades.create')" icon="plus">Log a trade</x-ui.button>
                     @if (Route::has('imports.create'))
                         <x-ui.button :href="route('imports.create')" variant="secondary" icon="upload">Import statement</x-ui.button>
                     @endif

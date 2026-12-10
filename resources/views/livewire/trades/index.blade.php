@@ -1,7 +1,7 @@
 <div class="space-y-6">
     <x-ui.page-header
         title="Trades"
-        eyebrow="Journal"
+        eyebrow="Taursa"
         description="The full record: what you planned, how you managed it, and what the market paid."
     >
         <x-slot:actions>
@@ -69,10 +69,10 @@
                 <x-ui.empty-state
                     icon="trades"
                     title="No trades match this view"
-                    description="Journal a trade manually or import an MT5 statement. Filters can be cleared at any time."
+                    description="Log a trade manually or import an MT5 statement. Filters can be cleared at any time."
                 >
                     <x-slot:action>
-                        <x-ui.button :href="route('trades.create')" icon="plus">Journal a trade</x-ui.button>
+                        <x-ui.button :href="route('trades.create')" icon="plus">Log a trade</x-ui.button>
                     </x-slot:action>
                 </x-ui.empty-state>
             </div>

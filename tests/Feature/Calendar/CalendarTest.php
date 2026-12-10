@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Livewire\Journal\Calendar;
+use App\Livewire\Calendar;
 use App\Models\Account;
 use App\Models\DailyJournal;
 use App\Models\Symbol;
@@ -10,7 +10,7 @@ use App\Models\Trade;
 use App\Models\User;
 use Livewire\Livewire;
 
-test('the calendar renders and saves a daily journal', function (): void {
+test('the calendar renders and saves daily notes', function (): void {
     $user = User::factory()->create();
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
@@ -38,12 +38,12 @@ test('the calendar renders and saves a daily journal', function (): void {
         ->assertSet('selectedDate', '2026-12-02')
         ->set('preSessionNotes', 'Watch the London open.')
         ->set('postSessionNotes', 'One clean A+ trade.')
-        ->call('saveJournal')
+        ->call('saveNotes')
         ->assertHasNoErrors();
 
-    $journal = DailyJournal::query()->firstOrFail();
+    $note = DailyJournal::query()->firstOrFail();
 
-    expect($journal->journal_date->toDateString())->toBe('2026-12-02')
-        ->and($journal->pre_session_notes)->toBe('Watch the London open.')
-        ->and($journal->post_session_notes)->toBe('One clean A+ trade.');
+    expect($note->journal_date->toDateString())->toBe('2026-12-02')
+        ->and($note->pre_session_notes)->toBe('Watch the London open.')
+        ->and($note->post_session_notes)->toBe('One clean A+ trade.');
 });

@@ -11,7 +11,7 @@
 <div class="space-y-6">
     <x-ui.page-header
         title="Calendar"
-        eyebrow="Daily journal"
+        eyebrow="Daily notes"
         description="The shape of your trading month. Each day carries its realized P&L, position count and private session notes."
     >
         <x-slot:actions>
@@ -30,7 +30,7 @@
             icon="chart"
         />
         <x-ui.stat label="Positions opened" :value="$monthlyPositions" :hint="$monthlyCloses.' closed trades'" icon="trades" />
-        <x-ui.stat label="Days journaled" :value="$journaledDays" hint="Daily notes present" icon="book" />
+        <x-ui.stat label="Days noted" :value="$notedDays" hint="Daily notes present" icon="book" />
         <x-ui.stat
             label="Best / worst day"
             :value="$bestDay ? $currency.' '.$bestDay['net']->format(precision: 2) : '—'"
@@ -89,8 +89,8 @@
                                 <div class="flex items-start justify-between gap-1">
                                     <span class="tabular text-[11px] {{ $day['is_today'] ? 'flex size-5 items-center justify-center bg-brand font-bold text-black' : 'text-muted' }}">{{ $day['day'] }}</span>
                                     <div class="flex items-center gap-1">
-                                        @if ($day['has_journal'])
-                                            <span class="size-1.5 bg-brand" title="Daily journal present"></span>
+                                        @if ($day['has_notes'])
+                                            <span class="size-1.5 bg-brand" title="Daily notes present"></span>
                                         @endif
                                     </div>
                                 </div>
@@ -118,7 +118,7 @@
 
             <div class="flex items-center justify-between border-t border-line px-5 py-3 text-[10px] text-faint">
                 <span>P&L is grouped by local close time; position count by local entry time.</span>
-                <span class="text-brand">Journal dot</span>
+                <span class="text-brand">Note dot</span>
             </div>
         </section>
 
@@ -127,7 +127,7 @@
                 <section class="border border-brand/30 bg-brand/5">
                     <div class="flex items-start justify-between gap-3 border-b border-brand/20 px-5 py-4">
                         <div>
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Daily journal</p>
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Daily notes</p>
                             <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">{{ Illuminate\Support\Carbon::parse($selectedDate)->format('l, M j, Y') }}</h2>
                         </div>
                         <button type="button" wire:click="closeDay" class="p-1 text-faint hover:text-ink" aria-label="Close day">
@@ -135,11 +135,11 @@
                         </button>
                     </div>
 
-                    <form wire:submit="saveJournal" class="space-y-3 p-4">
+                    <form wire:submit="saveNotes" class="space-y-3 p-4">
                         <x-ui.textarea name="preSessionNotes" label="Before the session" wire:model="preSessionNotes" rows="3" placeholder="Bias, levels, plan, news, expectations…" />
                         <x-ui.textarea name="postSessionNotes" label="After the session" wire:model="postSessionNotes" rows="3" placeholder="What worked, what did not, discipline…" />
                         <x-ui.textarea name="marketNotes" label="Market observations" wire:model="marketNotes" rows="2" placeholder="Conditions, surprises, context…" />
-                        <x-ui.button type="submit" class="w-full" icon="check">Save daily journal</x-ui.button>
+                        <x-ui.button type="submit" class="w-full" icon="check">Save daily notes</x-ui.button>
                     </form>
                 </section>
 
@@ -163,8 +163,8 @@
                     @endif
                 </x-ui.card>
             @else
-                <x-ui.card title="Daily journal" description="Write the plan before the session and the recap after it.">
-                    <p class="text-[12px] leading-6 text-muted">Select any day in the calendar to open its notes. The journal is local to that date; you can fill it before or after trading.</p>
+                <x-ui.card title="Daily notes" description="Write the plan before the session and the recap after it.">
+                    <p class="text-[12px] leading-6 text-muted">Select any day in the calendar to open its notes. The notes are local to that date; you can fill it before or after trading.</p>
                     <div class="mt-4 border-l border-brand/40 pl-3 text-[11px] leading-5 text-faint">
                         Up to three positions a day is a useful rhythm, not a hard cap.
                     </div>

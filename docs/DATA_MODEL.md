@@ -100,11 +100,11 @@ Audit envelope for statement imports: source, original filename, status, account
 
 ## Why both initial and current values?
 
-The journal is designed to compare **the plan** with **the intervention**. `initial_stop_loss` is the denominator of R and the basis for risk. `current_stop_loss` and the adjustment timeline describe what actually happened. Moving a stop to break-even does not rewrite history.
+Taursa is designed to compare **the plan** with **the intervention**. `initial_stop_loss` is the denominator of R and the basis for risk. `current_stop_loss` and the adjustment timeline describe what actually happened. Moving a stop to break-even does not rewrite history.
 
-## Daily journal
+## Daily notes
 
-`daily_journals` stores one row per local calendar date:
+`daily_journals` stores (legacy table name, kept for data continuity) one row per local calendar date:
 
 - `journal_date` — unique local date (`YYYY-MM-DD`).
 - `pre_session_notes` — plan, bias, levels, news expectations.

@@ -8,7 +8,7 @@ use App\Domain\ValueObjects\Decimal;
 use Carbon\CarbonImmutable;
 
 /**
- * A close or partial close supplied when a trade is first journaled.
+ * A close or partial close supplied when a trade is first logged.
  */
 final readonly class TradeExitInput
 {

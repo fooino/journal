@@ -13,7 +13,7 @@ function formatTimestamp(value) {
 
 function sessionBands(data) {
     return {
-        id: 'journalSessions',
+        id: 'taursaSessions',
         beforeDatasetsDraw(chart) {
             const { ctx, chartArea, scales } = chart
 
@@ -60,7 +60,7 @@ function sessionBands(data) {
 
 function eventLines(data) {
     return {
-        id: 'journalEvents',
+        id: 'taursaEvents',
         afterDatasetsDraw(chart) {
             const { ctx, chartArea, scales } = chart
 
@@ -227,4 +227,4 @@ function render(data) {
     })
 }
 
-window.JournalTimeline = { render }
+window.TaursaTimeline = { render }

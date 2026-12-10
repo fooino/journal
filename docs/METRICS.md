@@ -55,7 +55,7 @@ MAE is typically negative; MFE positive. The dashboard shows averages across tra
 
 ## Management analysis
 
-For each behavior, the journal compares two groups:
+For each behavior, Taursa compares two groups:
 
 | Behavior | With | Without |
 |---|---|---|

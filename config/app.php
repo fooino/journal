@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Taursa'),
 
     /*
     |--------------------------------------------------------------------------
@@ -87,12 +87,12 @@ return [
     | Application Version
     |--------------------------------------------------------------------------
     |
-    | The current journal version. The project stays on 0.x until the data
+    | The current Taursa version. The project stays on 0.x until the data
     | model and UX are frozen for a stable 1.x release.
     |
     */
 
-    'version' => env('APP_VERSION', '0.2.1'),
+    'version' => env('APP_VERSION', '0.3.0'),
 
     /*
     |--------------------------------------------------------------------------

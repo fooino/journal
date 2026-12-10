@@ -117,8 +117,8 @@
 <script>
     const timelineData = @json($timelineData);
     const bootTimeline = () => {
-        if (window.JournalTimeline) {
-            window.JournalTimeline.render(timelineData);
+        if (window.TaursaTimeline) {
+            window.TaursaTimeline.render(timelineData);
             return;
         }
         window.setTimeout(bootTimeline, 60);
@@ -127,8 +127,8 @@
 
     $wire.on('timeline:render', (payload) => {
         const next = payload?.data ?? payload;
-        if (next && window.JournalTimeline) {
-            window.JournalTimeline.render(next);
+        if (next && window.TaursaTimeline) {
+            window.TaursaTimeline.render(next);
         }
     });
 </script>

@@ -7,13 +7,13 @@
 
         <div class="flex items-center gap-2">
             <x-ui.button href="{{ $tradeId ? route('trades.show', $tradeId) : route('trades.index') }}" variant="ghost" size="sm">Cancel</x-ui.button>
-            <x-ui.button type="submit" form="trade-form" size="sm" icon="check">{{ $tradeId ? 'Save changes' : 'Journal trade' }}</x-ui.button>
+            <x-ui.button type="submit" form="trade-form" size="sm" icon="check">{{ $tradeId ? 'Save changes' : 'Log trade' }}</x-ui.button>
         </div>
     </div>
 
     <x-ui.page-header
         :title="$tradeId ? 'Edit trade' : 'New trade'"
-        eyebrow="Journal"
+        eyebrow="Taursa"
         :description="$tradeId ? 'Correct the plan, notes or review. Management events live on the trade page.' : 'Record the plan first. The management timeline and result are what make the data useful later.'"
     />
 
@@ -23,7 +23,7 @@
 
     @if ($accounts === [] || $symbols === [])
         <x-ui.alert variant="warning">
-            Add an account and at least one symbol before journaling a trade.
+            Add an account and at least one symbol before logging a trade.
         </x-ui.alert>
     @endif
 
@@ -177,7 +177,7 @@
 
             <div class="flex items-center justify-between border-t border-line pt-5">
                 <a href="{{ $tradeId ? route('trades.show', $tradeId) : route('trades.index') }}" wire:navigate class="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint hover:text-ink">Cancel</a>
-                <x-ui.button type="submit" icon="check">{{ $tradeId ? 'Save changes' : 'Journal trade' }}</x-ui.button>
+                <x-ui.button type="submit" icon="check">{{ $tradeId ? 'Save changes' : 'Log trade' }}</x-ui.button>
             </div>
         </div>
 

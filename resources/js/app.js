@@ -5,7 +5,7 @@ import './timeline';
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
 document.documentElement.dataset.timezone = timezone;
-document.cookie = `journal_timezone=${encodeURIComponent(timezone)}; path=/; max-age=31536000; SameSite=Lax`;
+document.cookie = `taursa_timezone=${encodeURIComponent(timezone)}; path=/; max-age=31536000; SameSite=Lax`;
 
 document.addEventListener('livewire:init', () => {
     Livewire.hook('request', ({ options }) => {
@@ -65,7 +65,7 @@ document.addEventListener('livewire:init', () => {
     });
 });
 
-window.JournalCharts = {
+window.TaursaCharts = {
     render: renderChart,
     init: initCharts,
 };
@@ -78,7 +78,7 @@ function showToast({ message = '', variant = 'default', timeout = 3800 } = {}) {
 
     const toast = document.createElement('div');
     toast.className =
-        'animate-journal-in pointer-events-auto flex items-start gap-3 border border-line bg-elevated px-4 py-3 text-sm text-ink shadow-2xl';
+        'animate-taursa-in pointer-events-auto flex items-start gap-3 border border-line bg-elevated px-4 py-3 text-sm text-ink shadow-2xl';
     toast.innerHTML = `
         <span class="mt-1 size-1.5 shrink-0 rounded-full ${
             variant === 'success' ? 'bg-positive' : variant === 'danger' ? 'bg-negative' : 'bg-brand'

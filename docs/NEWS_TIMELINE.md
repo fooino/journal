@@ -23,9 +23,9 @@ If you want historical high-impact events, use a paid provider (Finnhub calendar
 
 ## Sync
 
-- `./bin/journal news:sync` — fetch now.
-- `./bin/journal news:sync --force` — bypass the 30-minute cache.
-- `./bin/journal schedule:work` — run the scheduler; the calendar sync is scheduled every 30 minutes.
+- `./bin/taursa news:sync` — fetch now.
+- `./bin/taursa news:sync --force` — bypass the 30-minute cache.
+- `./bin/taursa schedule:work` — run the scheduler; the calendar sync is scheduled every 30 minutes.
 - Opening the timeline also refreshes a stale cache, but it never calls the provider more than once per 30 minutes.
 
 Events are stored in UTC in `economic_events`. Only high-impact events are persisted. The sync action is idempotent by `source + external_id`.
@@ -36,7 +36,7 @@ The chart can show that a position was open across an event, or opened after one
 
 ## Limitations
 
-- No price candles: the journal does not ingest market data.
+- No price candles: Taursa does not ingest market data.
 - No historical backfill with the free Forex Factory feed.
 - Session bands are standard city sessions; brokers may use different server-day definitions.
 - The chart is an observation tool, not an attribution engine.

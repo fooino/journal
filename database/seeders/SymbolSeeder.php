@@ -11,7 +11,7 @@ use Illuminate\Database\Seeder;
 final class SymbolSeeder extends Seeder
 {
     /**
-     * Seed the instruments this journal understands out of the box.
+     * Seed the instruments Taursa understands out of the box.
      */
     public function run(): void
     {

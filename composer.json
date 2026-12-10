@@ -1,11 +1,12 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "fooino/journal",
+    "name": "fooino/taursa",
     "type": "project",
-    "description": "A local-first personal trading journal for analyzing trading decisions and performance.",
+    "description": "Taursa — a private, local-first trading workspace for planning, executing and reviewing decisions. If you fail to plan, you plan to fail.",
     "keywords": [
         "laravel",
-        "framework"
+        "framework",
+        "trading"
     ],
     "license": "MIT",
     "require": {

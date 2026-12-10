@@ -7,7 +7,7 @@
 3. Right-click again → **Report** → **HTML**.
 4. Save the `.html` file.
 
-The journal accepts **HTML only**. CSV, Excel and live broker sync are out of scope for 0.1.
+Taursa accepts **HTML only**. CSV, Excel and live broker sync are out of scope for 0.1.
 
 ## What the parser reads
 
@@ -17,11 +17,11 @@ An MT5 trade history report is one large table with sections: **Positions**, **O
 - **Orders** is used for:
   - the **original** stop loss / take profit from the filled entry order (matched by ticket);
   - canceled, expired or rejected orders (optional).
-- **Deals** is intentionally ignored: it is deal-level execution noise for this journal version, while Positions already gives the final position result.
+- **Deals** is intentionally ignored: it is deal-level execution noise for this version of Taursa, while Positions already gives the final position result.
 
 ### Mapping
 
-| MT5 report | Journal |
+| MT5 report | Taursa |
 |---|---|
 | Positions row | one closed trade + one full exit |
 | Position ticket | `external_id = position:{ticket}` |
@@ -32,7 +32,7 @@ An MT5 trade history report is one large table with sections: **Positions**, **O
 | Commission / swap / profit | commission cost / signed swap / computed gross PnL |
 | Canceled/expired order | unfilled trade (`cancelled` or `not_filled`), `external_id = order:{ticket}` |
 
-Symbol names are normalized for matching: punctuation and suffixes are ignored, so `BTCUSD!` maps to the journal symbol `BTCUSD`. If a symbol does not exist, the row is skipped with a warning; add the symbol first and import again.
+Symbol names are normalized for matching: punctuation and suffixes are ignored, so `BTCUSD!` maps to the symbol `BTCUSD`. If a symbol does not exist, the row is skipped with a warning; add the symbol first and import again.
 
 ## Statement timezone
 
@@ -48,11 +48,11 @@ The preview shows the converted UTC range so you can verify the choice. The orig
 
 - Partial exits inside a position are represented by one exit at the position's close price/volume, not by the individual out-deals. A later version can reconstruct deal legs.
 - MAE/MFE are not available in the MT5 report; enter them manually if you have them from the chart.
-- The broker's reported profit may differ by a cent from the journal calculation due to rounding or contract-size assumptions. The journal computes from price, volume and contract size; if you see a meaningful difference, verify the symbol's contract size.
+- The broker's reported profit may differ by a cent from the Taursa calculation due to rounding or contract-size assumptions. Taursa computes from price, volume and contract size; if you see a meaningful difference, verify the symbol's contract size.
 - Non-account-quoted symbols need a conversion rate. The importer assumes 1 and warns. You can correct the trade after import.
 - Original SL/TP is only as good as the entry order in the report. If no matching order exists, the position's final S/L and T/P are used as the plan and a warning may be appropriate.
 - No live synchronization and no Expert Advisor bridge in this version.
 
 ## Privacy
 
-The uploaded statement contains account information. It is not committed to git. The app stores trade data in your local MySQL database; screenshot files stay on the private local disk. Add a backup routine before relying on the journal as your only record.
+The uploaded statement contains account information. It is not committed to git. The app stores trade data in your local MySQL database; screenshot files stay on the private local disk. Add a backup routine before relying on Taursa as your only record.

@@ -255,7 +255,7 @@ final class Form extends Component
             }
         }
 
-        session()->flash('status', $this->tradeId === null ? 'Trade journaled.' : 'Trade updated.');
+        session()->flash('status', $this->tradeId === null ? 'Trade logged.' : 'Trade updated.');
 
         $this->redirectRoute(name: 'trades.show', parameters: ['trade' => $trade], navigate: true);
     }

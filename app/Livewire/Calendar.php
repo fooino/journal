@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Livewire\Journal;
+namespace App\Livewire;
 
 use App\Domain\ValueObjects\Decimal;
 use App\Enums\TradeStatus;
@@ -74,7 +74,7 @@ final class Calendar extends Component
     }
 
     /**
-     * Open the journal panel for a local date.
+     * Open the daily-notes panel for a local date.
      */
     public function selectDay(string $date): void
     {
@@ -89,11 +89,11 @@ final class Calendar extends Component
         }
 
         $this->selectedDate = $selected->toDateString();
-        $journal = DailyJournal::query()->where('journal_date', $this->selectedDate)->first();
+        $note = DailyJournal::query()->where('journal_date', $this->selectedDate)->first();
 
-        $this->preSessionNotes = $journal === null ? '' : ($journal->pre_session_notes ?? '');
-        $this->postSessionNotes = $journal === null ? '' : ($journal->post_session_notes ?? '');
-        $this->marketNotes = $journal === null ? '' : ($journal->market_notes ?? '');
+        $this->preSessionNotes = $note === null ? '' : ($note->pre_session_notes ?? '');
+        $this->postSessionNotes = $note === null ? '' : ($note->post_session_notes ?? '');
+        $this->marketNotes = $note === null ? '' : ($note->market_notes ?? '');
     }
 
     /**
@@ -109,9 +109,9 @@ final class Calendar extends Component
     }
 
     /**
-     * Save the daily journal notes for the selected day.
+     * Save the daily notes for the selected day.
      */
-    public function saveJournal(): void
+    public function saveNotes(): void
     {
         if ($this->selectedDate === null) {
             return;
@@ -133,7 +133,7 @@ final class Calendar extends Component
             ],
         );
 
-        $this->dispatch('notify', message: 'Daily journal saved.', variant: 'success');
+        $this->dispatch('notify', message: 'Daily notes saved.', variant: 'success');
     }
 
     /**
@@ -182,10 +182,10 @@ final class Calendar extends Component
             return CarbonImmutable::instance($trade->closed_at)->setTimezone($timezone)->toDateString();
         });
 
-        $journals = DailyJournal::query()
+        $notes = DailyJournal::query()
             ->whereBetween('journal_date', [$gridStart->toDateString(), $gridEnd->toDateString()])
             ->get()
-            ->keyBy(static fn (DailyJournal $journal): string => $journal->journal_date->toDateString());
+            ->keyBy(static fn (DailyJournal $note): string => $note->journal_date->toDateString());
 
         $days = [];
         $monthlyNet = Decimal::zero();
@@ -235,7 +235,7 @@ final class Calendar extends Component
                 'r' => $r,
                 'positions' => $openGroup->count(),
                 'closes' => $closedGroup->count(),
-                'has_journal' => $journals->has($key),
+                'has_notes' => $notes->has($key),
             ];
         }
 
@@ -264,7 +264,7 @@ final class Calendar extends Component
         $selectedAccount = $accountId === null ? null : $accounts->firstWhere('id', $accountId);
         $currency = $selectedAccount === null ? 'USD' : $selectedAccount->currency;
 
-        return view(view: 'livewire.journal.calendar', data: [
+        return view(view: 'livewire.calendar.index', data: [
             'days' => $days,
             'weeks' => array_chunk($days, 7),
             'monthLabel' => $monthStart->format('F Y'),
@@ -274,7 +274,7 @@ final class Calendar extends Component
             'monthlyCloses' => $monthlyCloses,
             'greenDays' => $greenDays,
             'redDays' => $redDays,
-            'journaledDays' => $days === [] ? 0 : count(array_filter($days, static fn (array $day): bool => $day['in_month'] && $day['has_journal'])),
+            'notedDays' => $days === [] ? 0 : count(array_filter($days, static fn (array $day): bool => $day['in_month'] && $day['has_notes'])),
             'bestDay' => $bestDay,
             'worstDay' => $worstDay,
             'selectedTrades' => $selectedTrades,

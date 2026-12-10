@@ -1,6 +1,17 @@
 # Changelog
 
-All notable changes to this journal are recorded here. The project follows semantic versioning, with the 1.0 release reserved for the stable data model.
+All notable changes to Taursa are recorded here. The project follows semantic versioning, with the 1.0 release reserved for the stable data model.
+
+## [0.3.0] - 2026-12-10
+
+### Changed
+
+- Renamed the project, package and product surface from Journal to **Taursa** (Taurus + Ursa).
+- New logo lockup, square mark, favicon set and social preview.
+- Adopted the slogan **“If you fail to plan, you plan to fail.”**
+- Renamed the local wrapper to `bin/taursa`, the timezone cookie to `taursa_timezone`, and frontend globals/animations to the Taursa namespace.
+- Updated the Composer package to `fooino/taursa` and the GitHub remote to `fooino/taursa`.
+- Kept the MySQL database name, `journal_testing`, `daily_journals` and `journal_date` as storage identifiers for data continuity.
 
 ## [0.2.1] - 2026-12-10
 
@@ -13,8 +24,8 @@ All notable changes to this journal are recorded here. The project follows seman
 
 ### Added
 
-- Daily journal with pre-session, post-session and market notes.
-- Calendar heatmap with daily P&L, position count, green/red days, best/worst day and journal indicators.
+- Daily notes with pre-session, post-session and market notes.
+- Calendar heatmap with daily P&L, position count, green/red days, best/worst day and note indicators.
 - Before/after emotion system with a seeded vocabulary and multi-select chips.
 - Analytics redesign with Overview, Performance, Behavior, Timing and Advanced tabs.
 - Current-period versus 30/90-day baseline comparison, with low-sample warnings.
@@ -38,7 +49,7 @@ All notable changes to this journal are recorded here. The project follows seman
 - Single-user, login-only authentication with seeded local credentials.
 - Dark neon-orange, iOS-inspired custom UI kit with sharp buttons and responsive navigation.
 - Accounts and symbols library with decimal-precise balances and contract specifications.
-- Trade journal with initial plan, current state, partial exits, stop/target moves, risk-free tracking, notes, tags and screenshots.
+- Trade log with initial plan, current state, partial exits, stop/target moves, risk-free tracking, notes, tags and screenshots.
 - Decimal value object and typed calculators for risk, PnL, R multiples and excursions using `fooino/core` bcmath.
 - All timestamps stored in UTC; browser timezone via `X-Timezone` with UTC/local/Jalali timestamp popovers.
 - Dashboard and analytics: equity/drawdown, R distribution, win rate, profit factor, expectancy, sample size, breakdowns and management analysis.

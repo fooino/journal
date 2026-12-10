@@ -21,7 +21,7 @@ final readonly class ResolveTimezone
     public function handle(Request $request, Closure $next): Response
     {
         $header = $request->header('X-Timezone');
-        $cookie = $request->cookie('journal_timezone');
+        $cookie = $request->cookie('taursa_timezone');
 
         $timezone = $this->resolve(
             header: is_string($header) ? $header : '',
@@ -33,7 +33,7 @@ final readonly class ResolveTimezone
         $response = $next($request);
 
         $response->headers->setCookie(new Cookie(
-            name: 'journal_timezone',
+            name: 'taursa_timezone',
             value: $timezone,
             expire: now()->addYear()->getTimestamp(),
             path: '/',

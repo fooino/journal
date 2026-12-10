@@ -44,7 +44,7 @@ test('the trades index and create pages render', function (): void {
     $this->actingAs($user)->get('/trades/'.$trade->id.'/edit')->assertOk()->assertSee('Edit trade');
 });
 
-test('the form journals an open trade with a live risk calculation', function (): void {
+test('the form logs an open trade with a live risk calculation', function (): void {
     ['account' => $account, 'symbol' => $symbol] = tradeFormContext();
 
     Livewire::test(Form::class)
@@ -70,7 +70,7 @@ test('the form journals an open trade with a live risk calculation', function ()
         ->and($trade->opened_at?->format('Y-m-d H:i:s'))->toBe('2026-11-29 10:37:00');
 });
 
-test('the form journals a closed backfill with its first exit', function (): void {
+test('the form logs a closed backfill with its first exit', function (): void {
     ['account' => $account, 'symbol' => $symbol] = tradeFormContext();
 
     Livewire::test(Form::class)

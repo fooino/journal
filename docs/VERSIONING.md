@@ -5,11 +5,11 @@
 - **0.x** — active development. The data model and UX may change. Changes must still be data-preserving whenever possible.
 - **1.0.0** — the deliberately frozen, stable daily-driver release. After 1.0, existing trade data must not be lost or silently altered by an upgrade.
 
-The current version is displayed in the sidebar and comes from `APP_VERSION` (`config('app.version')`). The current release is **0.2.1**.
+The current version is displayed in the sidebar and comes from `APP_VERSION` (`config('app.version')`). The current release is **0.3.0** (the Taursa rebrand).
 
 ## Non-negotiables
 
-1. **Never run `migrate:fresh` against the production `journal` database** after entering real trades.
+1. **Never run `migrate:fresh` against the production `journal` MySQL database** after entering real trades.
 2. Prefer additive migrations. If a 0.x change requires a destructive migration, stop and discuss the migration path before running it.
 3. Trades are soft-deleted. Accounts and symbols are archived/deactivated instead of removed when they have history.
 4. Tests use `journal_testing`, never `journal`.
@@ -17,7 +17,7 @@ The current version is displayed in the sidebar and comes from `APP_VERSION` (`c
 
 ```bash
 mkdir -p storage/backups
-mysqldump -uroot -p --single-transaction journal > "storage/backups/journal-$(date +%F-%H%M).sql"
+mysqldump -uroot -p --single-transaction journal > "storage/backups/taursa-$(date +%F-%H%M).sql"
 ```
 
 6. The statement file and its screenshot are local data and are ignored by git.
@@ -29,8 +29,8 @@ git pull
 composer install
 npm ci
 npm run build
-./bin/journal migrate
-./bin/journal optimize:clear
+./bin/taursa migrate
+./bin/taursa optimize:clear
 ```
 
 `migrate` only applies new migrations. Do not use `--fresh`.

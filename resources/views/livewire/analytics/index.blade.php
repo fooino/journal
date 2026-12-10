@@ -10,7 +10,7 @@
         description="Read the result, then move through the process: baseline, breakdowns, behavior, timing and advanced risk."
     >
         <x-slot:actions>
-            <x-ui.button variant="secondary" :href="route('journal.calendar')" icon="calendar">Calendar</x-ui.button>
+            <x-ui.button variant="secondary" :href="route('calendar.index')" icon="calendar">Calendar</x-ui.button>
             @if (Route::has('analytics.timeline'))
                 <x-ui.button variant="secondary" :href="route('analytics.timeline')" icon="clock">News timeline</x-ui.button>
             @endif

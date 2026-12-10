@@ -2,7 +2,7 @@
     <x-ui.page-header
         title="Import statement"
         eyebrow="Data in"
-        description="Upload the MT5 HTML trade history report. The journal reconstructs closed positions from the Positions table and uses Orders for the original stop and target."
+        description="Upload the MT5 HTML trade history report. Taursa reconstructs closed positions from the Positions table and uses Orders for the original stop and target."
     >
         <x-slot:actions>
             <x-ui.button :href="route('trades.index')" variant="ghost" icon="trades">Trades</x-ui.button>
@@ -109,7 +109,7 @@
                 <x-ui.stat label="Positions" :value="$preview['position_count']" hint="Closed positions in file" icon="trades" />
                 <x-ui.stat label="Orders" :value="$preview['order_count']" hint="Filled + unfilled" icon="layers" />
                 <x-ui.stat label="Importable" :value="$preview['importable_positions'] + $preview['importable_orders']" hint="New trades after dedupe" icon="check" tone="brand" />
-                <x-ui.stat label="Duplicates" :value="$preview['duplicate_count']" hint="Already journaled" icon="shield" />
+                <x-ui.stat label="Duplicates" :value="$preview['duplicate_count']" hint="Already logged" icon="shield" />
             </div>
 
             <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -169,7 +169,7 @@
     @elseif ($stage === 'result' && $result !== null)
         <div class="space-y-5">
             <x-ui.alert variant="success">
-                Import complete. {{ $result['imported'] }} trades were written to the journal.
+                Import complete. {{ $result['imported'] }} trades were written to Taursa.
             </x-ui.alert>
 
             <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

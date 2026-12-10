@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Hash;
 final class UserSeeder extends Seeder
 {
     /**
-     * Create the single user allowed to sign in to this journal.
+     * Create the single user allowed to sign in to Taursa.
      */
     public function run(): void
     {

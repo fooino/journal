@@ -90,7 +90,7 @@ Eloquent models hold casts, relationships and tiny presentation accessors (for e
 
 - App timezone: **UTC**; MySQL connection timezone: `+00:00`.
 - All `datetime` columns are UTC.
-- `ResolveTimezone` middleware reads `X-Timezone`, then the `journal_timezone` cookie, then `app.display_timezone`.
+- `ResolveTimezone` middleware reads `X-Timezone`, then the `taursa_timezone` cookie, then `app.display_timezone`.
 - `TimezoneContext` is request-scoped and never persisted for the user.
 - `LocalDateTime` converts local form input to UTC and back.
 - Models expose:

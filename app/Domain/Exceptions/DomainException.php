@@ -7,6 +7,6 @@ namespace App\Domain\Exceptions;
 use RuntimeException;
 
 /**
- * Base exception for violations of trading journal domain rules.
+ * Base exception for violations of Taursa domain rules.
  */
 class DomainException extends RuntimeException {}

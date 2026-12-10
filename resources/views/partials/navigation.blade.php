@@ -2,7 +2,7 @@
     $sections = [
         'Overview' => [
             ['label' => 'Dashboard', 'icon' => 'home', 'route' => 'dashboard', 'path' => 'dashboard'],
-            ['label' => 'Calendar', 'icon' => 'calendar', 'route' => 'journal.calendar', 'path' => 'calendar'],
+            ['label' => 'Calendar', 'icon' => 'calendar', 'route' => 'calendar.index', 'path' => 'calendar'],
             ['label' => 'Trades', 'icon' => 'trades', 'route' => 'trades.index', 'path' => 'trades'],
             ['label' => 'Analytics', 'icon' => 'chart', 'route' => 'analytics.index', 'path' => 'analytics'],
             ['label' => 'News timeline', 'icon' => 'clock', 'route' => 'analytics.timeline', 'path' => 'analytics/timeline'],
@@ -48,10 +48,10 @@
 
     <div class="mb-2 flex items-center gap-3 px-2 py-2">
         <span class="flex size-8 shrink-0 items-center justify-center border border-brand/30 bg-brand/10 text-[11px] font-semibold text-brand">
-            {{ $user?->initials() ?? 'J' }}
+            {{ $user?->initials() ?? 'T' }}
         </span>
         <div class="min-w-0 flex-1">
-            <p class="truncate text-[12px] font-medium text-ink">{{ $user?->name ?? 'Journal' }}</p>
+            <p class="truncate text-[12px] font-medium text-ink">{{ $user?->name ?? 'Taursa' }}</p>
             <p class="truncate text-[10px] text-faint">{{ $user?->email }}</p>
         </div>
     </div>

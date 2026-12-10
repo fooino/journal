@@ -58,7 +58,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Protect the real journal database from migrate:fresh and db:wipe.
+     * Protect the real Taursa database (legacy MySQL name `journal`) from migrate:fresh and db:wipe.
      */
     private function shouldProhibitDestructiveCommands(): bool
     {

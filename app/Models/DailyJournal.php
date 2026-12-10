@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
+ *                   Legacy internal model name; the table and column names are retained.
  * @property CarbonImmutable $journal_date
  * @property string|null $pre_session_notes
  * @property string|null $post_session_notes
