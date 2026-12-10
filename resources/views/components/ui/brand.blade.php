@@ -8,8 +8,8 @@
 <a href="{{ $destination }}" {{ $attributes->merge(['class' => 'group flex items-center gap-3']) }} wire:navigate>
     <span class="relative flex size-8 items-center justify-center border border-brand/70 bg-brand text-black glow-brand-soft">
         <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 19V5h3.2L12 13.1 15.8 5H19v14h-2.6V9.8L12.6 18h-1.2L7.6 9.8V19H5Z" fill="currentColor"/>
-            <path d="M3 22h18" stroke="currentColor" stroke-width="2"/>
+            <path d="M7 5h10v2.6h-3.7V16a3.3 3.3 0 0 1-6.6 0v-1.6h2.7V16a.6.6 0 0 0 1.2 0V7.6H7V5Z" fill="currentColor"/>
+            <path d="M4 21h16" stroke="currentColor" stroke-width="2"/>
         </svg>
     </span>
 
