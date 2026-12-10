@@ -40,6 +40,8 @@ final class Index extends Component
 
     public string $pointSize = '0.00001';
 
+    public string $priority = '0';
+
     public bool $isActive = true;
 
     /** @var TemporaryUploadedFile|null */
@@ -70,6 +72,7 @@ final class Index extends Component
         $this->contractSize = $symbol->contract_size->value();
         $this->pointSize = $symbol->point_size?->value() ?? '';
         $this->isActive = $symbol->is_active;
+        $this->priority = (string) $symbol->priority;
         $this->logo = null;
         $this->showForm = true;
         $this->resetValidation();
@@ -105,6 +108,7 @@ final class Index extends Component
             'pointSize' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'isActive' => ['boolean'],
+            'priority' => ['required', 'integer', 'min:0'],
         ]);
 
         $attributes = [
@@ -116,6 +120,7 @@ final class Index extends Component
             'contract_size' => $contractSize,
             'point_size' => $pointSize,
             'is_active' => $validated['isActive'],
+            'priority' => (int) $validated['priority'],
         ];
 
         if ($this->editingId !== null) {
@@ -186,7 +191,7 @@ final class Index extends Component
         return view(view: 'livewire.symbols.index', data: [
             'symbols' => Symbol::query()
                 ->withCount('trades')
-                ->orderBy('name')
+                ->orderedByPriority()
                 ->get(),
         ]);
     }
@@ -205,6 +210,7 @@ final class Index extends Component
         $this->contractSize = '100000';
         $this->pointSize = '0.00001';
         $this->isActive = true;
+        $this->priority = '0';
         $this->logo = null;
     }
 }

@@ -11,3 +11,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('news:sync')->everyThirtyMinutes()->withoutOverlapping();
+Schedule::command('accounts:refresh-prop-drawdowns')->hourly()->withoutOverlapping();
+Schedule::command('accounts:recalculate-balance')->everyFiveMinutes()->withoutOverlapping();

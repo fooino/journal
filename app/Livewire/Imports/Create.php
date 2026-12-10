@@ -7,6 +7,7 @@ namespace App\Livewire\Imports;
 use App\Domain\Data\Import\ImportResult;
 use App\Domain\Exceptions\InvalidStatementException;
 use App\Models\Account;
+use App\Support\Accounts\SelectedAccount;
 use App\Services\Imports\Mt5\Mt5StatementImporter;
 use Fooino\Core\Facades\Date as FooinoDate;
 use Illuminate\Contracts\View\View;
@@ -43,7 +44,7 @@ final class Create extends Component
      */
     public function mount(): void
     {
-        $this->account_id = (string) (Account::query()->orderBy('name')->value('id') ?? '');
+        $this->account_id = (string) (app(SelectedAccount::class)->id() ?? Account::query()->orderedByPriority()->value('id') ?? '');
     }
 
     /**
@@ -147,7 +148,7 @@ final class Create extends Component
     public function render(): View
     {
         return view(view: 'livewire.imports.create', data: [
-            'accounts' => Account::query()->orderBy('name')->get(['id', 'name', 'currency']),
+            'accounts' => Account::query()->orderedByPriority()->get(['id', 'name', 'client_id']),
             'timezones' => [
                 'UTC' => 'UTC',
                 'Asia/Tehran' => 'Asia/Tehran',

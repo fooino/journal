@@ -28,13 +28,6 @@
 
     <section class="border border-line bg-surface">
         <div class="grid gap-3 border-b border-line p-4 md:grid-cols-2 xl:grid-cols-6">
-            <select wire:model.live="account" class="h-10 rounded-[4px] border border-line bg-canvas px-3 text-[12px] text-ink focus:border-brand/60 focus:outline-none">
-                <option value="">All accounts</option>
-                @foreach ($accounts as $accountOption)
-                    <option value="{{ $accountOption->id }}">{{ $accountOption->name }}</option>
-                @endforeach
-            </select>
-
             <select wire:model.live="symbol" class="h-10 rounded-[4px] border border-line bg-canvas px-3 text-[12px] text-ink focus:border-brand/60 focus:outline-none">
                 <option value="">All symbols</option>
                 @foreach ($symbols as $symbolOption)

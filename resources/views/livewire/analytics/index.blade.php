@@ -20,13 +20,6 @@
 
     <section class="border border-line bg-surface">
         <div class="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-12">
-            <select wire:model.live="account" class="h-10 rounded-[4px] border border-line bg-canvas px-3 text-[12px] text-ink focus:border-brand/60 focus:outline-none xl:col-span-2">
-                <option value="">All accounts</option>
-                @foreach ($accounts as $accountOption)
-                    <option value="{{ $accountOption->id }}">{{ $accountOption->name }}</option>
-                @endforeach
-            </select>
-
             <select wire:model.live="symbol" class="h-10 rounded-[4px] border border-line bg-canvas px-3 text-[12px] text-ink focus:border-brand/60 focus:outline-none xl:col-span-2">
                 <option value="">All symbols</option>
                 @foreach ($symbols as $symbolOption)
@@ -60,7 +53,7 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-[10px] uppercase tracking-[0.12em] text-faint">
-            <span>{{ $summary->totalTrades }} closed {{ Illuminate\Support\Str::plural('trade', $summary->totalTrades) }}</span>
+            <span>{{ $selectedAccount?->label() ?? 'No account selected' }} · {{ $summary->totalTrades }} closed {{ Illuminate\Support\Str::plural('trade', $summary->totalTrades) }}</span>
             <span>{{ $summary->currency }} · {{ $summary->startingBalance->format(precision: 2) }} starting balance</span>
         </div>
     </section>
@@ -84,7 +77,7 @@
         <x-ui.empty-state
             icon="chart"
             title="No closed trades match this filter"
-            description="Close a trade or adjust the date range, account, symbol or tag filters."
+            description="Close a trade or adjust the date range, symbol or tag filters."
         />
     @else
         @if ($tab === 'overview')

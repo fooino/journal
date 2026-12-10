@@ -59,7 +59,7 @@
                     </div>
                     <div>
                         <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-faint">Trades</dt>
-                        <dd class="tabular mt-1 text-sm text-muted">{{ $symbol->trades_count }}</dd>
+                        <dd class="tabular mt-1 text-sm text-muted">{{ $symbol->trades_count }}<span class="ml-2 text-faint">P{{ $symbol->priority }}</span></dd>
                     </div>
                 </dl>
             </article>
@@ -101,6 +101,7 @@
 
                     <x-ui.input name="baseCurrency" label="Base currency / asset" wire:model="baseCurrency" placeholder="XAU" required />
                     <x-ui.input name="quoteCurrency" label="Quote currency" wire:model="quoteCurrency" placeholder="USD" required />
+                    <x-ui.input name="priority" label="Priority" wire:model="priority" inputmode="numeric" hint="Higher numbers sort first." required />
 
                     <x-ui.input
                         name="contractSize"

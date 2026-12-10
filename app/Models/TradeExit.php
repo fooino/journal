@@ -9,7 +9,7 @@ use App\Domain\ValueObjects\Decimal;
 use App\Support\Timezone\HasLocalizedTimestamps;
 use Carbon\CarbonImmutable;
 use Database\Factories\TradeExitFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read string $exited_at_local
  * @property-read string $exited_at_tz
  */
-#[Fillable(['trade_id', 'exited_at', 'price', 'lot_size', 'note'])]
+#[Guarded('id')]
 final class TradeExit extends Model
 {
     /** @use HasFactory<TradeExitFactory> */

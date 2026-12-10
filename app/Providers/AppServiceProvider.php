@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Events\TradeClosed;
+use App\Listeners\RecalculateAccountBalanceListener;
+use App\Support\Accounts\SelectedAccount;
 use App\Support\Timezone\TimezoneContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -23,6 +27,11 @@ class AppServiceProvider extends ServiceProvider
             abstract: TimezoneContext::class,
             concrete: static fn (): TimezoneContext => new TimezoneContext,
         );
+
+        $this->app->scoped(
+            abstract: SelectedAccount::class,
+            concrete: static fn (): SelectedAccount => new SelectedAccount,
+        );
     }
 
     /**
@@ -31,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        Event::listen(TradeClosed::class, RecalculateAccountBalanceListener::class);
     }
 
     /**

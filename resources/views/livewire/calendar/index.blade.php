@@ -52,13 +52,6 @@
                         <x-ui.icon name="chevron-right" class="size-4" />
                     </button>
                 </div>
-
-                <select wire:model.live="account" class="h-8 rounded-[4px] border border-line bg-canvas px-2 text-[11px] text-muted focus:border-brand/60 focus:outline-none">
-                    <option value="">All accounts</option>
-                    @foreach ($accounts as $accountOption)
-                        <option value="{{ $accountOption->id }}">{{ $accountOption->name }}</option>
-                    @endforeach
-                </select>
             </div>
 
             <div class="grid grid-cols-7 border-b border-line">
@@ -87,7 +80,7 @@
                                 aria-label="Open {{ $day['date'] }}"
                             >
                                 <div class="flex items-start justify-between gap-1">
-                                    <span class="tabular text-[11px] {{ $day['is_today'] ? 'flex size-5 items-center justify-center bg-brand font-bold text-black' : 'text-muted' }}">{{ $day['day'] }}</span>
+                                    <span class="tabular text-[11px] {{ $day['is_today'] ? 'flex size-5 items-center justify-center bg-brand font-bold text-white' : 'text-muted' }}">{{ $day['day'] }}</span>
                                     <div class="flex items-center gap-1">
                                         @if ($day['has_notes'])
                                             <span class="size-1.5 bg-brand" title="Daily notes present"></span>
@@ -151,7 +144,7 @@
                             @foreach ($selectedTrades as $trade)
                                 <a href="{{ route('trades.show', $trade) }}" wire:navigate class="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                                     <div class="min-w-0">
-                                        <p class="text-[12px] font-medium text-ink">{{ $trade->symbol->name }} <span class="text-faint">·</span> {{ $trade->account->name }}</p>
+                                        <p class="text-[12px] font-medium text-ink">{{ $trade->symbol->name }} <span class="text-faint">·</span> {{ $trade->account->name }} · {{ $trade->account->client_id }}</p>
                                         <p class="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-faint">{{ $trade->direction->label() }} · {{ $trade->status->label() }}</p>
                                     </div>
                                     <span class="tabular text-[11px] {{ $trade->net_pnl?->isPositive() ? 'text-positive' : ($trade->net_pnl?->isNegative() ? 'text-negative' : 'text-faint') }}">

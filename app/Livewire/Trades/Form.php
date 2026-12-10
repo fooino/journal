@@ -22,6 +22,7 @@ use App\Models\Emotion;
 use App\Models\Symbol;
 use App\Models\Tag;
 use App\Models\Trade;
+use App\Support\Accounts\SelectedAccount;
 use App\Support\Timezone\LocalDateTime;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -156,7 +157,7 @@ final class Form extends Component
             return;
         }
 
-        $this->account_id = $this->accounts[0]['id'] ?? null;
+        $this->account_id = app(SelectedAccount::class)->id() ?? ($this->accounts[0]['id'] ?? null);
         $this->symbol_id = $this->symbols[0]['id'] ?? null;
         $this->opened_at_local = app(LocalDateTime::class)->nowForInput();
         $this->exit_at_local = app(LocalDateTime::class)->nowForInput();
@@ -514,7 +515,7 @@ final class Form extends Component
     {
         return Emotion::query()
             ->where('is_active', true)
-            ->orderBy('name')
+            ->orderedByPriority()
             ->get()
             ->map(static fn (Emotion $emotion): array => [
                 'id' => $emotion->id,
@@ -532,11 +533,11 @@ final class Form extends Component
     {
         $this->accounts = Account::query()
             ->where('is_archived', false)
-            ->orderBy('name')
+            ->orderedByPriority()
             ->get()
             ->map(static fn (Account $account): array => [
                 'id' => $account->id,
-                'name' => $account->name,
+                'name' => $account->label(),
                 'currency' => $account->currency,
                 'balance' => $account->balance->value(),
                 'balance_display' => $account->balance->format(precision: 2),
@@ -546,7 +547,7 @@ final class Form extends Component
 
         $this->symbols = Symbol::query()
             ->where('is_active', true)
-            ->orderBy('name')
+            ->orderedByPriority()
             ->get()
             ->map(static fn (Symbol $symbol): array => [
                 'id' => $symbol->id,

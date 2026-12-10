@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
  * @property bool $is_active
  * @property-read Pivot $pivot
  */
-#[Fillable(['name', 'color', 'is_active'])]
+#[Guarded('id')]
 final class Emotion extends Model
 {
     /**

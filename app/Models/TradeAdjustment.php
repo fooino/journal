@@ -10,7 +10,7 @@ use App\Enums\AdjustmentType;
 use App\Support\Timezone\HasLocalizedTimestamps;
 use Carbon\CarbonImmutable;
 use Database\Factories\TradeAdjustmentFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read string $occurred_at_local
  * @property-read string $occurred_at_tz
  */
-#[Fillable(['trade_id', 'type', 'occurred_at', 'from_price', 'to_price', 'note'])]
+#[Guarded('id')]
 final class TradeAdjustment extends Model
 {
     /** @use HasFactory<TradeAdjustmentFactory> */

@@ -10,6 +10,7 @@
                     <x-ui.brand />
                 </div>
 
+                @include('partials.account-switcher')
                 @include('partials.navigation')
             </aside>
 
@@ -40,6 +41,7 @@
                     </button>
                 </div>
 
+                @include('partials.account-switcher')
                 @include('partials.navigation')
             </aside>
 
@@ -53,7 +55,7 @@
 
                     <a
                         href="{{ Route::has('trades.create') ? route('trades.create') : '#' }}"
-                        class="flex size-9 items-center justify-center border border-brand bg-brand text-black"
+                        class="flex size-9 items-center justify-center border border-brand bg-brand text-white"
                         aria-label="New trade"
                     >
                         <x-ui.icon name="plus" class="size-4" />
@@ -72,7 +74,7 @@
                         <span class="tabular text-[10px] uppercase tracking-[0.14em] text-faint">{{ now()->utc()->format('D, M j · H:i') }} UTC</span>
                         <a
                             href="{{ Route::has('trades.create') ? route('trades.create') : '#' }}"
-                            class="inline-flex h-8 items-center gap-2 border border-brand bg-brand px-3 text-[11px] font-bold uppercase tracking-[0.1em] text-black transition-colors hover:bg-brand-bright"
+                            class="inline-flex h-8 items-center gap-2 border border-brand bg-brand px-3 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-brand-bright"
                         >
                             <x-ui.icon name="plus" class="size-3.5" />
                             New trade

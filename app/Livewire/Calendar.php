@@ -9,6 +9,7 @@ use App\Enums\TradeStatus;
 use App\Models\Account;
 use App\Models\DailyNote;
 use App\Models\Trade;
+use App\Support\Accounts\SelectedAccount;
 use App\Support\Timezone\LocalDateTime;
 use App\Support\Timezone\TimezoneContext;
 use Carbon\CarbonImmutable;
@@ -24,9 +25,6 @@ final class Calendar extends Component
 {
     #[Url(as: 'month', except: '')]
     public string $month = '';
-
-    #[Url(as: 'account', except: '')]
-    public string $account = '';
 
     public ?string $selectedDate = null;
 
@@ -149,13 +147,13 @@ final class Calendar extends Component
         $localDateTime = app(LocalDateTime::class);
         $startUtc = $localDateTime->toUtc(value: $gridStart->toDateString());
         $endUtc = $localDateTime->toUtc(value: $gridEnd->toDateString())->addDay();
-        $accountId = $this->account === '' ? null : (int) $this->account;
+        $accountId = app(SelectedAccount::class)->id();
 
         $openedTrades = Trade::query()
             ->with(relations: ['symbol', 'account'])
             ->whereIn('status', [TradeStatus::Open->value, TradeStatus::Closed->value])
             ->whereBetween('opened_at', [$startUtc, $endUtc])
-            ->when($accountId !== null, fn ($query) => $query->where('account_id', $accountId))
+            ->forAccount($accountId)
             ->get();
 
         $closedTrades = Trade::query()
@@ -163,7 +161,7 @@ final class Calendar extends Component
             ->where('status', TradeStatus::Closed->value)
             ->whereNotNull('closed_at')
             ->whereBetween('closed_at', [$startUtc, $endUtc])
-            ->when($accountId !== null, fn ($query) => $query->where('account_id', $accountId))
+            ->forAccount($accountId)
             ->get();
 
         $openedByDate = $openedTrades->groupBy(static function (Trade $trade) use ($timezone): string {
@@ -252,7 +250,7 @@ final class Calendar extends Component
                         $query->whereBetween('opened_at', [$selectedStart, $selectedEnd])
                             ->orWhereBetween('closed_at', [$selectedStart, $selectedEnd]);
                     })
-                    ->when($accountId !== null, fn ($query) => $query->where('account_id', $accountId))
+                    ->forAccount($accountId)
                     ->orderBy('opened_at')
                     ->get();
             } catch (Throwable) {
@@ -260,9 +258,7 @@ final class Calendar extends Component
             }
         }
 
-        $accounts = Account::query()->orderBy('name')->get(['id', 'name', 'currency']);
-        $selectedAccount = $accountId === null ? null : $accounts->firstWhere('id', $accountId);
-        $currency = $selectedAccount === null ? 'USD' : $selectedAccount->currency;
+        $currency = 'USD';
 
         return view(view: 'livewire.calendar.index', data: [
             'days' => $days,
@@ -278,7 +274,6 @@ final class Calendar extends Component
             'bestDay' => $bestDay,
             'worstDay' => $worstDay,
             'selectedTrades' => $selectedTrades,
-            'accounts' => $accounts,
             'currency' => $currency,
         ])->title('Calendar');
     }

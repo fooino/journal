@@ -26,7 +26,9 @@ final class AccountFactory extends Factory
             'name' => fake()->words(nb: 2, asText: true),
             'firm_name' => fake()->company(),
             'type' => AccountType::Demo,
-            'currency' => 'USD',
+            'client_id' => (string) fake()->unique()->numberBetween(100000, 999999),
+            'priority' => 0,
+            'current_balance' => '10000.0000000000',
             'balance' => '10000.0000000000',
             'is_archived' => false,
         ];

@@ -22,14 +22,14 @@ final readonly class ClosedTradeReportQuery
     public function fetch(ReportFilter $filter): ReportDataset
     {
         $trades = Trade::query()
-            ->with(relations: ['symbol:id,name', 'account:id,name,currency', 'tags:id,name', 'emotions:id,name'])
+            ->with(relations: ['symbol:id,name', 'account:id,name,client_id', 'tags:id,name', 'emotions:id,name'])
             ->withCount([
                 'adjustments as stop_adjustments_count' => fn ($query) => $query->where('type', AdjustmentType::StopLossMoved->value),
                 'exits as exits_count',
             ])
             ->where('status', TradeStatus::Closed->value)
             ->whereNotNull('closed_at')
-            ->when($filter->accountId !== null, fn ($query) => $query->where('account_id', $filter->accountId))
+            ->forAccount($filter->accountId)
             ->when($filter->symbolId !== null, fn ($query) => $query->where('symbol_id', $filter->symbolId))
             ->when($filter->tagId !== null, fn ($query) => $query->whereHas('tags', fn ($tagQuery) => $tagQuery->whereKey($filter->tagId)))
             ->when($filter->fromUtc !== null, fn ($query) => $query->where('closed_at', '>=', $filter->fromUtc))
@@ -60,7 +60,7 @@ final readonly class ClosedTradeReportQuery
             $symbolName = $trade->symbol === null ? '—' : $trade->symbol->name;
             $account = $trade->account;
             $accountName = $account === null ? '—' : $account->name;
-            $currency = $account === null ? 'USD' : $account->currency;
+            $currency = 'USD';
             if ($trade->closed_at === null) {
                 continue;
             }
@@ -97,15 +97,14 @@ final readonly class ClosedTradeReportQuery
 
         $accounts = Account::query()
             ->when($filter->accountId !== null, fn ($query) => $query->whereKey($filter->accountId))
-            ->get(columns: ['id', 'name', 'currency', 'balance']);
+            ->get(columns: ['id', 'name', 'balance']);
 
         $startingBalance = $accounts->reduce(
             callback: static fn (Decimal $carry, Account $account): Decimal => $carry->add($account->balance),
             initial: Decimal::zero(),
         );
 
-        $currencies = $accounts->pluck('currency')->unique()->values();
-        $currency = $currencies->count() === 1 ? (string) $currencies->first() : 'USD';
+        $currency = 'USD';
         $accountName = $accounts->count() === 1 ? $accounts->first()?->name : null;
 
         return new ReportDataset(

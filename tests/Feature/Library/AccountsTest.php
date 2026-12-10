@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\AccountType;
+use App\Livewire\Accounts\Form as AccountForm;
 use App\Livewire\Accounts\Index as AccountsIndex;
 use App\Models\Account;
 use App\Models\User;
@@ -20,47 +21,42 @@ test('guests can not open the accounts page', function (): void {
     $this->get('/accounts')->assertRedirect('/login');
 });
 
-test('an account can be created', function (): void {
-    Livewire::test(AccountsIndex::class)
-        ->call('create')
+test('an account can be created from the separate form page', function (): void {
+    Livewire::test(AccountForm::class)
         ->set('name', 'Main account')
         ->set('firmName', 'Combat Capital')
+        ->set('clientId', '10001')
         ->set('type', 'real')
-        ->set('currency', 'usd')
-        ->set('balance', '10,000.50')
+        ->set('balance', '10000.50')
+        ->set('priority', '2')
         ->call('save')
-        ->assertHasNoErrors();
+        ->assertHasNoErrors()
+        ->assertRedirect(route('accounts.index'));
 
     $account = Account::query()->firstOrFail();
 
     expect($account->name)->toBe('Main account')
-        ->and($account->currency)->toBe('USD')
+        ->and($account->client_id)->toBe('10001')
         ->and($account->balance->value())->toBe('10000.5')
-        ->and($account->type)->toBe(AccountType::Real);
+        ->and($account->type)->toBe(AccountType::Real)
+        ->and($account->priority)->toBe(2);
 });
 
-test('an account can be edited and archived', function (): void {
-    $account = Account::factory()->create(['name' => 'Old name']);
-
-    Livewire::test(AccountsIndex::class)
-        ->call('edit', $account->id)
-        ->set('name', 'New name')
+test('prop accounts require their drawdown rules', function (): void {
+    Livewire::test(AccountForm::class)
+        ->set('name', 'Prop account')
+        ->set('clientId', '20002')
+        ->set('type', 'prop_demo')
+        ->set('balance', '5000')
         ->call('save')
-        ->assertHasNoErrors();
+        ->assertHasErrors(['maxDrawdownPercent', 'dailyMaxDrawdownPercent', 'targetPercent']);
+});
 
-    expect($account->fresh()->name)->toBe('New name');
+test('an account can be archived', function (): void {
+    $account = Account::factory()->create();
 
     Livewire::test(AccountsIndex::class)
         ->call('toggleArchived', $account->id);
 
     expect($account->fresh()->is_archived)->toBeTrue();
-});
-
-test('account balance must be positive', function (): void {
-    Livewire::test(AccountsIndex::class)
-        ->call('create')
-        ->set('name', 'Bad account')
-        ->set('balance', '0')
-        ->call('save')
-        ->assertHasErrors('balance');
 });

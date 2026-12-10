@@ -47,6 +47,62 @@ final readonly class ChartData
     }
 
     /**
+     * Plot the balance against prop-account failure and target lines.
+     *
+     * @return array<string, mixed>
+     */
+    public function accountGuardrails(PerformanceReport $report, \App\Models\Account $account): array
+    {
+        $labels = array_map(static fn (EquityPoint $point): string => $point->label, $report->equityCurve);
+        $equity = array_map(static fn (EquityPoint $point): float => $point->equity->toFloat(), $report->equityCurve);
+        $labels[] = 'Current';
+        $equity[] = $account->current_balance->toFloat();
+
+        $datasets = [[
+            'label' => 'Current balance',
+            'data' => $equity,
+            'borderColor' => '#ff6b00',
+            'backgroundColor' => 'rgba(255, 107, 0, 0.08)',
+            'borderWidth' => 2,
+            'pointRadius' => 0,
+            'fill' => true,
+            'tension' => 0.2,
+        ]];
+
+        $lines = [
+            ['label' => 'Max drawdown floor', 'value' => $account->maxDrawdownFloor(), 'color' => '#ff453a'],
+            ['label' => 'Daily drawdown floor', 'value' => $account->dailyDrawdownFloor(), 'color' => '#ffd60a'],
+            ['label' => 'Profit target', 'value' => $account->targetLevel(), 'color' => '#30d158'],
+        ];
+
+        foreach ($lines as $line) {
+            if ($line['value'] === null) {
+                continue;
+            }
+
+            $datasets[] = [
+                'label' => $line['label'],
+                'data' => array_fill(0, count($labels), $line['value']->toFloat()),
+                'borderColor' => $line['color'],
+                'borderDash' => [5, 4],
+                'borderWidth' => 1,
+                'pointRadius' => 0,
+                'fill' => false,
+            ];
+        }
+
+        $options = $this->lineOptions();
+        $options['plugins']['legend']['display'] = true;
+        $options['plugins']['legend']['labels'] = ['color' => '#b7b7c2', 'boxWidth' => 10, 'font' => ['size' => 10]];
+
+        return [
+            'type' => 'line',
+            'data' => ['labels' => $labels, 'datasets' => $datasets],
+            'options' => $options,
+        ];
+    }
+
+    /**
      * Build the R-multiple distribution bar chart.
      *
      * @return array<string, mixed>

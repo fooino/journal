@@ -7,8 +7,9 @@ namespace App\Models;
 use App\Casts\AsDecimal;
 use App\Domain\ValueObjects\Decimal;
 use App\Enums\SymbolType;
+use App\Models\Concerns\HasPriority;
 use Database\Factories\SymbolFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * @property int $id
  * @property string $name
+ * @property int $priority
  * @property string|null $display_name
  * @property SymbolType $type
  * @property string $base_currency
@@ -26,21 +28,11 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $logo_path
  * @property bool $is_active
  */
-#[Fillable([
-    'name',
-    'display_name',
-    'type',
-    'base_currency',
-    'quote_currency',
-    'contract_size',
-    'point_size',
-    'logo_path',
-    'is_active',
-])]
+#[Guarded('id')]
 final class Symbol extends Model
 {
     /** @use HasFactory<SymbolFactory> */
-    use HasFactory;
+    use HasFactory, HasPriority;
 
     /**
      * Get the attributes that should be cast.
@@ -51,6 +43,7 @@ final class Symbol extends Model
     {
         return [
             'type' => SymbolType::class,
+            'priority' => 'integer',
             'contract_size' => AsDecimal::class,
             'point_size' => AsDecimal::class,
             'is_active' => 'boolean',

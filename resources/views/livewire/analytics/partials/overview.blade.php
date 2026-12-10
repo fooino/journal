@@ -63,6 +63,27 @@
     </div>
 </section>
 
+@if ($selectedAccount?->type->isProp() && $guardrailChart)
+    <section class="border border-brand/25 bg-brand/5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-brand/20 px-5 py-4">
+            <div>
+                <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Prop guardrails</p>
+                <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">{{ $selectedAccount->name }} · current balance vs limits</h2>
+            </div>
+            <div class="flex flex-wrap gap-3 text-right text-[10px]">
+                <div><p class="text-faint">Current</p><p class="tabular text-ink">USD {{ $selectedAccount->current_balance->format(precision: 2) }}</p></div>
+                <div><p class="text-faint">Max floor</p><p class="tabular text-negative">{{ $selectedAccount->maxDrawdownFloor()?->format(precision: 2) ?? '—' }}</p></div>
+                <div><p class="text-faint">Daily floor</p><p class="tabular text-warning">{{ $selectedAccount->dailyDrawdownFloor()?->format(precision: 2) ?? '—' }}</p></div>
+                <div><p class="text-faint">Target</p><p class="tabular text-positive">{{ $selectedAccount->targetLevel()?->format(precision: 2) ?? '—' }}</p></div>
+            </div>
+        </div>
+        <div class="h-[300px] p-4">
+            <canvas data-chart="{{ json_encode($guardrailChart) }}" data-chart-key="analytics-guardrails"></canvas>
+        </div>
+        <p class="border-t border-brand/15 px-5 py-3 text-[10px] text-faint">Daily floor appears after the hourly prop calculation has run for today.</p>
+    </section>
+@endif
+
 <div class="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
     <section class="border border-line bg-surface">
         <div class="flex items-center justify-between border-b border-line px-5 py-4">

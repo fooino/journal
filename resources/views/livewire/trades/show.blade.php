@@ -42,7 +42,7 @@
                 <x-ui.badge :variant="$trade->direction === App\Enums\Direction::Buy ? 'positive' : 'negative'">{{ $trade->direction->label() }}</x-ui.badge>
                 <x-ui.badge :variant="$statusVariant">{{ $trade->status->label() }}</x-ui.badge>
                 <x-ui.badge variant="neutral">{{ $trade->order_type->label() }}</x-ui.badge>
-                <span class="text-[10px] uppercase tracking-[0.14em] text-faint">{{ $trade->account->name }}</span>
+                <span class="text-[10px] uppercase tracking-[0.14em] text-faint">{{ $trade->account->name }} · {{ $trade->account->client_id }}</span>
             </div>
             <h1 class="text-[32px] font-semibold leading-none tracking-[-0.05em] text-ink sm:text-[42px]">{{ $trade->symbol->name }}</h1>
             <p class="mt-2 text-sm text-muted">{{ $trade->symbol->display_name ?: $trade->symbol->type->label() }} · {{ $trade->lot_size->formatTrimmed(precision: 4) }} lots</p>

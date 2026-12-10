@@ -7,7 +7,7 @@
     <x-ui.page-header
         title="Dashboard"
         eyebrow="Overview"
-        description="A control room for the decisions behind your results, not just the results themselves."
+        description="A control room for {{ $selectedAccount?->label() ?? 'the working account' }}: the decisions behind your results, not just the results themselves."
     >
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('calendar.index')" icon="calendar">Calendar</x-ui.button>
@@ -23,7 +23,7 @@
             description="Balance, firm and account type are the foundation for risk percentages and the equity curve."
         >
             <x-slot:action>
-                <x-ui.button :href="route('accounts.index')" icon="plus">Add account</x-ui.button>
+                <x-ui.button :href="route('accounts.create')" icon="plus">Add account</x-ui.button>
             </x-slot:action>
         </x-ui.empty-state>
     @elseif ($summary->totalTrades === 0)
@@ -107,7 +107,7 @@
                                     <p class="truncate text-[12px] font-semibold text-ink">{{ $trade->symbol->name }}</p>
                                     <x-ui.badge :variant="$trade->direction === App\Enums\Direction::Buy ? 'positive' : 'negative'">{{ $trade->direction->label() }}</x-ui.badge>
                                 </div>
-                                <p class="mt-0.5 text-[10px] text-faint">{{ $trade->account->name }} · {{ $trade->status->label() }}</p>
+                                <p class="mt-0.5 text-[10px] text-faint">{{ $trade->account->name }} · {{ $trade->account->client_id }} · {{ $trade->status->label() }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="tabular text-[12px] font-semibold {{ $pnl?->isPositive() ? 'text-positive' : ($pnl?->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $pnl?->format(precision: 2) ?? '—' }}</p>

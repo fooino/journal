@@ -12,10 +12,12 @@ use App\Enums\OrderType;
 use App\Enums\TradeOutcome;
 use App\Enums\TradeSource;
 use App\Enums\TradeStatus;
+use App\Events\TradeClosed;
 use App\Support\Timezone\HasLocalizedTimestamps;
 use Carbon\CarbonImmutable;
 use Database\Factories\TradeFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -64,43 +66,29 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read int $stop_adjustments_count
  * @property-read int $exits_count
  */
-#[Fillable([
-    'account_id',
-    'symbol_id',
-    'import_batch_id',
-    'direction',
-    'order_type',
-    'status',
-    'opened_at',
-    'closed_at',
-    'entry_price',
-    'initial_stop_loss',
-    'initial_take_profit',
-    'current_stop_loss',
-    'current_take_profit',
-    'lot_size',
-    'risk_amount',
-    'risk_percent',
-    'planned_rr',
-    'conversion_rate',
-    'commission',
-    'swap',
-    'gross_pnl',
-    'net_pnl',
-    'r_multiple',
-    'average_exit_price',
-    'exited_lots',
-    'mae_price',
-    'mfe_price',
-    'became_risk_free_at',
-    'notes',
-    'source',
-    'external_id',
-])]
+#[Guarded('id')]
 final class Trade extends Model
 {
     /** @use HasFactory<TradeFactory> */
     use HasFactory, HasLocalizedTimestamps, SoftDeletes;
+
+    /**
+     * Keep the account balance eventually consistent after a trade changes.
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (Trade $trade): void {
+            if ($trade->status === TradeStatus::Closed && ($trade->wasChanged('status') || $trade->wasChanged('net_pnl'))) {
+                TradeClosed::dispatch($trade);
+            }
+        });
+
+        static::deleted(function (Trade $trade): void {
+            if ($trade->status === TradeStatus::Closed) {
+                TradeClosed::dispatch($trade);
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -137,6 +125,93 @@ final class Trade extends Model
             'mae_price' => AsDecimal::class,
             'mfe_price' => AsDecimal::class,
         ];
+    }
+
+    /**
+     * Filter by account without a global scope.
+     *
+     * @param  Builder<Trade>  $query
+     */
+    public function scopeForAccount(Builder $query, ?int $accountId): void
+    {
+        if ($accountId !== null) {
+            $query->where('account_id', $accountId);
+        }
+    }
+
+    /**
+     * @param  Builder<Trade>  $query
+     */
+    public function scopeForSymbol(Builder $query, ?int $symbolId): void
+    {
+        if ($symbolId !== null) {
+            $query->where('symbol_id', $symbolId);
+        }
+    }
+
+    /**
+     * @param  Builder<Trade>  $query
+     */
+    public function scopeWithStatus(Builder $query, TradeStatus|string|null $status): void
+    {
+        if ($status !== null) {
+            $query->where('status', $status instanceof TradeStatus ? $status->value : $status);
+        }
+    }
+
+    /**
+     * @param  Builder<Trade>  $query
+     */
+    public function scopeWithDirection(Builder $query, Direction|string|null $direction): void
+    {
+        if ($direction !== null) {
+            $query->where('direction', $direction instanceof Direction ? $direction->value : $direction);
+        }
+    }
+
+    /**
+     * @param  Builder<Trade>  $query
+     */
+    public function scopeOpenedBetween(Builder $query, ?CarbonImmutable $from, ?CarbonImmutable $to): void
+    {
+        if ($from !== null) {
+            $query->where('opened_at', '>=', $from);
+        }
+
+        if ($to !== null) {
+            $query->where('opened_at', '<', $to);
+        }
+    }
+
+    /**
+     * Search notes, symbols, tags, accounts and account client IDs.
+     *
+     * @param  Builder<Trade>  $query
+     */
+    public function scopeSearch(Builder $query, string $search): void
+    {
+        $search = trim($search);
+
+        if ($search === '') {
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($search): void {
+            $query->where('notes', 'like', '%'.$search.'%')
+                ->orWhereHas('symbol', fn (Builder $symbolQuery) => $symbolQuery->where('name', 'like', '%'.$search.'%'))
+                ->orWhereHas('account', fn (Builder $accountQuery) => $accountQuery
+                    ->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('client_id', 'like', '%'.$search.'%'))
+                ->orWhereHas('tags', fn (Builder $tagQuery) => $tagQuery->where('name', 'like', '%'.$search.'%'));
+        });
+    }
+
+    /**
+     * @param  Builder<Trade>  $query
+     */
+    public function scopeOrderedByOpened(Builder $query): void
+    {
+        $query->orderByDesc('opened_at')->orderByDesc('id');
     }
 
     /**

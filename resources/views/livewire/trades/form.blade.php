@@ -34,7 +34,7 @@
                     <x-ui.select name="account_id" label="Account" wire:model.live="account_id" required>
                         <option value="">Choose account</option>
                         @foreach ($accounts as $accountOption)
-                            <option value="{{ $accountOption['id'] }}">{{ $accountOption['name'] }} · {{ $accountOption['currency'] }}</option>
+                            <option value="{{ $accountOption['id'] }}">{{ $accountOption['name'] }}</option>
                         @endforeach
                     </x-ui.select>
 

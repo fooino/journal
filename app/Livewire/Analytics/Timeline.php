@@ -11,6 +11,7 @@ use App\Models\EconomicEvent;
 use App\Models\Symbol;
 use App\Models\Trade;
 use App\Services\Analytics\ForexSessionResolver;
+use App\Support\Accounts\SelectedAccount;
 use App\Support\Timezone\LocalDateTime;
 use App\Support\Timezone\TimezoneContext;
 use Carbon\CarbonImmutable;
@@ -24,9 +25,6 @@ use Throwable;
 #[Title('News timeline')]
 final class Timeline extends Component
 {
-    #[Url(as: 'account', except: '')]
-    public string $account = '';
-
     #[Url(as: 'symbol', except: '')]
     public string $symbol = '';
 
@@ -65,7 +63,7 @@ final class Timeline extends Component
      */
     public function updated(string $property): void
     {
-        if (in_array($property, ['account', 'symbol', 'from', 'to'], true)) {
+        if (in_array($property, ['symbol', 'from', 'to'], true)) {
             $this->dispatch('timeline:render', data: $this->timelinePayload());
         }
     }
@@ -101,8 +99,7 @@ final class Timeline extends Component
         $events = $this->events(from: $fromUtc, to: $toUtc);
 
         return view(view: 'livewire.analytics.timeline', data: [
-            'accounts' => Account::query()->orderBy('name')->get(['id', 'name', 'currency']),
-            'symbols' => Symbol::query()->orderBy('name')->get(['id', 'name']),
+            'symbols' => Symbol::query()->orderedByPriority()->get(['id', 'name']),
             'events' => $events,
             'timelineData' => $payload,
             'chartHeight' => max(280, 64 + count($payload['positions']) * 34),
@@ -121,7 +118,7 @@ final class Timeline extends Component
         $fromUtc = $this->fromUtc();
         $toUtc = $this->toUtc();
         $timezone = app(TimezoneContext::class)->get();
-        $accountId = $this->account === '' ? null : (int) $this->account;
+        $accountId = app(SelectedAccount::class)->id();
         $symbolId = $this->symbol === '' ? null : (int) $this->symbol;
 
         $trades = Trade::query()
@@ -131,7 +128,7 @@ final class Timeline extends Component
             ->where(function ($query) use ($fromUtc): void {
                 $query->whereNull('closed_at')->orWhere('closed_at', '>=', $fromUtc);
             })
-            ->when($accountId !== null, fn ($query) => $query->where('account_id', $accountId))
+            ->forAccount($accountId)
             ->when($symbolId !== null, fn ($query) => $query->where('symbol_id', $symbolId))
             ->orderBy('opened_at')
             ->limit(40)

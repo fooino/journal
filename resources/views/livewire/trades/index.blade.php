@@ -17,17 +17,10 @@
                 <input
                     type="text"
                     wire:model.live.debounce.300ms="search"
-                    placeholder="Search notes, symbols, tags…"
+                    placeholder="Search notes, symbols, tags, client ID…"
                     class="h-10 w-full rounded-[4px] border border-line bg-canvas pl-9 pr-3 text-[12px] text-ink placeholder:text-faint focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/20"
                 />
             </div>
-
-            <select wire:model.live="account" class="h-10 rounded-[4px] border border-line bg-canvas px-3 text-[12px] text-ink focus:border-brand/60 focus:outline-none xl:col-span-2">
-                <option value="">All accounts</option>
-                @foreach ($accounts as $accountOption)
-                    <option value="{{ $accountOption->id }}">{{ $accountOption->name }}</option>
-                @endforeach
-            </select>
 
             <select wire:model.live="symbol" class="h-10 rounded-[4px] border border-line bg-canvas px-3 text-[12px] text-ink focus:border-brand/60 focus:outline-none xl:col-span-2">
                 <option value="">All symbols</option>
@@ -111,7 +104,7 @@
                             <tr class="group text-[12px] transition-colors hover:bg-raised/60">
                                 <td class="whitespace-nowrap px-4 py-3">
                                     <x-ui.time :value="$trade->opened_at" />
-                                    <p class="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-faint">{{ $trade->account->name }}</p>
+                                    <p class="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-faint">{{ $trade->account->name }} · {{ $trade->account->client_id }}</p>
                                 </td>
                                 <td class="px-3 py-3">
                                     <a href="{{ route('trades.show', $trade) }}" wire:navigate class="font-semibold text-ink hover:text-brand">{{ $trade->symbol->name }}</a>
@@ -167,7 +160,7 @@
                                     <x-ui.badge :variant="$trade->direction === App\Enums\Direction::Buy ? 'positive' : 'negative'">{{ $trade->direction->label() }}</x-ui.badge>
                                     <x-ui.badge variant="neutral">{{ $trade->status->label() }}</x-ui.badge>
                                 </div>
-                                <p class="mt-1 text-[10px] text-faint">{{ $trade->account->name }} · {{ $trade->lot_size->formatTrimmed(precision: 4) }} lots</p>
+                                <p class="mt-1 text-[10px] text-faint">{{ $trade->account->name }} · {{ $trade->account->client_id }} · {{ $trade->lot_size->formatTrimmed(precision: 4) }} lots</p>
                             </div>
                             <div class="text-right">
                                 <p class="tabular text-sm font-semibold {{ $pnl?->isPositive() ? 'text-positive' : ($pnl?->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $pnl?->format(precision: 2) ?? '—' }}</p>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,19 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $unit
  * @property array<string, mixed>|null $raw
  */
-#[Fillable([
-    'source',
-    'external_id',
-    'title',
-    'currency',
-    'impact',
-    'scheduled_at',
-    'actual',
-    'forecast',
-    'previous',
-    'unit',
-    'raw',
-])]
+#[Guarded('id')]
 final class EconomicEvent extends Model
 {
     /**

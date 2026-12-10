@@ -7,7 +7,7 @@ namespace App\Models;
 use App\Enums\ImportStatus;
 use App\Enums\TradeSource;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,20 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $error_message
  * @property array<string, mixed>|null $meta
  */
-#[Fillable([
-    'account_id',
-    'source',
-    'original_filename',
-    'status',
-    'statement_timezone',
-    'statement_from',
-    'statement_to',
-    'imported_count',
-    'updated_count',
-    'skipped_count',
-    'error_message',
-    'meta',
-])]
+#[Guarded('id')]
 final class ImportBatch extends Model
 {
     /**

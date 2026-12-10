@@ -8,8 +8,10 @@ use App\Casts\AsDecimal;
 use App\Domain\ValueObjects\Decimal;
 use App\Enums\AccountType;
 use App\Enums\TradeStatus;
+use App\Models\Concerns\HasPriority;
+use Carbon\CarbonImmutable;
 use Database\Factories\AccountFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,17 +21,27 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property string $name
  * @property string|null $firm_name
+ * @property string $client_id
  * @property AccountType $type
- * @property string $currency
  * @property Decimal $balance
+ * @property Decimal $current_balance
+ * @property int $priority
+ * @property Decimal|null $daily_max_drawdown_percent
+ * @property Decimal|null $daily_max_drawdown_amount
+ * @property Decimal|null $daily_start_balance
+ * @property Decimal|null $max_drawdown_percent
+ * @property Decimal|null $max_drawdown_amount
+ * @property Decimal|null $target_percent
+ * @property Decimal|null $target_amount
+ * @property CarbonImmutable|null $drawdowns_calculated_on
  * @property bool $is_archived
- * @property-read Decimal $current_balance
+ * @property-read string $currency
  */
-#[Fillable(['name', 'firm_name', 'type', 'currency', 'balance', 'is_archived'])]
+#[Guarded('id')]
 final class Account extends Model
 {
     /** @use HasFactory<AccountFactory> */
-    use HasFactory;
+    use HasFactory, HasPriority;
 
     /**
      * Get the attributes that should be cast.
@@ -41,8 +53,28 @@ final class Account extends Model
         return [
             'type' => AccountType::class,
             'balance' => AsDecimal::class,
+            'current_balance' => AsDecimal::class,
+            'priority' => 'integer',
+            'daily_max_drawdown_percent' => AsDecimal::class.':'.Decimal::PERCENT_SCALE,
+            'daily_max_drawdown_amount' => AsDecimal::class,
+            'daily_start_balance' => AsDecimal::class,
+            'max_drawdown_percent' => AsDecimal::class.':'.Decimal::PERCENT_SCALE,
+            'max_drawdown_amount' => AsDecimal::class,
+            'target_percent' => AsDecimal::class.':'.Decimal::PERCENT_SCALE,
+            'target_amount' => AsDecimal::class,
+            'drawdowns_calculated_on' => 'date',
             'is_archived' => 'boolean',
         ];
+    }
+
+    /**
+     * All brokers use USD in this workspace.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function currency(): Attribute
+    {
+        return Attribute::get(static fn (): string => 'USD');
     }
 
     /**
@@ -65,18 +97,35 @@ final class Account extends Model
         return $this->hasMany(related: Trade::class)->where('status', TradeStatus::Closed->value);
     }
 
-    /**
-     * The reference balance plus every realized result on this account.
-     */
-    /**
-     * @return Attribute<Decimal, never>
-     */
-    protected function currentBalance(): Attribute
+    public function label(): string
     {
-        return Attribute::get(function (): Decimal {
-            $realized = $this->closedTrades()->sum('net_pnl');
+        return ($this->client_id ?? '') === '' ? $this->name : $this->name.' · '.$this->client_id;
+    }
 
-            return $this->balance->add(Decimal::from((string) $realized));
-        });
+    public function maxDrawdownFloor(): ?Decimal
+    {
+        if (! $this->type->isProp() || $this->max_drawdown_amount === null) {
+            return null;
+        }
+
+        return $this->balance->subtract($this->max_drawdown_amount);
+    }
+
+    public function dailyDrawdownFloor(): ?Decimal
+    {
+        if (! $this->type->isProp() || $this->daily_start_balance === null || $this->daily_max_drawdown_amount === null) {
+            return null;
+        }
+
+        return $this->daily_start_balance->subtract($this->daily_max_drawdown_amount);
+    }
+
+    public function targetLevel(): ?Decimal
+    {
+        if ($this->type !== AccountType::PropDemo || $this->target_amount === null) {
+            return null;
+        }
+
+        return $this->balance->add($this->target_amount);
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
@@ -21,16 +21,7 @@ use Throwable;
  * @property string|null $caption
  * @property int $sort_order
  */
-#[Fillable([
-    'trade_id',
-    'disk',
-    'path',
-    'original_name',
-    'mime_type',
-    'size',
-    'caption',
-    'sort_order',
-])]
+#[Guarded('id')]
 final class TradeAttachment extends Model
 {
     /**

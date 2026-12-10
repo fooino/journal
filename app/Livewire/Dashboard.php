@@ -9,6 +9,7 @@ use App\Models\Account;
 use App\Models\Trade;
 use App\Services\Analytics\AnalyticsService;
 use App\Services\Analytics\ChartData;
+use App\Support\Accounts\SelectedAccount;
 use App\Support\Timezone\TimezoneContext;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -22,22 +23,28 @@ final class Dashboard extends Component
      */
     public function render(): View
     {
+        $selectedAccount = app(SelectedAccount::class)->account();
+        $accountId = $selectedAccount?->id;
+
         $report = app(AnalyticsService::class)->build(filter: new ReportFilter(
+            accountId: $accountId,
             timezone: app(TimezoneContext::class)->get(),
         ));
 
         return view(view: 'livewire.dashboard', data: [
             'report' => $report,
+            'selectedAccount' => $selectedAccount,
             'equityChart' => app(ChartData::class)->equity(report: $report),
             'rChart' => app(ChartData::class)->rDistribution(report: $report),
             'recentTrades' => Trade::query()
                 ->with(relations: ['account', 'symbol'])
+                ->forAccount($accountId)
                 ->orderByDesc('opened_at')
                 ->limit(6)
                 ->get(),
             'accountCount' => Account::query()->where('is_archived', false)->count(),
-            'tradeCount' => Trade::query()->count(),
-            'openTradeCount' => Trade::query()->where('status', 'open')->count(),
+            'tradeCount' => Trade::query()->forAccount($accountId)->count(),
+            'openTradeCount' => Trade::query()->forAccount($accountId)->withStatus('open')->count(),
         ])->title('Dashboard');
     }
 }
