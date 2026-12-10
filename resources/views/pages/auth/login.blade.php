@@ -1,58 +1,64 @@
-<x-layouts::auth :title="__('Log in')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+<x-layouts::auth :title="__('Sign in')">
+    <div class="mb-8">
+        <p class="mb-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">Sign in</p>
+        <h2 class="text-[30px] font-semibold leading-none tracking-[-0.045em] text-ink">Welcome back.</h2>
+        <p class="mt-3 text-sm leading-6 text-muted">Your trades, decisions and numbers are waiting on this machine.</p>
+    </div>
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+    @if (session('status'))
+        <x-ui.alert variant="success" class="mb-5">{{ session('status') }}</x-ui.alert>
+    @endif
 
+    @if ($errors->any())
+        <x-ui.alert variant="danger" class="mb-5">
+            <span class="block font-medium">Sign in failed.</span>
+            <span class="mt-0.5 block text-[12px] opacity-80">Check your email and password, then try again.</span>
+        </x-ui.alert>
+    @endif
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
-            @csrf
+    <form method="POST" action="{{ route('login.store') }}" class="space-y-5">
+        @csrf
 
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
-                required
-                autofocus
-                autocomplete="email"
-                placeholder="email@example.com"
+        <x-ui.input
+            name="email"
+            type="email"
+            label="Email"
+            placeholder="you@example.com"
+            :value="old('email')"
+            autocomplete="email"
+            autofocus
+            required
+        />
+
+        <x-ui.input
+            name="password"
+            type="password"
+            label="Password"
+            placeholder="Your password"
+            autocomplete="current-password"
+            required
+        />
+
+        <label class="flex cursor-pointer items-center gap-3 pt-1 text-[12px] text-muted">
+            <input
+                type="checkbox"
+                name="remember"
+                value="1"
+                @checked(old('remember'))
+                class="size-4 rounded-none border border-line bg-canvas text-brand accent-brand focus:ring-brand"
             />
+            Keep this session open
+        </label>
 
-            <!-- Password -->
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    :label="__('Password')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('Password')"
-                    viewable
-                />
+        <x-ui.button type="submit" size="lg" class="w-full justify-between" icon="arrow-up-right" data-test="login-button">
+            <span>Enter the journal</span>
+        </x-ui.button>
+    </form>
 
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </flux:link>
-                @endif
-            </div>
-
-            <!-- Remember Me -->
-            <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
-
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
-            </div>
-        </form>
-
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-        </div>
+    <div class="mt-7 flex items-start gap-3 border border-line bg-surface/60 p-4">
+        <x-ui.icon name="shield" class="mt-0.5 size-4 shrink-0 text-brand" />
+        <p class="text-[11px] leading-5 text-faint">
+            Single-user local access. There is no registration, password reset or external account connected to this journal.
+        </p>
     </div>
 </x-layouts::auth>

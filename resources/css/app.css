@@ -1,66 +1,150 @@
 @import 'tailwindcss';
-@import '../../vendor/livewire/flux/dist/flux.css';
 
 @source '../views';
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
-@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
-
-@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter Variable', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'SF Mono', 'Cascadia Code', ui-monospace, monospace;
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    --color-canvas: #08080a;
+    --color-surface: #0f0f12;
+    --color-raised: #15151a;
+    --color-elevated: #1b1b21;
+    --color-line: #25252c;
+    --color-line-strong: #35353e;
+    --color-ink: #f3f3f5;
+    --color-muted: #8c8c96;
+    --color-faint: #5b5b64;
+    --color-brand: #ff6b00;
+    --color-brand-bright: #ff8a2b;
+    --color-brand-dim: #2a1608;
+    --color-positive: #30d158;
+    --color-negative: #ff453a;
+    --color-warning: #ffd60a;
+    --color-info: #64d2ff;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
-}
-
-@layer theme {
-    .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
-    }
+    --radius-sharp: 0px;
+    --radius-card: 10px;
+    --radius-control: 4px;
 }
 
 @layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    :root {
+        color-scheme: dark;
+    }
 
     *,
-    ::after,
     ::before,
-    ::backdrop,
-    ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+    ::after {
+        border-color: var(--color-line);
+    }
+
+    html {
+        -webkit-tap-highlight-color: transparent;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        background-color: var(--color-canvas);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--color-brand) 32%, transparent);
+        color: var(--color-ink);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+    }
+
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--color-canvas);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--color-line-strong);
+        border: 3px solid var(--color-canvas);
+        border-radius: 999px;
+    }
+
+    input[type='datetime-local']::-webkit-calendar-picker-indicator,
+    input[type='date']::-webkit-calendar-picker-indicator {
+        filter: invert(0.65);
+        cursor: pointer;
+    }
+
+    input[type='number']::-webkit-outer-spin-button,
+    input[type='number']::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
     }
 }
 
-[data-flux-field]:not(ui-radio, ui-checkbox) {
-    @apply grid gap-2;
+@layer utilities {
+    .glow-brand {
+        box-shadow:
+            0 0 0 1px color-mix(in srgb, var(--color-brand) 55%, transparent),
+            0 0 28px -8px color-mix(in srgb, var(--color-brand) 80%, transparent);
+    }
+
+    .glow-brand-soft {
+        box-shadow: 0 0 42px -18px color-mix(in srgb, var(--color-brand) 70%, transparent);
+    }
+
+    .surface-noise {
+        background-image:
+            linear-gradient(color-mix(in srgb, var(--color-canvas) 88%, transparent), var(--color-canvas)),
+            radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--color-brand) 12%, transparent), transparent 45%),
+            radial-gradient(circle at 85% 25%, color-mix(in srgb, var(--color-brand) 6%, transparent), transparent 40%);
+    }
+
+    .grid-lines {
+        background-image:
+            linear-gradient(color-mix(in srgb, var(--color-line) 42%, transparent) 1px, transparent 1px),
+            linear-gradient(90deg, color-mix(in srgb, var(--color-line) 42%, transparent) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    .no-scrollbar {
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
 }
 
-[data-flux-label] {
-    @apply  !mb-0 !leading-tight;
+@keyframes journal-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-input:focus[data-flux-control],
-textarea:focus[data-flux-control],
-select:focus[data-flux-control] {
-    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+.animate-journal-in {
+    animation: journal-fade-in 180ms ease-out both;
 }
-
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
