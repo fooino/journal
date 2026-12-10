@@ -1,82 +1,154 @@
+@php
+    $summary = $report->summary;
+    $pnlTone = $summary->netPnl->isPositive() ? 'positive' : ($summary->netPnl->isNegative() ? 'negative' : 'neutral');
+@endphp
+
 <div class="space-y-8">
     <x-ui.page-header
         title="Dashboard"
         eyebrow="Overview"
-        description="A quiet control room for your trading decisions. The numbers will fill in as you journal."
+        description="A control room for the decisions behind your results, not just the results themselves."
     >
         <x-slot:actions>
-            <x-ui.button variant="secondary" :href="Route::has('imports.create') ? route('imports.create') : '#'" icon="upload">
-                Import statement
-            </x-ui.button>
-            <x-ui.button :href="Route::has('trades.create') ? route('trades.create') : '#'" icon="plus">
-                New trade
-            </x-ui.button>
+            <x-ui.button variant="secondary" :href="Route::has('imports.create') ? route('imports.create') : '#'" icon="upload">Import statement</x-ui.button>
+            <x-ui.button :href="route('trades.create')" icon="plus">New trade</x-ui.button>
         </x-slot:actions>
     </x-ui.page-header>
 
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <x-ui.stat label="Accounts" :value="$accountCount" hint="Active accounts" icon="wallet" />
-        <x-ui.stat label="Journaled trades" :value="$tradeCount" hint="All statuses" icon="trades" />
-        <x-ui.stat label="Open positions" :value="$openTradeCount" hint="Currently live" icon="target" />
-        <x-ui.stat label="Journal mode" value="Local" hint="Single user · this machine" icon="database" />
-    </div>
+    @if ($accountCount === 0)
+        <x-ui.empty-state
+            icon="wallet"
+            title="Add your first trading account"
+            description="Balance, firm and account type are the foundation for risk percentages and the equity curve."
+        >
+            <x-slot:action>
+                <x-ui.button :href="route('accounts.index')" icon="plus">Add account</x-ui.button>
+            </x-slot:action>
+        </x-ui.empty-state>
+    @elseif ($summary->totalTrades === 0)
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <x-ui.stat label="Accounts" :value="$accountCount" hint="Active accounts" icon="wallet" />
+            <x-ui.stat label="Journaled trades" :value="$tradeCount" hint="All statuses" icon="trades" />
+            <x-ui.stat label="Open positions" :value="$openTradeCount" hint="Currently live" icon="target" />
+            <x-ui.stat label="Closed results" value="0" hint="Import or backfill to unlock reports" icon="chart" />
+        </div>
 
-    <div class="grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
-        <section class="border border-line bg-surface">
-            <div class="flex items-center justify-between border-b border-line px-5 py-4">
-                <div>
-                    <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Next step</p>
-                    <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">Set up your journal</h2>
+        <x-ui.empty-state
+            icon="chart"
+            title="The analysis starts with a closed trade"
+            description="Your account is ready. Journal a trade, import last week's MT5 statement, or backfill a completed position."
+        >
+            <x-slot:action>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <x-ui.button :href="route('trades.create')" icon="plus">Journal a trade</x-ui.button>
+                    @if (Route::has('imports.create'))
+                        <x-ui.button :href="route('imports.create')" variant="secondary" icon="upload">Import statement</x-ui.button>
+                    @endif
                 </div>
-                <span class="border border-line px-2 py-1 text-[9px] uppercase tracking-[0.12em] text-faint">Onboarding</span>
-            </div>
+            </x-slot:action>
+        </x-ui.empty-state>
+    @else
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <x-ui.stat
+                label="Net P&L"
+                :value="$summary->currency.' '.$summary->netPnl->format(precision: 2)"
+                :hint="$summary->totalTrades.' closed trades'"
+                :tone="$pnlTone"
+                icon="chart"
+            />
+            <x-ui.stat label="Win rate" :value="$summary->winRate->format(precision: 2).'%'" :hint="$summary->wins.' wins · '.$summary->losses.' losses'" icon="target" />
+            <x-ui.stat label="Average R" :value="$summary->avgR ? ($summary->avgR->isPositive() ? '+' : '').$summary->avgR->format(precision: 2).'R' : '—'" hint="Per closed trade" icon="layers" :tone="$summary->avgR?->isPositive() ? 'positive' : ($summary->avgR?->isNegative() ? 'negative' : 'neutral')" />
+            <x-ui.stat label="Profit factor" :value="$summary->profitFactor?->format(precision: 2) ?? '∞'" :hint="$summary->currency.' '.$summary->expectancy->format(precision: 2).' expectancy'" icon="shield" />
+        </div>
 
-            <div class="p-5">
-                @if ($accountCount === 0)
-                    <x-ui.empty-state
-                        icon="wallet"
-                        title="Add your first trading account"
-                        description="Balance, firm and account type are the foundation for risk percentages and your equity curve."
-                    >
-                        <x-slot:action>
-                            <x-ui.button :href="Route::has('accounts.index') ? route('accounts.create') : '#'" icon="plus">
-                                Add account
-                            </x-ui.button>
-                        </x-slot:action>
-                    </x-ui.empty-state>
-                @elseif ($tradeCount === 0)
-                    <x-ui.empty-state
-                        icon="book"
-                        title="Your account is ready. Journal a trade."
-                        description="Capture the plan first, then the management timeline and the result. The analysis starts working immediately."
-                    >
-                        <x-slot:action>
-                            <x-ui.button :href="Route::has('trades.create') ? route('trades.create') : '#'" icon="plus">
-                                New trade
-                            </x-ui.button>
-                        </x-slot:action>
-                    </x-ui.empty-state>
-                @else
-                    <p class="text-sm leading-6 text-muted">
-                        Your journal has data. The full analytics surface — equity curve, R distribution, tag performance and
-                        management analysis — is the next build step.
-                    </p>
-                @endif
-            </div>
-        </section>
-
-        <section class="border border-line bg-surface">
-            <div class="border-b border-line px-5 py-4">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">Principle</p>
-                <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">Process first</h2>
-            </div>
-            <div class="space-y-4 p-5 text-sm leading-6 text-muted">
-                <p>Results are noisy. Decisions are not.</p>
-                <p>This journal records what you planned, what you changed while the position was open, and what happened. The reports will look for the link between those decisions and your edge.</p>
-                <div class="border-l border-brand/50 pl-4 text-[12px] leading-5 text-faint">
-                    “Am I losing because of my strategy, or because of how I manage it?”
+        <div class="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)]">
+            <section class="border border-line bg-surface">
+                <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+                    <div>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Equity curve</p>
+                        <p class="mt-1 text-[11px] text-faint">{{ $summary->currency }} {{ $summary->startingBalance->format(precision: 2) }} → {{ $summary->endingBalance->format(precision: 2) }}</p>
+                    </div>
+                    <x-ui.badge variant="negative">Max DD {{ $summary->maxDrawdownPercent->format(precision: 2) }}%</x-ui.badge>
                 </div>
-            </div>
-        </section>
-    </div>
+                <div class="h-[300px] p-4">
+                    <canvas data-chart="{{ json_encode($equityChart) }}" data-chart-key="dashboard-equity"></canvas>
+                </div>
+            </section>
+
+            <section class="border border-line bg-surface">
+                <div class="border-b border-line px-5 py-4">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Distribution</p>
+                    <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">R multiples</h2>
+                </div>
+                <div class="h-[300px] p-4">
+                    <canvas data-chart="{{ json_encode($rChart) }}" data-chart-key="dashboard-r"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <div class="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
+            <section class="border border-line bg-surface">
+                <div class="flex items-center justify-between border-b border-line px-5 py-4">
+                    <div>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">Recent activity</p>
+                        <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">Latest trades</h2>
+                    </div>
+                    <x-ui.button :href="route('trades.index')" variant="ghost" size="sm" icon="arrow-up-right">All trades</x-ui.button>
+                </div>
+
+                <div class="divide-y divide-line">
+                    @foreach ($recentTrades as $trade)
+                        @php($pnl = $trade->net_pnl)
+                        <a href="{{ route('trades.show', $trade) }}" wire:navigate class="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-raised/50">
+                            <span class="flex size-8 shrink-0 items-center justify-center border border-line text-[10px] font-semibold text-muted">{{ Illuminate\Support\Str::substr($trade->symbol->name, 0, 2) }}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <p class="truncate text-[12px] font-semibold text-ink">{{ $trade->symbol->name }}</p>
+                                    <x-ui.badge :variant="$trade->direction === App\Enums\Direction::Buy ? 'positive' : 'negative'">{{ $trade->direction->label() }}</x-ui.badge>
+                                </div>
+                                <p class="mt-0.5 text-[10px] text-faint">{{ $trade->account->name }} · {{ $trade->status->label() }}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="tabular text-[12px] font-semibold {{ $pnl?->isPositive() ? 'text-positive' : ($pnl?->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $pnl?->format(precision: 2) ?? '—' }}</p>
+                                <p class="tabular text-[10px] text-faint">{{ $trade->r_multiple ? $trade->r_multiple->format(precision: 2).'R' : '—' }}</p>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+
+            <section class="border border-line bg-surface">
+                <div class="border-b border-line px-5 py-4">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">Behavior</p>
+                    <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">Management snapshot</h2>
+                </div>
+
+                <div class="space-y-4 p-5">
+                    @foreach ([
+                        ['Stop moved', $report->management->stopMoved, $report->management->stopNotMoved],
+                        ['Risk-free', $report->management->riskFree, $report->management->notRiskFree],
+                        ['Partial exits', $report->management->partialExits, $report->management->noPartialExits],
+                    ] as [$label, $with, $without])
+                        <div class="border-b border-line pb-4 last:border-0 last:pb-0">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">{{ $label }}</p>
+                            <div class="mt-2 grid grid-cols-2 gap-2">
+                                <div>
+                                    <p class="text-[10px] text-muted">{{ $with->label }}</p>
+                                    <p class="tabular mt-0.5 text-sm font-semibold {{ $with->netPnl->isPositive() ? 'text-positive' : ($with->netPnl->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $with->netPnl->format(precision: 2) }}</p>
+                                    <p class="text-[9px] text-faint">{{ $with->count }} trades · {{ $with->avgR ? $with->avgR->format(precision: 2).'R' : '—' }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-muted">{{ $without->label }}</p>
+                                    <p class="tabular mt-0.5 text-sm font-semibold {{ $without->netPnl->isPositive() ? 'text-positive' : ($without->netPnl->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $without->netPnl->format(precision: 2) }}</p>
+                                    <p class="text-[9px] text-faint">{{ $without->count }} trades · {{ $without->avgR ? $without->avgR->format(precision: 2).'R' : '—' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+
+                    <x-ui.button :href="route('analytics.index')" variant="secondary" size="sm" class="w-full" icon="chart">Open analytics</x-ui.button>
+                </div>
+            </section>
+        </div>
+    @endif
 </div>

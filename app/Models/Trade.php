@@ -61,6 +61,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read string|null $opened_at_tz
  * @property-read string|null $closed_at_local
  * @property-read string|null $closed_at_tz
+ * @property-read int $stop_adjustments_count
+ * @property-read int $exits_count
  */
 #[Fillable([
     'account_id',
@@ -215,6 +217,16 @@ final class Trade extends Model
     public function stopLossAdjustments(): HasMany
     {
         return $this->adjustments()->where('type', AdjustmentType::StopLossMoved->value);
+    }
+
+    /**
+     * Take profit changes recorded during the life of the position.
+     *
+     * @return HasMany<TradeAdjustment, $this>
+     */
+    public function takeProfitAdjustments(): HasMany
+    {
+        return $this->adjustments()->where('type', AdjustmentType::TakeProfitMoved->value);
     }
 
     /**

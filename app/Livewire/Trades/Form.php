@@ -1,0 +1,491 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Livewire\Trades;
+
+use App\Actions\Trades\CreateTradeAction;
+use App\Actions\Trades\StoreTradeAttachmentsAction;
+use App\Actions\Trades\UpdateTradeAction;
+use App\Domain\Data\TradeData;
+use App\Domain\Data\TradeExitInput;
+use App\Domain\Exceptions\InvalidDecimalException;
+use App\Domain\Exceptions\InvalidTradeException;
+use App\Domain\Exceptions\InvalidTradePlanException;
+use App\Domain\Services\TradePlanningService;
+use App\Domain\ValueObjects\Decimal;
+use App\Enums\Direction;
+use App\Enums\OrderType;
+use App\Enums\TradeStatus;
+use App\Models\Account;
+use App\Models\Symbol;
+use App\Models\Tag;
+use App\Models\Trade;
+use App\Support\Timezone\LocalDateTime;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
+use Throwable;
+
+final class Form extends Component
+{
+    use WithFileUploads;
+
+    #[Locked]
+    public ?int $tradeId = null;
+
+    public ?int $account_id = null;
+
+    public ?int $symbol_id = null;
+
+    public string $direction = 'buy';
+
+    public string $order_type = 'market';
+
+    public string $status = 'open';
+
+    public string $opened_at_local = '';
+
+    public string $entry_price = '';
+
+    public string $initial_stop_loss = '';
+
+    public string $initial_take_profit = '';
+
+    public string $lot_size = '0.01';
+
+    public string $conversion_rate = '1';
+
+    public string $commission = '0';
+
+    public string $swap = '0';
+
+    public string $mae_price = '';
+
+    public string $mfe_price = '';
+
+    public string $notes = '';
+
+    public string $tag_search = '';
+
+    /** @var array<int, int> */
+    public array $tag_ids = [];
+
+    /** @var array<int, TemporaryUploadedFile> */
+    public array $screenshots = [];
+
+    public string $exit_at_local = '';
+
+    public string $exit_price = '';
+
+    public string $exit_lots = '';
+
+    public string $exit_note = '';
+
+    /**
+     * @var array<int, array{id: int, name: string, currency: string, balance: string, balance_display: string}>
+     */
+    public array $accounts = [];
+
+    /**
+     * @var array<int, array{id: int, name: string, display_name: string, contract_size: string, quote_currency: string}>
+     */
+    public array $symbols = [];
+
+    /**
+     * Load the form, either blank or from an existing trade.
+     */
+    public function mount(?Trade $trade = null): void
+    {
+        $this->loadLibraries();
+
+        if ($trade !== null) {
+            $this->tradeId = $trade->id;
+            $this->account_id = $trade->account_id;
+            $this->symbol_id = $trade->symbol_id;
+            $this->direction = $trade->direction->value;
+            $this->order_type = $trade->order_type->value;
+            $this->status = $trade->status->value;
+            $this->opened_at_local = $trade->opened_at === null
+                ? app(LocalDateTime::class)->nowForInput()
+                : app(LocalDateTime::class)->toInput(value: $trade->opened_at);
+            $this->entry_price = $trade->entry_price->value();
+            $this->initial_stop_loss = $trade->initial_stop_loss?->value() ?? '';
+            $this->initial_take_profit = $trade->initial_take_profit?->value() ?? '';
+            $this->lot_size = $trade->lot_size->value();
+            $this->conversion_rate = $trade->conversion_rate->value();
+            $this->commission = $trade->commission->value();
+            $this->swap = $trade->swap->value();
+            $this->mae_price = $trade->mae_price?->value() ?? '';
+            $this->mfe_price = $trade->mfe_price?->value() ?? '';
+            $this->notes = $trade->notes ?? '';
+            $this->tag_ids = $trade->tags()->pluck('tags.id')->map(static fn ($id): int => (int) $id)->all();
+
+            return;
+        }
+
+        $this->account_id = $this->accounts[0]['id'] ?? null;
+        $this->symbol_id = $this->symbols[0]['id'] ?? null;
+        $this->opened_at_local = app(LocalDateTime::class)->nowForInput();
+        $this->exit_at_local = app(LocalDateTime::class)->nowForInput();
+
+        if ($this->symbol_id !== null) {
+            $this->lot_size = '0.01';
+        }
+    }
+
+    /**
+     * Save the trade plan and, on creation, its optional full exit.
+     */
+    public function save(): void
+    {
+        if (! $this->normalizeDecimalInputs()) {
+            return;
+        }
+
+        $validated = $this->validate();
+
+        try {
+            $openedAt = app(LocalDateTime::class)->toUtc(value: $this->opened_at_local);
+        } catch (Throwable) {
+            $this->addError(name: 'opened_at_local', message: 'Enter a valid entry date and time.');
+
+            return;
+        }
+
+        $exit = null;
+
+        if ($this->requiresExit()) {
+            try {
+                $exit = new TradeExitInput(
+                    exitedAt: app(LocalDateTime::class)->toUtc(value: $this->exit_at_local !== '' ? $this->exit_at_local : $this->opened_at_local),
+                    price: Decimal::from(value: $this->exit_price),
+                    lotSize: $this->blank($this->exit_lots)
+                        ? Decimal::from(value: $this->lot_size)
+                        : Decimal::from(value: $this->exit_lots),
+                    note: $this->blank($this->exit_note) ? null : trim($this->exit_note),
+                );
+            } catch (Throwable) {
+                $this->addError(name: 'exit_price', message: 'Enter a valid exit price and lot size.');
+
+                return;
+            }
+        }
+
+        $data = new TradeData(
+            accountId: (int) $this->account_id,
+            symbolId: (int) $this->symbol_id,
+            direction: Direction::from($validated['direction']),
+            orderType: OrderType::from($validated['order_type']),
+            status: TradeStatus::from($validated['status']),
+            openedAt: $openedAt,
+            entryPrice: Decimal::from(value: $this->entry_price),
+            initialStopLoss: $this->blank($this->initial_stop_loss) ? null : Decimal::from(value: $this->initial_stop_loss),
+            initialTakeProfit: $this->blank($this->initial_take_profit) ? null : Decimal::from(value: $this->initial_take_profit),
+            lotSize: Decimal::from(value: $this->lot_size),
+            conversionRate: Decimal::from(value: $this->conversion_rate),
+            commission: Decimal::from(value: $this->commission),
+            swap: Decimal::from(value: $this->swap),
+            maePrice: $this->blank($this->mae_price) ? null : Decimal::from(value: $this->mae_price),
+            mfePrice: $this->blank($this->mfe_price) ? null : Decimal::from(value: $this->mfe_price),
+            notes: $this->blank($this->notes) ? null : trim($this->notes),
+            tagIds: array_values(array_map(static fn ($id): int => (int) $id, $this->tag_ids)),
+        );
+
+        try {
+            if ($this->tradeId !== null) {
+                $trade = Trade::query()->findOrFail($this->tradeId);
+                $trade = app(UpdateTradeAction::class)->execute(trade: $trade, data: $data);
+            } else {
+                $trade = app(CreateTradeAction::class)->execute(data: $data, exit: $exit);
+            }
+        } catch (InvalidTradePlanException $exception) {
+            $this->addError(name: $exception->field, message: $exception->getMessage());
+
+            return;
+        } catch (InvalidTradeException $exception) {
+            $this->addError(name: 'form', message: $exception->getMessage());
+
+            return;
+        } catch (ModelNotFoundException) {
+            $this->addError(name: 'form', message: 'The selected account or symbol no longer exists.');
+
+            return;
+        }
+
+        if ($this->screenshots !== []) {
+            try {
+                app(StoreTradeAttachmentsAction::class)->execute(trade: $trade, files: array_values($this->screenshots));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        session()->flash('status', $this->tradeId === null ? 'Trade journaled.' : 'Trade updated.');
+
+        $this->redirectRoute(name: 'trades.show', parameters: ['trade' => $trade], navigate: true);
+    }
+
+    /**
+     * Add the typed tag to the selection, creating it when it does not exist.
+     */
+    public function addTagFromSearch(): void
+    {
+        $name = trim($this->tag_search);
+
+        if ($name === '') {
+            return;
+        }
+
+        $name = Str::limit($name, 60, '');
+
+        $tag = Tag::query()->firstOrCreate(['name' => $name]);
+
+        if (! in_array($tag->id, $this->tag_ids, true)) {
+            $this->tag_ids[] = $tag->id;
+        }
+
+        $this->tag_search = '';
+    }
+
+    /**
+     * Toggle an existing tag in the selection.
+     */
+    public function toggleTag(int $tagId): void
+    {
+        if (in_array($tagId, $this->tag_ids, true)) {
+            $this->tag_ids = array_values(array_filter(
+                array: $this->tag_ids,
+                callback: static fn (int $id): bool => $id !== $tagId,
+            ));
+
+            return;
+        }
+
+        $this->tag_ids[] = $tagId;
+    }
+
+    /**
+     * Remove a tag from the current selection.
+     */
+    public function removeTag(int $tagId): void
+    {
+        $this->tag_ids = array_values(array_filter(
+            array: $this->tag_ids,
+            callback: static fn (int $id): bool => $id !== $tagId,
+        ));
+    }
+
+    /**
+     * Remove a not-yet-saved screenshot from the queue.
+     */
+    public function removeScreenshot(int $index): void
+    {
+        unset($this->screenshots[$index]);
+        $this->screenshots = array_values($this->screenshots);
+    }
+
+    /**
+     * Show tags matching the current search.
+     *
+     * @return Collection<int, Tag>
+     */
+    #[Computed]
+    public function tagSuggestions(): Collection
+    {
+        $search = trim($this->tag_search);
+
+        return Tag::query()
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$search.'%'))
+            ->orderBy('name')
+            ->limit(8)
+            ->get();
+    }
+
+    /**
+     * Selected tags in display order.
+     *
+     * @return Collection<int, Tag>
+     */
+    #[Computed]
+    public function selectedTags(): Collection
+    {
+        return Tag::query()->whereIn('id', $this->tag_ids)->orderBy('name')->get();
+    }
+
+    /**
+     * Render the trade form with live risk preview.
+     */
+    public function render(): View
+    {
+        $account = collect($this->accounts)->firstWhere('id', $this->account_id);
+        $symbol = collect($this->symbols)->firstWhere('id', $this->symbol_id);
+        $preview = $this->preview();
+
+        return view(view: 'livewire.trades.form', data: [
+            'account' => $account,
+            'symbol' => $symbol,
+            'riskAmount' => $preview['risk_amount'],
+            'riskPercent' => $preview['risk_percent'],
+            'plannedRr' => $preview['planned_rr'],
+            'conversionRequired' => $account !== null && $symbol !== null && $account['currency'] !== $symbol['quote_currency'],
+        ])->title($this->tradeId === null ? 'New trade' : 'Edit trade');
+    }
+
+    /**
+     * Validation rules for the trade plan.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    protected function rules(): array
+    {
+        $requiresStop = in_array($this->status, [TradeStatus::Open->value, TradeStatus::Closed->value], true);
+        $requiresExit = $this->requiresExit();
+
+        return [
+            'account_id' => ['required', 'integer', Rule::exists(table: 'accounts', column: 'id')],
+            'symbol_id' => ['required', 'integer', Rule::exists(table: 'symbols', column: 'id')],
+            'direction' => ['required', Rule::enum(Direction::class)],
+            'order_type' => ['required', Rule::enum(OrderType::class)],
+            'status' => ['required', Rule::enum(TradeStatus::class)],
+            'opened_at_local' => ['required', 'string', 'max:19'],
+            'entry_price' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
+            'initial_stop_loss' => [Rule::requiredIf($requiresStop), 'nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'initial_take_profit' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'lot_size' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
+            'conversion_rate' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
+            'commission' => ['required', 'numeric', 'decimal:0,10', 'min:0'],
+            'swap' => ['required', 'numeric', 'decimal:0,10'],
+            'mae_price' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'mfe_price' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'notes' => ['nullable', 'string', 'max:20000'],
+            'tag_ids' => ['array'],
+            'tag_ids.*' => ['integer', Rule::exists(table: 'tags', column: 'id')],
+            'screenshots' => ['array', 'max:8'],
+            'screenshots.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'exit_at_local' => [$requiresExit ? 'required' : 'nullable', 'string', 'max:19'],
+            'exit_price' => [$requiresExit ? 'required' : 'nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'exit_lots' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'exit_note' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+
+    /**
+     * @return array{risk_amount: ?string, risk_percent: ?string, planned_rr: ?string}
+     */
+    private function preview(): array
+    {
+        $empty = ['risk_amount' => null, 'risk_percent' => null, 'planned_rr' => null];
+
+        $account = collect($this->accounts)->firstWhere('id', $this->account_id);
+        $symbol = collect($this->symbols)->firstWhere('id', $this->symbol_id);
+
+        if ($account === null || $symbol === null || $this->blank($this->entry_price) || $this->blank($this->initial_stop_loss)) {
+            return $empty;
+        }
+
+        try {
+            $metrics = app(TradePlanningService::class)->calculate(
+                accountBalance: Decimal::from(value: $account['balance']),
+                contractSize: Decimal::from(value: $symbol['contract_size']),
+                conversionRate: Decimal::from(value: $this->conversion_rate),
+                entryPrice: Decimal::from(value: $this->entry_price),
+                initialStopLoss: Decimal::from(value: $this->initial_stop_loss),
+                initialTakeProfit: $this->blank($this->initial_take_profit) ? null : Decimal::from(value: $this->initial_take_profit),
+                lotSize: Decimal::from(value: $this->lot_size),
+            );
+        } catch (Throwable) {
+            return $empty;
+        }
+
+        return [
+            'risk_amount' => $metrics->risk?->riskAmount->format(precision: 2),
+            'risk_percent' => $metrics->risk?->riskPercent->format(precision: 2),
+            'planned_rr' => $metrics->plannedRewardRisk?->format(precision: 2),
+        ];
+    }
+
+    /**
+     * Whether the form is creating a closed trade that needs its first exit.
+     */
+    private function requiresExit(): bool
+    {
+        return $this->tradeId === null && $this->status === TradeStatus::Closed->value;
+    }
+
+    /**
+     * Normalize decimal strings before validation and persistence.
+     */
+    private function normalizeDecimalInputs(): bool
+    {
+        $fields = [
+            'entry_price', 'initial_stop_loss', 'initial_take_profit', 'lot_size', 'conversion_rate',
+            'commission', 'swap', 'mae_price', 'mfe_price', 'exit_price', 'exit_lots',
+        ];
+
+        foreach ($fields as $field) {
+            if ($this->blank($this->{$field})) {
+                continue;
+            }
+
+            try {
+                $this->{$field} = Decimal::from(value: $this->{$field})->value();
+            } catch (InvalidDecimalException) {
+                $this->addError(name: $field, message: 'Enter a valid number without malformed separators.');
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Determine whether a string is blank.
+     */
+    private function blank(string $value): bool
+    {
+        return trim($value) === '';
+    }
+
+    /**
+     * Load the account and symbol selectors.
+     */
+    private function loadLibraries(): void
+    {
+        $this->accounts = Account::query()
+            ->where('is_archived', false)
+            ->orderBy('name')
+            ->get()
+            ->map(static fn (Account $account): array => [
+                'id' => $account->id,
+                'name' => $account->name,
+                'currency' => $account->currency,
+                'balance' => $account->balance->value(),
+                'balance_display' => $account->balance->format(precision: 2),
+            ])
+            ->values()
+            ->all();
+
+        $this->symbols = Symbol::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->map(static fn (Symbol $symbol): array => [
+                'id' => $symbol->id,
+                'name' => $symbol->name,
+                'display_name' => $symbol->label(),
+                'contract_size' => $symbol->contract_size->value(),
+                'quote_currency' => $symbol->quote_currency,
+            ])
+            ->values()
+            ->all();
+    }
+}

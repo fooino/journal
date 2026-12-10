@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -72,5 +73,13 @@ final class Symbol extends Model
     public function label(): string
     {
         return $this->display_name ?: $this->name;
+    }
+
+    /**
+     * Return the public URL of the optional symbol logo.
+     */
+    public function logoUrl(): ?string
+    {
+        return $this->logo_path === null ? null : Storage::disk(name: 'public')->url(path: $this->logo_path);
     }
 }

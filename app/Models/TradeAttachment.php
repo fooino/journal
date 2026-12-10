@@ -57,6 +57,14 @@ final class TradeAttachment extends Model
     }
 
     /**
+     * Build the authenticated URL used to display the screenshot.
+     */
+    public function url(): string
+    {
+        return route('attachments.show', $this);
+    }
+
+    /**
      * Build a short-lived signed URL for the private attachment.
      */
     public function temporaryUrl(int $minutes = 30): ?string
