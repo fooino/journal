@@ -97,7 +97,7 @@ Prerequisites: PHP 8.5 with `bcmath`, `intl`, `pdo_mysql`, `dom`, `mbstring`, `z
 ```bash
 cp .env.example .env
 # set DB_* to your local MySQL credentials and create the database:
-mysql -uroot -p -e "CREATE DATABASE journal CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -uroot -p -e "CREATE DATABASE taursa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
 composer install
 ./bin/taursa key:generate
@@ -121,7 +121,7 @@ The seed creates one login and a starter symbol library. The credentials live in
 ### Useful commands
 
 ```bash
-./vendor/bin/pest --parallel --tia  # fast Pest run (uses journal_testing)
+./vendor/bin/pest --parallel --tia  # fast Pest run (uses taursa_testing)
 composer lint                      # Pint
 composer types:check               # PHPStan level 8
 composer test                      # lint check + PHPStan + Pest
@@ -131,7 +131,7 @@ npm run build                      # production frontend assets
 ./bin/taursa migrate              # apply additive migrations
 ```
 
-Tests use a separate `journal_testing` MySQL database. They never touch the `journal` MySQL database (legacy storage name retained).
+Tests use a separate `taursa_testing` MySQL database. They never touch the `taursa` MySQL database.
 
 ---
 
@@ -155,10 +155,6 @@ The timeline uses a provider contract with two drivers:
 - **finnhub** — kept as a driver, but the economic-calendar endpoint requires a paid Finnhub plan; the current key receives HTTP 403.
 
 Switch the driver in `.env` with `ECONOMIC_CALENDAR_DRIVER`. The timeline refreshes at most once per 30 minutes; `./bin/taursa schedule:work` runs the scheduled refresh, and opening the timeline also refreshes a stale cache. Events are stored in UTC; sessions and timestamps are rendered in your timezone. See [`docs/NEWS_TIMELINE.md`](docs/NEWS_TIMELINE.md).
-
-## Rename note
-
-The product, package, commands and user-facing copy are now **Taursa**. The MySQL database, test database, `daily_journals` table and `journal_date` column keep their original names so the existing data and migrations remain intact. `DailyJournal` is a legacy internal model name; you will never see it in the UI.
 
 ## Data and precision rules
 
@@ -198,17 +194,17 @@ The project is on **0.x** until the data model and workflow are frozen. A **1.0.
 
 Rules already in force:
 
-- destructive Artisan commands (`migrate:fresh`, `db:wipe`) are blocked when the default connection points at the `journal` MySQL database (legacy storage name retained);
-- never run `migrate:fresh` against the `journal` MySQL database (legacy storage name retained) after entering real data;
+- destructive Artisan commands (`migrate:fresh`, `db:wipe`) are blocked when the default connection points at the `taursa` MySQL database;
+- never run `migrate:fresh` against the `taursa` MySQL database after entering real data;
 - prefer additive migrations; discuss breaking schema changes before 1.0;
 - trades are soft-deleted;
 - accounts and symbols with history are archived/deactivated, not deleted;
-- tests use `journal_testing`;
+- tests use `taursa_testing`;
 - back up before schema work:
 
 ```bash
 mkdir -p storage/backups
-mysqldump -uroot -p journal > "storage/backups/taursa-$(date +%F-%H%M).sql"
+mysqldump -uroot -p taursa > "storage/backups/taursa-$(date +%F-%H%M).sql"
 ```
 
 ---

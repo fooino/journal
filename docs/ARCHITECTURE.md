@@ -105,7 +105,7 @@ The truth of a closed trade is the set of `trade_exits` plus the initial plan an
 
 ## Testing
 
-- Pest, MySQL `journal_testing`, `RefreshDatabase`.
+- Pest, MySQL `taursa_testing`, `RefreshDatabase`.
 - Domain/unit tests cover decimal behavior, risk, PnL, R, excursions, timezone conversion.
 - Feature tests cover auth, library CRUD, trade lifecycle, analytics, MT5 parsing/import and screenshots.
 - `tests/TestCase` forces a deterministic testing environment so host shell variables cannot redirect the test suite to the real database.

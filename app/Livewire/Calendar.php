@@ -7,7 +7,7 @@ namespace App\Livewire;
 use App\Domain\ValueObjects\Decimal;
 use App\Enums\TradeStatus;
 use App\Models\Account;
-use App\Models\DailyJournal;
+use App\Models\DailyNote;
 use App\Models\Trade;
 use App\Support\Timezone\LocalDateTime;
 use App\Support\Timezone\TimezoneContext;
@@ -89,7 +89,7 @@ final class Calendar extends Component
         }
 
         $this->selectedDate = $selected->toDateString();
-        $note = DailyJournal::query()->where('journal_date', $this->selectedDate)->first();
+        $note = DailyNote::query()->where('note_date', $this->selectedDate)->first();
 
         $this->preSessionNotes = $note === null ? '' : ($note->pre_session_notes ?? '');
         $this->postSessionNotes = $note === null ? '' : ($note->post_session_notes ?? '');
@@ -124,8 +124,8 @@ final class Calendar extends Component
             'marketNotes' => ['nullable', 'string', 'max:20000'],
         ]);
 
-        DailyJournal::query()->updateOrCreate(
-            attributes: ['journal_date' => $validated['selectedDate']],
+        DailyNote::query()->updateOrCreate(
+            attributes: ['note_date' => $validated['selectedDate']],
             values: [
                 'pre_session_notes' => trim((string) $this->preSessionNotes) ?: null,
                 'post_session_notes' => trim((string) $this->postSessionNotes) ?: null,
@@ -182,10 +182,10 @@ final class Calendar extends Component
             return CarbonImmutable::instance($trade->closed_at)->setTimezone($timezone)->toDateString();
         });
 
-        $notes = DailyJournal::query()
-            ->whereBetween('journal_date', [$gridStart->toDateString(), $gridEnd->toDateString()])
+        $notes = DailyNote::query()
+            ->whereBetween('note_date', [$gridStart->toDateString(), $gridEnd->toDateString()])
             ->get()
-            ->keyBy(static fn (DailyJournal $note): string => $note->journal_date->toDateString());
+            ->keyBy(static fn (DailyNote $note): string => $note->note_date->toDateString());
 
         $days = [];
         $monthlyNet = Decimal::zero();

@@ -58,7 +58,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Protect the real Taursa database (legacy MySQL name `journal`) from migrate:fresh and db:wipe.
+     * Protect the real Taursa database (MySQL name `taursa`) from migrate:fresh and db:wipe.
      */
     private function shouldProhibitDestructiveCommands(): bool
     {
@@ -73,6 +73,6 @@ class AppServiceProvider extends ServiceProvider
         $connection = (string) config('database.default');
         $database = config("database.connections.{$connection}.database");
 
-        return $connection === 'mysql' && $database === 'journal';
+        return $connection === 'mysql' && $database === 'taursa';
     }
 }

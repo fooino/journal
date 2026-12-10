@@ -104,9 +104,9 @@ Taursa is designed to compare **the plan** with **the intervention**. `initial_s
 
 ## Daily notes
 
-`daily_journals` stores (legacy table name, kept for data continuity) one row per local calendar date:
+`daily_notes` stores one row per local calendar date:
 
-- `journal_date` — unique local date (`YYYY-MM-DD`).
+- `note_date` — unique local date (`YYYY-MM-DD`).
 - `pre_session_notes` — plan, bias, levels, news expectations.
 - `post_session_notes` — review, discipline, lessons.
 - `market_notes` — context and surprises.

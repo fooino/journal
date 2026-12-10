@@ -18,7 +18,7 @@ jobs:
         image: mysql:9
         env:
           MYSQL_ROOT_PASSWORD: "123"
-          MYSQL_DATABASE: journal
+          MYSQL_DATABASE: taursa
         ports:
           - 3306:3306
         options: >-
@@ -59,7 +59,7 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
-          mysql -h 127.0.0.1 -uroot -p123 -e "CREATE DATABASE IF NOT EXISTS journal_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+          mysql -h 127.0.0.1 -uroot -p123 -e "CREATE DATABASE IF NOT EXISTS taursa_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
       - name: Install frontend dependencies
         run: npm ci

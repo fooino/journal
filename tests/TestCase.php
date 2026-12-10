@@ -13,7 +13,7 @@ abstract class TestCase extends BaseTestCase
      * Boot the application with a deterministic testing environment.
      *
      * The host shell may export stale APP_ENV/DB_* variables which take
-     * precedence over .env. Tests must always target journal_testing.
+     * precedence over .env. Tests must always target taursa_testing.
      */
     public function createApplication(): Application
     {
@@ -22,7 +22,7 @@ abstract class TestCase extends BaseTestCase
             'DB_CONNECTION' => 'mysql',
             'DB_HOST' => '127.0.0.1',
             'DB_PORT' => '3306',
-            'DB_DATABASE' => 'journal_testing',
+            'DB_DATABASE' => 'taursa_testing',
             'DB_USERNAME' => 'root',
             'DB_PASSWORD' => '123',
             'CACHE_STORE' => 'array',

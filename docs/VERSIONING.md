@@ -9,15 +9,15 @@ The current version is displayed in the sidebar and comes from `APP_VERSION` (`c
 
 ## Non-negotiables
 
-1. **Never run `migrate:fresh` against the production `journal` MySQL database** after entering real trades.
+1. **Never run `migrate:fresh` against the production `taursa` MySQL database** after entering real trades.
 2. Prefer additive migrations. If a 0.x change requires a destructive migration, stop and discuss the migration path before running it.
 3. Trades are soft-deleted. Accounts and symbols are archived/deactivated instead of removed when they have history.
-4. Tests use `journal_testing`, never `journal`.
+4. Tests use `taursa_testing`, never `taursa`.
 5. Back up before schema work:
 
 ```bash
 mkdir -p storage/backups
-mysqldump -uroot -p --single-transaction journal > "storage/backups/taursa-$(date +%F-%H%M).sql"
+mysqldump -uroot -p --single-transaction taursa > "storage/backups/taursa-$(date +%F-%H%M).sql"
 ```
 
 6. The statement file and its screenshot are local data and are ignored by git.

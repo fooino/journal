@@ -13,9 +13,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('daily_journals', function (Blueprint $table): void {
+        Schema::create('daily_notes', function (Blueprint $table): void {
             $table->id();
-            $table->date('journal_date')->unique();
+            $table->date('note_date')->unique();
             $table->text('pre_session_notes')->nullable();
             $table->text('post_session_notes')->nullable();
             $table->text('market_notes')->nullable();
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('daily_journals');
+        Schema::dropIfExists('daily_notes');
     }
 };

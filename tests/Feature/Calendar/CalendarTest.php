@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Livewire\Calendar;
 use App\Models\Account;
-use App\Models\DailyJournal;
+use App\Models\DailyNote;
 use App\Models\Symbol;
 use App\Models\Trade;
 use App\Models\User;
@@ -41,9 +41,9 @@ test('the calendar renders and saves daily notes', function (): void {
         ->call('saveNotes')
         ->assertHasNoErrors();
 
-    $note = DailyJournal::query()->firstOrFail();
+    $note = DailyNote::query()->firstOrFail();
 
-    expect($note->journal_date->toDateString())->toBe('2026-12-02')
+    expect($note->note_date->toDateString())->toBe('2026-12-02')
         ->and($note->pre_session_notes)->toBe('Watch the London open.')
         ->and($note->post_session_notes)->toBe('One clean A+ trade.');
 });

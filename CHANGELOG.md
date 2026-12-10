@@ -6,12 +6,11 @@ All notable changes to Taursa are recorded here. The project follows semantic ve
 
 ### Changed
 
-- Renamed the project, package and product surface from Journal to **Taursa** (Taurus + Ursa).
+- Rebranded the project and package to **Taursa** (Taurus + Ursa).
 - New logo lockup, square mark, favicon set and social preview.
 - Adopted the slogan **“If you fail to plan, you plan to fail.”**
 - Renamed the local wrapper to `bin/taursa`, the timezone cookie to `taursa_timezone`, and frontend globals/animations to the Taursa namespace.
 - Updated the Composer package to `fooino/taursa` and the GitHub remote to `fooino/taursa`.
-- Kept the MySQL database name, `journal_testing`, `daily_journals` and `journal_date` as storage identifiers for data continuity.
 
 ## [0.2.1] - 2026-12-10
 
@@ -54,7 +53,7 @@ All notable changes to Taursa are recorded here. The project follows semantic ve
 - All timestamps stored in UTC; browser timezone via `X-Timezone` with UTC/local/Jalali timestamp popovers.
 - Dashboard and analytics: equity/drawdown, R distribution, win rate, profit factor, expectancy, sample size, breakdowns and management analysis.
 - MT5 HTML statement importer (Positions + Orders), preview, statement timezone, canceled orders and idempotent re-imports.
-- Pest test suite against MySQL `journal_testing`, PHPStan level 8 and Pint with strict types.
+- Pest test suite against MySQL `taursa_testing`, PHPStan level 8 and Pint with strict types.
 - Architecture, data model, metrics, import and versioning documentation.
 - GitHub Actions CI with PHP 8.5, MySQL 9 and Redis.
 
