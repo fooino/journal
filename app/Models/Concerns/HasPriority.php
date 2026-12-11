@@ -15,6 +15,6 @@ trait HasPriority
     #[Scope]
     public function orderedByPriority(Builder $query): void
     {
-        $query->orderByDesc($this->qualifyColumn('priority'))->orderBy($this->qualifyColumn('id'));
+        $query->orderByDesc(column: $this->qualifyColumn(column: 'priority'))->orderBy(column: $this->qualifyColumn(column: 'id'));
     }
 }

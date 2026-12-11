@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\AccountTransactionType;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -24,6 +26,23 @@ final class AccountTransaction extends Model
             'type'        => AccountTransactionType::class,
             'occurred_at' => 'datetime',
         ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+    #[Scope]
+    public function deposits(Builder $query): void
+    {
+        $query->where(column: $query->qualifyColumn(column: 'type'), value: AccountTransactionType::Deposit->value);
+    }
+
+    #[Scope]
+    public function withdrawals(Builder $query): void
+    {
+        $query->where(column: $query->qualifyColumn(column: 'type'), value: AccountTransactionType::Withdrawal->value);
     }
 
     /*

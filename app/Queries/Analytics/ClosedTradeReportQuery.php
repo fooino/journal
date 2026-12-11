@@ -6,7 +6,6 @@ use App\Domain\Data\ClosedTradeRow;
 use App\Domain\Data\ReportDataset;
 use App\Domain\Data\ReportFilter;
 use App\Enums\AdjustmentType;
-use App\Enums\TradeStatus;
 use App\Models\Account;
 use App\Models\Trade;
 use Carbon\CarbonImmutable;
@@ -24,17 +23,17 @@ final readonly class ClosedTradeReportQuery
         $trades = $query
             ->with(relations: ['symbol:id,name', 'account:id,name,client_id', 'tags:id,name', 'emotions:id,name'])
             ->withCount([
-                'adjustments as stop_adjustments_count' => fn($query) => $query->where($query->qualifyColumn('type'), AdjustmentType::StopLossMoved->value),
+                'adjustments as stop_adjustments_count' => fn($query) => $query->where(column: $query->qualifyColumn(column: 'type'), value: AdjustmentType::StopLossMoved->value),
                 'exits as exits_count',
             ])
-            ->where($query->qualifyColumn('status'), TradeStatus::Closed->value)
-            ->whereNotNull($query->qualifyColumn('closed_at'))
+            ->closed()
+            ->whereNotNull(columns: $query->qualifyColumn(column: 'closed_at'))
             ->forAccount($filter->accountId)
-            ->when($filter->symbolId !== null, fn($query) => $query->where($query->qualifyColumn('symbol_id'), $filter->symbolId))
-            ->when($filter->tagId !== null, fn($query) => $query->whereHas('tags', fn($tagQuery) => $tagQuery->whereKey($filter->tagId)))
-            ->when($filter->fromUtc !== null, fn($query) => $query->where($query->qualifyColumn('closed_at'), '>=', $filter->fromUtc))
-            ->when($filter->toUtc !== null, fn($query) => $query->where($query->qualifyColumn('closed_at'), '<', $filter->toUtc))
-            ->orderBy($query->qualifyColumn('closed_at'))
+            ->when($filter->symbolId !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'symbol_id'), value: $filter->symbolId))
+            ->when($filter->tagId !== null, fn($query) => $query->whereHas(relation: 'tags', callback: fn($tagQuery) => $tagQuery->whereKey(id: $filter->tagId)))
+            ->when($filter->fromUtc !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'closed_at'), operator: '>=', value: $filter->fromUtc))
+            ->when($filter->toUtc !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'closed_at'), operator: '<', value: $filter->toUtc))
+            ->orderBy(column: $query->qualifyColumn(column: 'closed_at'))
             ->get();
 
         $rows = [];
@@ -96,13 +95,13 @@ final readonly class ClosedTradeReportQuery
         }
 
         $accounts = Account::query()
-            ->when($filter->accountId !== null, fn($query) => $query->whereKey($filter->accountId))
+            ->when($filter->accountId !== null, fn($query) => $query->whereKey(id: $filter->accountId))
             ->get(columns: ['id', 'name', 'balance']);
 
-        $balances = $accounts->pluck('balance')->filter(static fn ($balance): bool => $balance !== null)->all();
+        $balances = $accounts->pluck('balance')->filter(static fn($balance): bool => $balance !== null)->all();
         $startingBalance = match (count($balances)) {
-            0 => throw new RuntimeException('Cannot build a report without an account.'),
-            1 => trimTrailingZeros((string) $balances[0]),
+            0       => throw new RuntimeException('Cannot build a report without an account.'),
+            1       => trimTrailingZeros((string) $balances[0]),
             default => trimTrailingZeros(sum(...$balances)),
         };
 

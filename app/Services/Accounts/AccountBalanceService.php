@@ -2,11 +2,7 @@
 
 namespace App\Services\Accounts;
 
-use App\Enums\AccountTransactionType;
-use App\Enums\TradeStatus;
 use App\Models\Account;
-use App\Models\AccountTransaction;
-use App\Models\Trade;
 use Carbon\CarbonImmutable;
 
 final readonly class AccountBalanceService
@@ -16,9 +12,8 @@ final readonly class AccountBalanceService
      */
     public function balanceAt(Account $account, ?CarbonImmutable $at = null): string
     {
-        $trades = $account->trades()
-            ->where((new Trade)->qualifyColumn('status'), TradeStatus::Closed->value)
-            ->when($at !== null, fn($query) => $query->where($query->qualifyColumn('closed_at'), '<', $at));
+        $trades = $account->closedTrades()
+            ->when($at !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'closed_at'), operator: '<', value: $at));
 
         $realized = $trades->sum('net_pnl');
         $balance = $account->balance;
@@ -27,14 +22,11 @@ final readonly class AccountBalanceService
             $balance = sum($balance, (string) $realized);
         }
 
-        $transactions = $account->transactions()
-            ->when($at !== null, fn($query) => $query->where($query->qualifyColumn('occurred_at'), '<=', $at));
-
-        $deposits = $transactions->clone()
-            ->where((new AccountTransaction)->qualifyColumn('type'), AccountTransactionType::Deposit->value)
+        $deposits = $account->deposits()
+            ->when($at !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'occurred_at'), operator: '<=', value: $at))
             ->sum('amount');
-        $withdrawals = $transactions->clone()
-            ->where((new AccountTransaction)->qualifyColumn('type'), AccountTransactionType::Withdrawal->value)
+        $withdrawals = $account->withdrawals()
+            ->when($at !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'occurred_at'), operator: '<=', value: $at))
             ->sum('amount');
 
         if ($deposits !== null) {

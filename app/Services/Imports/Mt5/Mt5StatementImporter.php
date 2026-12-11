@@ -270,9 +270,9 @@ final readonly class Mt5StatementImporter
         }
 
         $duplicateIds = Trade::query()
-            ->where((new Trade)->qualifyColumn('source'), TradeSource::Mt5Html->value)
-            ->whereIn((new Trade)->qualifyColumn('external_id'), array_map(static fn(PreparedTrade $trade): string => $trade->externalId, $trades))
-            ->pluck((new Trade)->qualifyColumn('external_id'))
+            ->where(column: (new Trade)->qualifyColumn(column: 'source'), value: TradeSource::Mt5Html->value)
+            ->whereIn(column: (new Trade)->qualifyColumn(column: 'external_id'), values: array_map(static fn(PreparedTrade $trade): string => $trade->externalId, $trades))
+            ->pluck((new Trade)->qualifyColumn(column: 'external_id'))
             ->all();
 
         $trades = array_map(

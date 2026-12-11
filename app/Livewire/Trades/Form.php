@@ -347,8 +347,8 @@ final class Form extends Component
         $search = trim($this->tag_search);
 
         return Tag::query()
-            ->when($search !== '', fn($query) => $query->where($query->qualifyColumn('name'), 'like', '%' . $search . '%'))
-            ->orderBy((new Tag)->qualifyColumn('name'))
+            ->when($search !== '', fn($query) => $query->where(column: $query->qualifyColumn(column: 'name'), operator: 'like', value: '%' . $search . '%'))
+            ->orderBy(column: (new Tag)->qualifyColumn(column: 'name'))
             ->limit(8)
             ->get();
     }
@@ -361,7 +361,7 @@ final class Form extends Component
     #[Computed]
     public function selectedTags(): Collection
     {
-        return Tag::query()->whereIn((new Tag)->qualifyColumn('id'), $this->tag_ids)->orderBy((new Tag)->qualifyColumn('name'))->get();
+        return Tag::query()->whereIn(column: (new Tag)->qualifyColumn(column: 'id'), values: $this->tag_ids)->orderBy(column: (new Tag)->qualifyColumn(column: 'name'))->get();
     }
 
     /**
@@ -533,7 +533,7 @@ final class Form extends Component
     private function loadEmotions(): array
     {
         return Emotion::query()
-            ->where((new Emotion)->qualifyColumn('is_active'), true)
+            ->where(column: (new Emotion)->qualifyColumn(column: 'is_active'), value: true)
             ->get()
             ->map(static fn(Emotion $emotion): array => [
                 'id'    => $emotion->id,
@@ -563,7 +563,7 @@ final class Form extends Component
             ->all();
 
         $this->symbols = Symbol::query()
-            ->where((new Symbol)->qualifyColumn('is_active'), true)
+            ->active()
             ->orderedByPriority()
             ->get()
             ->map(static fn(Symbol $symbol): array => [

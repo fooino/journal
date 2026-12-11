@@ -122,14 +122,14 @@ final class Timeline extends Component
 
         $trades = Trade::query()
             ->with(relations: ['symbol', 'account'])
-            ->whereIn((new Trade)->qualifyColumn('status'), [TradeStatus::Open->value, TradeStatus::Closed->value])
-            ->where((new Trade)->qualifyColumn('opened_at'), '<=', $toUtc)
+            ->whereIn(column: (new Trade)->qualifyColumn(column: 'status'), values: [TradeStatus::Open->value, TradeStatus::Closed->value])
+            ->where(column: (new Trade)->qualifyColumn(column: 'opened_at'), operator: '<=', value: $toUtc)
             ->where(function ($query) use ($fromUtc): void {
-                $query->whereNull($query->qualifyColumn('closed_at'))->orWhere($query->qualifyColumn('closed_at'), '>=', $fromUtc);
+                $query->whereNull(columns: $query->qualifyColumn(column: 'closed_at'))->orWhere(column: $query->qualifyColumn(column: 'closed_at'), operator: '>=', value: $fromUtc);
             })
             ->forAccount($accountId)
-            ->when($symbolId !== null, fn($query) => $query->where($query->qualifyColumn('symbol_id'), $symbolId))
-            ->orderBy((new Trade)->qualifyColumn('opened_at'))
+            ->when($symbolId !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'symbol_id'), value: $symbolId))
+            ->orderBy(column: (new Trade)->qualifyColumn(column: 'opened_at'))
             ->limit(40)
             ->get();
 
@@ -203,9 +203,9 @@ final class Timeline extends Component
     private function events(CarbonImmutable $from, CarbonImmutable $to): Collection
     {
         return EconomicEvent::query()
-            ->where((new EconomicEvent)->qualifyColumn('impact'), 'high')
+            ->where(column: (new EconomicEvent)->qualifyColumn(column: 'impact'), value: 'high')
             ->betweenUtc(from: $from, to: $to)
-            ->orderBy((new EconomicEvent)->qualifyColumn('scheduled_at'))
+            ->orderBy(column: (new EconomicEvent)->qualifyColumn(column: 'scheduled_at'))
             ->get();
     }
 

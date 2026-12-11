@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
-use App\Enums\TradeStatus;
 use App\Models\Concerns\HasPriority;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -35,7 +34,22 @@ final class Account extends Model
 
     public function closedTrades(): HasMany
     {
-        return $this->hasMany(related: Trade::class)->where((new Trade)->qualifyColumn('status'), TradeStatus::Closed->value);
+        return $this->trades()->closed();
+    }
+
+    public function openTrades(): HasMany
+    {
+        return $this->trades()->open();
+    }
+
+    public function deposits(): HasMany
+    {
+        return $this->transactions()->deposits();
+    }
+
+    public function withdrawals(): HasMany
+    {
+        return $this->transactions()->withdrawals();
     }
 
     /*
@@ -46,9 +60,7 @@ final class Account extends Model
     protected function casts(): array
     {
         return [
-            'type'                       => AccountType::class,
-            'priority'                   => 'integer',
-            'drawdowns_calculated_on'    => 'date',
+            'type' => AccountType::class
         ];
     }
 

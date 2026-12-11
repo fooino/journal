@@ -85,7 +85,7 @@ final class Calendar extends Component
         }
 
         $this->selectedDate = $selected->toDateString();
-        $note = DailyNote::query()->where((new DailyNote)->qualifyColumn('note_date'), $this->selectedDate)->first();
+        $note = DailyNote::query()->where(column: (new DailyNote)->qualifyColumn(column: 'note_date'), value: $this->selectedDate)->first();
 
         $this->preSessionNotes = $note === null ? '' : ($note->pre_session_notes ?? '');
         $this->postSessionNotes = $note === null ? '' : ($note->post_session_notes ?? '');
@@ -149,16 +149,16 @@ final class Calendar extends Component
 
         $openedTrades = Trade::query()
             ->with(relations: ['symbol', 'account'])
-            ->whereIn((new Trade)->qualifyColumn('status'), [TradeStatus::Open->value, TradeStatus::Closed->value])
-            ->whereBetween((new Trade)->qualifyColumn('opened_at'), [$startUtc, $endUtc])
+            ->whereIn(column: (new Trade)->qualifyColumn(column: 'status'), values: [TradeStatus::Open->value, TradeStatus::Closed->value])
+            ->whereBetween(column: (new Trade)->qualifyColumn(column: 'opened_at'), values: [$startUtc, $endUtc])
             ->forAccount($accountId)
             ->get();
 
         $closedTrades = Trade::query()
             ->with(relations: ['symbol', 'account'])
-            ->where((new Trade)->qualifyColumn('status'), TradeStatus::Closed->value)
-            ->whereNotNull((new Trade)->qualifyColumn('closed_at'))
-            ->whereBetween((new Trade)->qualifyColumn('closed_at'), [$startUtc, $endUtc])
+            ->where(column: (new Trade)->qualifyColumn(column: 'status'), value: TradeStatus::Closed->value)
+            ->whereNotNull(columns: (new Trade)->qualifyColumn(column: 'closed_at'))
+            ->whereBetween(column: (new Trade)->qualifyColumn(column: 'closed_at'), values: [$startUtc, $endUtc])
             ->forAccount($accountId)
             ->get();
 
@@ -179,7 +179,7 @@ final class Calendar extends Component
         });
 
         $notes = DailyNote::query()
-            ->whereBetween((new DailyNote)->qualifyColumn('note_date'), [$gridStart->toDateString(), $gridEnd->toDateString()])
+            ->whereBetween(column: (new DailyNote)->qualifyColumn(column: 'note_date'), values: [$gridStart->toDateString(), $gridEnd->toDateString()])
             ->get()
             ->keyBy(static fn(DailyNote $note): string => $note->note_date->toDateString());
 
@@ -245,11 +245,11 @@ final class Calendar extends Component
                 $selectedTrades = Trade::query()
                     ->with(relations: ['symbol', 'account'])
                     ->where(function ($query) use ($selectedStart, $selectedEnd): void {
-                        $query->whereBetween($query->qualifyColumn('opened_at'), [$selectedStart, $selectedEnd])
-                            ->orWhereBetween($query->qualifyColumn('closed_at'), [$selectedStart, $selectedEnd]);
+                        $query->whereBetween(column: $query->qualifyColumn(column: 'opened_at'), values: [$selectedStart, $selectedEnd])
+                            ->orWhereBetween(column: $query->qualifyColumn(column: 'closed_at'), values: [$selectedStart, $selectedEnd]);
                     })
                     ->forAccount($accountId)
-                    ->orderBy((new Trade)->qualifyColumn('opened_at'))
+                    ->orderBy(column: (new Trade)->qualifyColumn(column: 'opened_at'))
                     ->get();
             } catch (Throwable) {
                 $selectedTrades = collect();

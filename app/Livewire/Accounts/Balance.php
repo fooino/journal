@@ -70,7 +70,7 @@ final class Balance extends Component
 
         return view(view: 'livewire.accounts.balance', data: [
             'account'      => $account,
-            'transactions' => $account->transactions()->orderByDesc((new AccountTransaction)->qualifyColumn('occurred_at'))->orderByDesc((new AccountTransaction)->qualifyColumn('id'))->get(),
+            'transactions' => $account->transactions()->orderByDesc(column: (new AccountTransaction)->qualifyColumn(column: 'occurred_at'))->orderByDesc(column: (new AccountTransaction)->qualifyColumn(column: 'id'))->get(),
         ])->title('Account balance');
     }
 }

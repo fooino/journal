@@ -107,10 +107,10 @@ final class Form extends Component
             'isProp'         => AccountType::tryFrom($this->type)?->isProp() ?? false,
             'requiresTarget' => AccountType::tryFrom($this->type)?->requiresTarget() ?? false,
             'firmNames'      => Account::query()
-                ->whereNotNull((new Account)->qualifyColumn('firm_name'))
+                ->whereNotNull(columns: (new Account)->qualifyColumn(column: 'firm_name'))
                 ->select('firm_name')
                 ->groupBy('firm_name')
-                ->orderBy((new Account)->qualifyColumn('firm_name'))
+                ->orderBy(column: (new Account)->qualifyColumn(column: 'firm_name'))
                 ->pluck('firm_name')
                 ->all(),
         ])->title($this->accountId === null ? 'New account' : 'Edit account');

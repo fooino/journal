@@ -54,7 +54,7 @@ final class Attachments extends Component
     public function delete(int $attachmentId): void
     {
         $attachment = TradeAttachment::query()
-            ->where((new TradeAttachment)->qualifyColumn('trade_id'), $this->tradeId)
+            ->where(column: (new TradeAttachment)->qualifyColumn(column: 'trade_id'), value: $this->tradeId)
             ->findOrFail($attachmentId);
 
         app(DeleteTradeAttachmentAction::class)->execute(attachment: $attachment);
@@ -68,9 +68,9 @@ final class Attachments extends Component
     {
         return view(view: 'livewire.trades.attachments', data: [
             'attachments' => TradeAttachment::query()
-                ->where((new TradeAttachment)->qualifyColumn('trade_id'), $this->tradeId)
-                ->orderBy((new TradeAttachment)->qualifyColumn('sort_order'))
-                ->orderBy((new TradeAttachment)->qualifyColumn('id'))
+                ->where(column: (new TradeAttachment)->qualifyColumn(column: 'trade_id'), value: $this->tradeId)
+                ->orderBy(column: (new TradeAttachment)->qualifyColumn(column: 'sort_order'))
+                ->orderBy(column: (new TradeAttachment)->qualifyColumn(column: 'id'))
                 ->get(),
         ]);
     }

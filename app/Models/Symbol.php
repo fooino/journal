@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\SymbolType;
 use App\Models\Concerns\HasPriority;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,10 +28,21 @@ final class Symbol extends Model
     protected function casts(): array
     {
         return [
-            'type'          => SymbolType::class,
-            'priority'      => 'integer',
-            'is_active'     => 'boolean',
+            'type'      => SymbolType::class,
+            'priority'  => 'integer',
+            'is_active' => 'boolean',
         ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+    #[Scope]
+    public function active(Builder $query): void
+    {
+        $query->where(column: $query->qualifyColumn(column: 'is_active'), value: true);
     }
 
     /*

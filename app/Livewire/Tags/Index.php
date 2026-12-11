@@ -90,7 +90,7 @@ final class Index extends Component
     public function render(): View
     {
         return view(view: 'livewire.tags.index', data: [
-            'tags' => Tag::query()->withCount('trades')->orderBy('name')->get(),
+            'tags' => Tag::query()->withCount('trades')->orderBy(column: 'name')->get(),
         ]);
     }
 }

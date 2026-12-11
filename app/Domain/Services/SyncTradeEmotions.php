@@ -15,7 +15,7 @@ final readonly class SyncTradeEmotions
      */
     public function execute(Trade $trade, array $beforeIds, array $afterIds): void
     {
-        DB::table('trade_emotions')->where('trade_emotions.trade_id', $trade->id)->delete();
+        DB::table('trade_emotions')->where(column: 'trade_emotions.trade_id', value: $trade->id)->delete();
 
         $now = now();
         $rows = [];

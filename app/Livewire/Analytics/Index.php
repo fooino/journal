@@ -104,7 +104,7 @@ final class Index extends Component
                 ? $charts->accountGuardrails(report: $report, account: $selectedAccount)
                 : null,
             'symbols'    => Symbol::query()->orderedByPriority()->get(['id', 'name']),
-            'tags'       => Tag::query()->orderBy('name')->get(['id', 'name']),
+            'tags'       => Tag::query()->orderBy(column: 'name')->get(['id', 'name']),
             'hasFilters' => $this->symbol !== '' || $this->tag !== '' || $this->from !== '' || $this->to !== '',
         ])->title('Analytics');
     }

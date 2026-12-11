@@ -249,8 +249,8 @@ final class Index extends Component
         }
 
         DB::transaction(function () use ($current, $neighbor): void {
-            Symbol::query()->whereKey($current->id)->update(['priority' => $neighbor->priority]);
-            Symbol::query()->whereKey($neighbor->id)->update(['priority' => $current->priority]);
+            Symbol::query()->whereKey(id: $current->id)->update(['priority' => $neighbor->priority]);
+            Symbol::query()->whereKey(id: $neighbor->id)->update(['priority' => $current->priority]);
         });
     }
 
@@ -264,7 +264,7 @@ final class Index extends Component
 
         DB::transaction(function () use ($ids, $step, $top): void {
             foreach ($ids as $index => $id) {
-                Symbol::query()->whereKey($id)->update(['priority' => $top - ($index * $step)]);
+                Symbol::query()->whereKey(id: $id)->update(['priority' => $top - ($index * $step)]);
             }
         });
     }

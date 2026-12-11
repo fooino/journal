@@ -111,8 +111,8 @@ final class Index extends Component
         }
 
         DB::transaction(function () use ($current, $neighbor): void {
-            Account::query()->whereKey($current->id)->update(['priority' => $neighbor->priority]);
-            Account::query()->whereKey($neighbor->id)->update(['priority' => $current->priority]);
+            Account::query()->whereKey(id: $current->id)->update(['priority' => $neighbor->priority]);
+            Account::query()->whereKey(id: $neighbor->id)->update(['priority' => $current->priority]);
         });
     }
 
@@ -126,7 +126,7 @@ final class Index extends Component
 
         DB::transaction(function () use ($ids, $step, $top): void {
             foreach ($ids as $index => $id) {
-                Account::query()->whereKey($id)->update(['priority' => $top - ($index * $step)]);
+                Account::query()->whereKey(id: $id)->update(['priority' => $top - ($index * $step)]);
             }
         });
     }

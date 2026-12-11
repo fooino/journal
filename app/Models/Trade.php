@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Fooino\Core\Facades\Math;
 
-use App\Enums\AdjustmentType;
 use App\Enums\Direction;
 use App\Enums\OrderType;
 use App\Enums\TradeOutcome;
@@ -78,7 +77,7 @@ final class Trade extends Model
     public function ForAccount(Builder $query, int|null $accountId): void
     {
         if ($accountId !== null) {
-            $query->where($query->qualifyColumn('account_id'), $accountId);
+            $query->where(column: $query->qualifyColumn(column: 'account_id'), value: $accountId);
         }
     }
 
@@ -86,7 +85,7 @@ final class Trade extends Model
     public function ForSymbol(Builder $query, int|null $symbolId): void
     {
         if ($symbolId !== null) {
-            $query->where($query->qualifyColumn('symbol_id'), $symbolId);
+            $query->where(column: $query->qualifyColumn(column: 'symbol_id'), value: $symbolId);
         }
     }
 
@@ -94,7 +93,7 @@ final class Trade extends Model
     public function WithStatus(Builder $query, TradeStatus|string|null $status): void
     {
         if ($status !== null) {
-            $query->where($query->qualifyColumn('status'), $status instanceof TradeStatus ? $status->value : $status);
+            $query->where(column: $query->qualifyColumn(column: 'status'), value: $status instanceof TradeStatus ? $status->value : $status);
         }
     }
 
@@ -102,7 +101,7 @@ final class Trade extends Model
     public function WithDirection(Builder $query, Direction|string|null $direction): void
     {
         if ($direction !== null) {
-            $query->where($query->qualifyColumn('direction'), $direction instanceof Direction ? $direction->value : $direction);
+            $query->where(column: $query->qualifyColumn(column: 'direction'), value: $direction instanceof Direction ? $direction->value : $direction);
         }
     }
 
@@ -110,11 +109,11 @@ final class Trade extends Model
     public function OpenedBetween(Builder $query, CarbonImmutable|null $from, CarbonImmutable|null $to): void
     {
         if ($from !== null) {
-            $query->where($query->qualifyColumn('opened_at'), '>=', $from);
+            $query->where(column: $query->qualifyColumn(column: 'opened_at'), operator: '>=', value: $from);
         }
 
         if ($to !== null) {
-            $query->where($query->qualifyColumn('opened_at'), '<', $to);
+            $query->where(column: $query->qualifyColumn(column: 'opened_at'), operator: '<', value: $to);
         }
     }
 
@@ -128,19 +127,31 @@ final class Trade extends Model
         }
 
         $query->where(function (Builder $query) use ($search): void {
-            $query->where($query->qualifyColumn('notes'), 'like', '%' . $search . '%')
-                ->orWhereHas('symbol', fn(Builder $symbolQuery) => $symbolQuery->where($symbolQuery->qualifyColumn('name'), 'like', '%' . $search . '%'))
-                ->orWhereHas('account', fn(Builder $accountQuery) => $accountQuery
-                    ->where($accountQuery->qualifyColumn('name'), 'like', '%' . $search . '%')
-                    ->orWhere($accountQuery->qualifyColumn('client_id'), 'like', '%' . $search . '%'))
-                ->orWhereHas('tags', fn(Builder $tagQuery) => $tagQuery->where($tagQuery->qualifyColumn('name'), 'like', '%' . $search . '%'));
+            $query->where(column: $query->qualifyColumn(column: 'notes'), operator: 'like', value: '%' . $search . '%')
+                ->orWhereHas(relation: 'symbol', callback: fn(Builder $symbolQuery) => $symbolQuery->where(column: $symbolQuery->qualifyColumn(column: 'name'), operator: 'like', value: '%' . $search . '%'))
+                ->orWhereHas(relation: 'account', callback: fn(Builder $accountQuery) => $accountQuery
+                    ->where(column: $accountQuery->qualifyColumn(column: 'name'), operator: 'like', value: '%' . $search . '%')
+                    ->orWhere(column: $accountQuery->qualifyColumn(column: 'client_id'), operator: 'like', value: '%' . $search . '%'))
+                ->orWhereHas(relation: 'tags', callback: fn(Builder $tagQuery) => $tagQuery->where(column: $tagQuery->qualifyColumn(column: 'name'), operator: 'like', value: '%' . $search . '%'));
         });
     }
 
     #[Scope]
     public function OrderedByOpened(Builder $query): void
     {
-        $query->orderByDesc($query->qualifyColumn('opened_at'))->orderByDesc($query->qualifyColumn('id'));
+        $query->orderByDesc(column: $query->qualifyColumn(column: 'opened_at'))->orderByDesc(column: $query->qualifyColumn(column: 'id'));
+    }
+
+    #[Scope]
+    public function open(Builder $query): void
+    {
+        $query->where(column: $this->qualifyColumn(column: 'status'), value: TradeStatus::Open->value);
+    }
+
+    #[Scope]
+    public function closed(Builder $query): void
+    {
+        $query->where(column: $this->qualifyColumn(column: 'status'), value: TradeStatus::Closed->value);
     }
 
     /*
@@ -165,12 +176,12 @@ final class Trade extends Model
 
     public function exits(): HasMany
     {
-        return $this->hasMany(related: TradeExit::class)->orderBy((new TradeExit)->qualifyColumn('exited_at'));
+        return $this->hasMany(related: TradeExit::class)->orderBy(column: (new TradeExit)->qualifyColumn(column: 'exited_at'));
     }
 
     public function adjustments(): HasMany
     {
-        return $this->hasMany(related: TradeAdjustment::class)->orderBy((new TradeAdjustment)->qualifyColumn('occurred_at'));
+        return $this->hasMany(related: TradeAdjustment::class)->orderBy(column: (new TradeAdjustment)->qualifyColumn(column: 'occurred_at'));
     }
 
     public function tags(): BelongsToMany
@@ -188,27 +199,27 @@ final class Trade extends Model
 
     public function emotionsBefore(): BelongsToMany
     {
-        return $this->emotions()->wherePivot('phase', 'before');
+        return $this->emotions()->wherePivot(column: 'phase', value: 'before');
     }
 
     public function emotionsAfter(): BelongsToMany
     {
-        return $this->emotions()->wherePivot('phase', 'after');
+        return $this->emotions()->wherePivot(column: 'phase', value: 'after');
     }
 
     public function attachments(): HasMany
     {
-        return $this->hasMany(related: TradeAttachment::class)->orderBy((new TradeAttachment)->qualifyColumn('sort_order'))->orderBy((new TradeAttachment)->qualifyColumn('id'));
+        return $this->hasMany(related: TradeAttachment::class)->orderBy(column: (new TradeAttachment)->qualifyColumn(column: 'sort_order'))->orderBy(column: (new TradeAttachment)->qualifyColumn(column: 'id'));
     }
 
     public function stopLossAdjustments(): HasMany
     {
-        return $this->adjustments()->where($this->adjustments()->qualifyColumn('type'), AdjustmentType::StopLossMoved->value);
+        return $this->adjustments()->stopLoss();
     }
 
     public function takeProfitAdjustments(): HasMany
     {
-        return $this->adjustments()->where($this->adjustments()->qualifyColumn('type'), AdjustmentType::TakeProfitMoved->value);
+        return $this->adjustments()->takeProfit();
     }
 
     /*

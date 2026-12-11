@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\AdjustmentType;
 use App\Support\Timezone\HasLocalizedTimestamps;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +29,23 @@ final class TradeAdjustment extends Model
             'type'        => AdjustmentType::class,
             'occurred_at' => 'datetime',
         ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+    #[Scope]
+    public function stopLoss(Builder $query): void
+    {
+        $query->where(column: $query->qualifyColumn(column: 'type'), value: AdjustmentType::StopLossMoved->value);
+    }
+
+    #[Scope]
+    public function takeProfit(Builder $query): void
+    {
+        $query->where(column: $query->qualifyColumn(column: 'type'), value: AdjustmentType::TakeProfitMoved->value);
     }
 
     /*

@@ -50,7 +50,7 @@ final class Dashboard extends Component
             'recentTrades'    => Trade::query()
                 ->with(relations: ['account', 'symbol'])
                 ->forAccount($accountId)
-                ->orderByDesc((new Trade)->qualifyColumn('opened_at'))
+                ->orderByDesc(column: (new Trade)->qualifyColumn(column: 'opened_at'))
                 ->limit(6)
                 ->get(),
             'accountCount'   => Account::query()->count(),
