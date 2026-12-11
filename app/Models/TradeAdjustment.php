@@ -26,8 +26,6 @@ final class TradeAdjustment extends Model
         return [
             'type'        => AdjustmentType::class,
             'occurred_at' => 'datetime',
-            'from_price'  => 'string',
-            'to_price'    => 'string',
         ];
     }
 

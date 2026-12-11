@@ -1,6 +1,6 @@
 @php
-    $summary = $report->summary;
-    $pnlTone = greaterThan($summary->netPnl, 0) ? 'positive' : (lessThan($summary->netPnl, 0) ? 'negative' : 'neutral');
+    $summary = $report?->summary;
+    $pnlTone = $summary !== null && greaterThan($summary->netPnl, 0) ? 'positive' : ($summary !== null && lessThan($summary->netPnl, 0) ? 'negative' : 'neutral');
 @endphp
 
 <div class="space-y-8">
@@ -26,7 +26,7 @@
                 <x-ui.button :href="route('accounts.create')" icon="plus">Add account</x-ui.button>
             </x-slot:action>
         </x-ui.empty-state>
-    @elseif ($summary->totalTrades === 0)
+    @elseif ($summary === null || $summary->totalTrades === 0)
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <x-ui.stat label="Accounts" :value="$accountCount" hint="Active accounts" icon="wallet" />
             <x-ui.stat label="Logged trades" :value="$tradeCount" hint="All statuses" icon="trades" />

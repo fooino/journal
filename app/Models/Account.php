@@ -49,15 +49,6 @@ final class Account extends Model
             'type'                       => AccountType::class,
             'priority'                   => 'integer',
             'drawdowns_calculated_on'    => 'date',
-            'balance'                    => 'string',
-            'current_balance'            => 'string',
-            'daily_max_drawdown_percent' => 'string',
-            'daily_max_drawdown_amount'  => 'string',
-            'daily_start_balance'        => 'string',
-            'max_drawdown_percent'       => 'string',
-            'max_drawdown_amount'        => 'string',
-            'target_percent'             => 'string',
-            'target_amount'              => 'string',
         ];
     }
 

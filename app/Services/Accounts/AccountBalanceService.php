@@ -20,7 +20,12 @@ final readonly class AccountBalanceService
             ->where((new Trade)->qualifyColumn('status'), TradeStatus::Closed->value)
             ->when($at !== null, fn($query) => $query->where($query->qualifyColumn('closed_at'), '<', $at));
 
-        $realized = (string) (($trades->sum('net_pnl')) ?? 0);
+        $realized = $trades->sum('net_pnl');
+        $balance = $account->balance;
+
+        if ($realized !== null) {
+            $balance = sum($balance, (string) $realized);
+        }
 
         $transactions = $account->transactions()
             ->when($at !== null, fn($query) => $query->where($query->qualifyColumn('occurred_at'), '<=', $at));
@@ -32,11 +37,14 @@ final readonly class AccountBalanceService
             ->where((new AccountTransaction)->qualifyColumn('type'), AccountTransactionType::Withdrawal->value)
             ->sum('amount');
 
-        return trimTrailingZeros(sum(
-            $account->balance,
-            $realized,
-            (string) $deposits,
-            subtract('0', (string) $withdrawals),
-        ));
+        if ($deposits !== null) {
+            $balance = sum($balance, (string) $deposits);
+        }
+
+        if ($withdrawals !== null) {
+            $balance = subtract($balance, (string) $withdrawals);
+        }
+
+        return trimTrailingZeros($balance);
     }
 }

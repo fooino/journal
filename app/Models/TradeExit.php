@@ -24,8 +24,6 @@ final class TradeExit extends Model
     {
         return [
             'exited_at' => 'datetime',
-            'price'     => 'string',
-            'lot_size'  => 'string',
         ];
     }
 

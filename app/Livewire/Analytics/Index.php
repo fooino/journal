@@ -50,6 +50,12 @@ final class Index extends Component
      */
     public function render(): View
     {
+        $selectedAccount = app(SelectedAccount::class)->account();
+
+        if ($selectedAccount === null) {
+            return view(view: 'livewire.analytics.empty')->title('Analytics');
+        }
+
         $localDateTime = app(LocalDateTime::class);
         $fromUtc = null;
         $toUtc = null;
@@ -63,7 +69,7 @@ final class Index extends Component
         }
 
         $filter = new ReportFilter(
-            accountId: app(SelectedAccount::class)->id(),
+            accountId: $selectedAccount->id,
             symbolId: $this->symbol === '' ? null : (int) $this->symbol,
             tagId: $this->tag === '' ? null : (int) $this->tag,
             fromUtc: $fromUtc,
@@ -75,7 +81,6 @@ final class Index extends Component
         $report = $analytics->build(filter: $filter);
         $baseline = $analytics->compare(filter: $filter, baselineDays: $this->baselineDays);
         $charts = app(ChartData::class);
-        $selectedAccount = app(SelectedAccount::class)->account();
 
         return view(view: 'livewire.analytics.index', data: [
             'report'   => $report,

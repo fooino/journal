@@ -29,8 +29,6 @@ final class Symbol extends Model
             'type'          => SymbolType::class,
             'priority'      => 'integer',
             'is_active'     => 'boolean',
-            'contract_size' => 'string',
-            'point_size'    => 'string',
         ];
     }
 

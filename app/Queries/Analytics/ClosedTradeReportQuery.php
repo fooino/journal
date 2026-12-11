@@ -10,6 +10,7 @@ use App\Enums\TradeStatus;
 use App\Models\Account;
 use App\Models\Trade;
 use Carbon\CarbonImmutable;
+use RuntimeException;
 
 final readonly class ClosedTradeReportQuery
 {
@@ -98,8 +99,12 @@ final readonly class ClosedTradeReportQuery
             ->when($filter->accountId !== null, fn($query) => $query->whereKey($filter->accountId))
             ->get(columns: ['id', 'name', 'balance']);
 
-        $balances = $accounts->pluck('balance')->all();
-        $startingBalance = trimTrailingZeros(sum('0', ...$balances));
+        $balances = $accounts->pluck('balance')->filter(static fn ($balance): bool => $balance !== null)->all();
+        $startingBalance = match (count($balances)) {
+            0 => throw new RuntimeException('Cannot build a report without an account.'),
+            1 => trimTrailingZeros((string) $balances[0]),
+            default => trimTrailingZeros(sum(...$balances)),
+        };
 
         $currency = 'USD';
         $accountName = $accounts->count() === 1 ? $accounts->first()?->name : null;

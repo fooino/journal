@@ -23,7 +23,6 @@ final class AccountTransaction extends Model
         return [
             'type'        => AccountTransactionType::class,
             'occurred_at' => 'datetime',
-            'amount'      => 'string',
         ];
     }
 

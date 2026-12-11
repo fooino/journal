@@ -22,8 +22,21 @@ final class Dashboard extends Component
     public function render(): View
     {
         $selectedAccount = app(SelectedAccount::class)->account();
-        $accountId = $selectedAccount?->id;
 
+        if ($selectedAccount === null) {
+            return view(view: 'livewire.dashboard', data: [
+                'report'          => null,
+                'selectedAccount' => null,
+                'equityChart'     => null,
+                'rChart'          => null,
+                'recentTrades'    => collect(),
+                'accountCount'    => 0,
+                'tradeCount'      => 0,
+                'openTradeCount'  => 0,
+            ])->title('Dashboard');
+        }
+
+        $accountId = $selectedAccount->id;
         $report = app(AnalyticsService::class)->build(filter: new ReportFilter(
             accountId: $accountId,
             timezone: app(TimezoneContext::class)->get(),
