@@ -333,12 +333,12 @@ final readonly class Mt5StatementImporter
      */
     private function preparePosition(
         ParsedPosition $position,
-        ?ParsedOrder $entryOrder,
+        ParsedOrder|null $entryOrder,
         Account $account,
         Symbol $symbol,
         string $timezone,
         array &$warnings,
-    ): ?PreparedTrade {
+    ): PreparedTrade|null {
         $openedAt = $this->toUtc(local: $position->openedAtLocal, timezone: $timezone);
         $closedAt = $this->toUtc(local: $position->closedAtLocal, timezone: $timezone);
 
@@ -408,7 +408,7 @@ final readonly class Mt5StatementImporter
         Symbol $symbol,
         string $timezone,
         array &$warnings,
-    ): ?PreparedTrade {
+    ): PreparedTrade|null {
         $openedAt = $this->toUtc(local: $order->openedAtLocal, timezone: $timezone);
 
         if ($openedAt === null) {
@@ -490,7 +490,7 @@ final readonly class Mt5StatementImporter
     /**
      * Convert a statement wall-clock timestamp into UTC.
      */
-    private function toUtc(string $local, string $timezone): ?CarbonImmutable
+    private function toUtc(string $local, string $timezone): CarbonImmutable|null
     {
         try {
             $parsed = CarbonImmutable::createFromFormat('Y.m.d H:i:s', $local, $timezone);

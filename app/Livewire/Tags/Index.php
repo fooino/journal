@@ -13,7 +13,7 @@ final class Index extends Component
 {
     public string $newTagName = '';
 
-    public ?int $editingId = null;
+    public int|null $editingId = null;
 
     public string $editingName = '';
 

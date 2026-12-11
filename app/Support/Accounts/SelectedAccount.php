@@ -8,16 +8,16 @@ final class SelectedAccount
 {
     public const string SESSION_KEY = 'taursa.selected_account_id';
 
-    private ?Account $resolved = null;
+    private Account|null $resolved = null;
 
     private bool $loaded = false;
 
-    public function id(): ?int
+    public function id(): int|null
     {
         return $this->account()?->id;
     }
 
-    public function account(): ?Account
+    public function account(): Account|null
     {
         if ($this->loaded) {
             return $this->resolved;

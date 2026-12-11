@@ -11,7 +11,7 @@ final readonly class BehaviorComparison
         public string $label,
         public int $count,
         public string $netPnl,
-        public ?string $avgR,
+        public string|null $avgR,
         public string $winRate,
     ) {}
 }

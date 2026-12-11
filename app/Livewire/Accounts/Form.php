@@ -16,7 +16,7 @@ use Throwable;
 #[Title('Account')]
 final class Form extends Component
 {
-    public ?int $accountId = null;
+    public int|null $accountId = null;
 
     public string $name = '';
 
@@ -34,7 +34,7 @@ final class Form extends Component
 
     public string $targetPercent = '';
 
-    public function mount(?Account $account = null): void
+    public function mount(Account|null $account = null): void
     {
         if ($account === null) {
             return;
@@ -116,7 +116,7 @@ final class Form extends Component
         ])->title($this->accountId === null ? 'New account' : 'Edit account');
     }
 
-    private function decimalOrNull(string $value): ?string
+    private function decimalOrNull(string $value): string|null
     {
         try {
             return $value === '' ? null : trimTrailingZeros($value);

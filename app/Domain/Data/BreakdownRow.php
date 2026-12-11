@@ -13,8 +13,8 @@ final readonly class BreakdownRow
         public int $count,
         public int $wins,
         public string $netPnl,
-        public ?string $avgR,
-        public ?string $winRate,
-        public ?string $profitFactor,
+        public string|null $avgR,
+        public string|null $winRate,
+        public string|null $profitFactor,
     ) {}
 }

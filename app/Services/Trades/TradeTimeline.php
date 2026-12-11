@@ -91,7 +91,7 @@ final readonly class TradeTimeline
     /**
      * Calculate a human-readable hold duration.
      */
-    public function holdDuration(Trade $trade): ?string
+    public function holdDuration(Trade $trade): string|null
     {
         if ($trade->opened_at === null || $trade->closed_at === null) {
             return null;

@@ -7,7 +7,7 @@ final readonly class RMultipleCalculator
     /**
      * Divide the net result by the initial risk amount.
      */
-    public function calculate(string $netPnl, string $riskAmount): ?string
+    public function calculate(string $netPnl, string $riskAmount): string|null
     {
         if (isZero($riskAmount)) {
             return null;

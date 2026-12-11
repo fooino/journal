@@ -55,7 +55,7 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(!app()->isProduction());
 
         Password::defaults(
-            fn(): ?Password => app()->isProduction()
+            fn(): Password|null => app()->isProduction()
                 ? Password::min(12)
                     ->mixedCase()
                     ->letters()

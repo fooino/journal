@@ -23,7 +23,7 @@ final readonly class PreparedImport
         public array $unresolvedSymbols,
         public array $positions,
         public array $orders,
-        public ?CarbonImmutable $firstOpenedAtUtc,
-        public ?CarbonImmutable $lastClosedAtUtc,
+        public CarbonImmutable|null $firstOpenedAtUtc,
+        public CarbonImmutable|null $lastClosedAtUtc,
     ) {}
 }

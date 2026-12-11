@@ -16,7 +16,7 @@ final readonly class MoveTakeProfitAction
     /**
      * Record a take-profit change while the position is open.
      */
-    public function execute(Trade $trade, CarbonImmutable $occurredAt, string $price, ?string $note = null): Trade
+    public function execute(Trade $trade, CarbonImmutable $occurredAt, string $price, string|null $note = null): Trade
     {
         if (!Math::greaterThan($price, 0)) {
             throw InvalidTradeException::field(field: 'take_profit', message: 'Take profit must be greater than zero.');

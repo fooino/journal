@@ -11,7 +11,7 @@ final readonly class MetricDelta
         public string $label,
         public string $current,
         public string $baseline,
-        public ?string $deltaPercent,
+        public string|null $deltaPercent,
         public bool $higherIsBetter,
     ) {}
 }

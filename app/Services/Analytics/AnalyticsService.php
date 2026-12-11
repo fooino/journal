@@ -467,7 +467,7 @@ final readonly class AnalyticsService
     /**
      * @param  list<ClosedTradeRow>  $rows
      */
-    private function tradesToReach(array $rows, int $targetShare): ?int
+    private function tradesToReach(array $rows, int $targetShare): int|null
     {
         $grossProfit = '0';
 

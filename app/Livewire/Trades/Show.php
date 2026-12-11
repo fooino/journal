@@ -23,7 +23,7 @@ final class Show extends Component
     #[Locked]
     public int $tradeId;
 
-    public ?string $activeAction = null;
+    public string|null $activeAction = null;
 
     public string $exit_price = '';
 
@@ -258,7 +258,7 @@ final class Show extends Component
     /**
      * Express an excursion price as a signed R value.
      */
-    private function excursionR(?string $price, Trade $trade): ?string
+    private function excursionR(string|null $price, Trade $trade): string|null
     {
         if ($price === null || $trade->initial_stop_loss === null) {
             return null;

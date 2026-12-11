@@ -13,10 +13,10 @@ final readonly class PreparedTrade
 {
     public function __construct(
         public TradeData $data,
-        public ?TradeExitInput $exit,
-        public ?CarbonImmutable $closedAt,
-        public ?string $currentStopLoss,
-        public ?string $currentTakeProfit,
+        public TradeExitInput|null $exit,
+        public CarbonImmutable|null $closedAt,
+        public string|null $currentStopLoss,
+        public string|null $currentTakeProfit,
         public string $externalId,
         public bool $isOrder,
         public bool $duplicate,

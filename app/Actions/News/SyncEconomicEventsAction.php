@@ -76,7 +76,7 @@ final readonly class SyncEconomicEventsAction
     /**
      * Return when the calendar was last refreshed.
      */
-    public function lastSyncedAt(): ?CarbonImmutable
+    public function lastSyncedAt(): CarbonImmutable|null
     {
         $value = Cache::get('economic-calendar:last-sync');
 

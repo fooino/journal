@@ -23,7 +23,7 @@ final class Index extends Component
 
     public bool $showForm = false;
 
-    public ?int $editingId = null;
+    public int|null $editingId = null;
 
     public string $name = '';
 

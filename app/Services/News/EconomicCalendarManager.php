@@ -12,7 +12,7 @@ final readonly class EconomicCalendarManager
     /**
      * Resolve the configured calendar driver.
      */
-    public function driver(?string $name = null): EconomicCalendarProvider
+    public function driver(string|null $name = null): EconomicCalendarProvider
     {
         $name ??= (string) config('news.driver');
 

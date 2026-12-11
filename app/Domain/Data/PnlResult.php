@@ -11,6 +11,6 @@ final readonly class PnlResult
         public string $grossPnl,
         public string $netPnl,
         public string $exitedLots,
-        public ?string $averageExitPrice,
+        public string|null $averageExitPrice,
     ) {}
 }

@@ -14,8 +14,8 @@ final readonly class MonteCarloReport
     public function __construct(
         public array $bands,
         public array $finalDistribution,
-        public ?string $medianFinalR,
-        public ?string $p95Drawdown,
+        public string|null $medianFinalR,
+        public string|null $p95Drawdown,
         public int $paths,
         public int $horizon,
         public int $sampleSize,

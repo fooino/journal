@@ -19,7 +19,7 @@ final readonly class RecordAccountTransactionAction
         AccountTransactionType $type,
         string $amount,
         CarbonImmutable $occurredAt,
-        ?string $note = null,
+        string|null $note = null,
     ): AccountTransaction {
         $transaction = DB::transaction(function () use ($account, $type, $amount, $occurredAt, $note): AccountTransaction {
             $transaction = $account->transactions()->create([

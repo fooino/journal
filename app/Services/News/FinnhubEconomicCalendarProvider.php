@@ -98,7 +98,7 @@ final readonly class FinnhubEconomicCalendarProvider implements EconomicCalendar
         return $events;
     }
 
-    private function stringValue(mixed $value): ?string
+    private function stringValue(mixed $value): string|null
     {
         if ($value === null) {
             return null;

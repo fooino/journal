@@ -10,7 +10,7 @@ final readonly class RrrBucket
     public function __construct(
         public string $label,
         public int $count,
-        public ?string $averagePlannedRr,
+        public string|null $averagePlannedRr,
         public string $requiredWinRate,
         public string $actualWinRate,
         public string $status,

@@ -14,10 +14,10 @@ final readonly class ConcentrationReport
         public string $netWithoutTop3,
         public string $netWithoutTop5,
         public string $largestWinner,
-        public ?string $largestWinnerShare,
-        public ?string $topFivePercentShare,
-        public ?int $tradesFor50Percent,
-        public ?int $tradesFor80Percent,
+        public string|null $largestWinnerShare,
+        public string|null $topFivePercentShare,
+        public int|null $tradesFor50Percent,
+        public int|null $tradesFor80Percent,
     ) {}
 
     /**

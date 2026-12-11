@@ -21,8 +21,8 @@ final readonly class TradeResultCalculator
         PnlInput $pnl,
         string $initialRiskAmount,
         string $initialStopLoss,
-        ?string $maePrice,
-        ?string $mfePrice,
+        string|null $maePrice,
+        string|null $mfePrice,
     ): TradeResult {
         $pnlResult = $this->pnlCalculator->calculate(input: $pnl);
         $rMultiple = $this->rMultipleCalculator->calculate(

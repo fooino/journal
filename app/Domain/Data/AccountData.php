@@ -8,12 +8,12 @@ final readonly class AccountData
 {
     public function __construct(
         public string $name,
-        public ?string $firmName,
+        public string|null $firmName,
         public string $clientId,
         public AccountType $type,
         public string $balance,
-        public ?string $dailyMaxDrawdownPercent = null,
-        public ?string $maxDrawdownPercent = null,
-        public ?string $targetPercent = null,
+        public string|null $dailyMaxDrawdownPercent = null,
+        public string|null $maxDrawdownPercent = null,
+        public string|null $targetPercent = null,
     ) {}
 }

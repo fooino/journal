@@ -10,7 +10,7 @@ use InvalidArgumentException;
  */
 final class TimezoneContext
 {
-    private ?string $timezone = null;
+    private string|null $timezone = null;
 
     /**
      * Set the validated timezone for the current request.

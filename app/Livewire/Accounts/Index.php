@@ -11,7 +11,7 @@ use Livewire\Component;
 #[Title('Accounts')]
 final class Index extends Component
 {
-    public ?int $deletingId = null;
+    public int|null $deletingId = null;
 
     public string $deletingName = '';
 
@@ -78,12 +78,15 @@ final class Index extends Component
 
     public function render(): View
     {
-        return view(view: 'livewire.accounts.index', data: [
-            'accounts' => Account::query()
-                ->withCount('trades')
-                ->orderedByPriority()
-                ->get(),
-        ]);
+        return view(
+            view: 'livewire.accounts.index',
+            data: [
+                'accounts' => Account::query()
+                    ->withCount('trades')
+                    ->orderedByPriority()
+                    ->get(),
+            ]
+        );
     }
 
     private function moveRelative(int $recordId, int $direction): void

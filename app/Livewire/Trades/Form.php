@@ -38,11 +38,11 @@ final class Form extends Component
     use WithFileUploads;
 
     #[Locked]
-    public ?int $tradeId = null;
+    public int|null $tradeId = null;
 
-    public ?int $account_id = null;
+    public int|null $account_id = null;
 
-    public ?int $symbol_id = null;
+    public int|null $symbol_id = null;
 
     public string $direction = 'buy';
 
@@ -110,7 +110,7 @@ final class Form extends Component
     /**
      * Load the form, either blank or from an existing trade.
      */
-    public function mount(?Trade $trade = null): void
+    public function mount(Trade|null $trade = null): void
     {
         $this->loadLibraries();
         $this->emotions = $this->loadEmotions();
@@ -426,7 +426,7 @@ final class Form extends Component
     }
 
     /**
-     * @return array{risk_amount: ?string, risk_percent: ?string, planned_rr: ?string}
+     * @return array{risk_amount: string|null, risk_percent: string|null, planned_rr: string|null}
      */
     private function preview(): array
     {
@@ -520,7 +520,7 @@ final class Form extends Component
     /**
      * Format a numeric string with two decimals for the live preview.
      */
-    private function format(?string $value): ?string
+    private function format(string|null $value): string|null
     {
         return $value === null ? null : number_format((float) $value, 2);
     }

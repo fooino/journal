@@ -14,8 +14,8 @@ final readonly class ExitEfficiencyReport
         public array $points,
         public int $total,
         public int $earlyExits,
-        public ?string $averageCapturePercent,
-        public ?string $totalLeftR,
+        public string|null $averageCapturePercent,
+        public string|null $totalLeftR,
     ) {}
 
     /**

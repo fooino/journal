@@ -33,9 +33,9 @@ final class Timeline extends Component
     #[Url(as: 'to', except: '')]
     public string $to = '';
 
-    public ?string $newsError = null;
+    public string|null $newsError = null;
 
-    public ?string $lastSyncedAt = null;
+    public string|null $lastSyncedAt = null;
 
     /**
      * Set the default range and refresh the high-impact calendar.

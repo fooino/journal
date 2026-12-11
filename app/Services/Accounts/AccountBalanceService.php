@@ -10,7 +10,7 @@ final readonly class AccountBalanceService
     /**
      * Calculate the account balance at a point in time, or now when null.
      */
-    public function balanceAt(Account $account, ?CarbonImmutable $at = null): string
+    public function balanceAt(Account $account, CarbonImmutable|null $at = null): string
     {
         $trades = $account->closedTrades()
             ->when($at !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'closed_at'), operator: '<', value: $at));

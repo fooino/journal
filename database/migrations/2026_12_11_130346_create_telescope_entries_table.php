@@ -9,7 +9,7 @@ return new class extends Migration
     /**
      * Get the migration connection name.
      */
-    public function getConnection(): ?string
+    public function getConnection(): string|null
     {
         return config('telescope.storage.database.connection');
     }

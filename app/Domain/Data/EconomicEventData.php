@@ -18,10 +18,10 @@ final readonly class EconomicEventData
         public string $title,
         public string $currency,
         public CarbonImmutable $scheduledAt,
-        public ?string $actual = null,
-        public ?string $forecast = null,
-        public ?string $previous = null,
-        public ?string $unit = null,
+        public string|null $actual = null,
+        public string|null $forecast = null,
+        public string|null $previous = null,
+        public string|null $unit = null,
         public array $raw = [],
     ) {}
 }

@@ -10,11 +10,11 @@ use Carbon\CarbonImmutable;
 final readonly class ReportFilter
 {
     public function __construct(
-        public ?int $accountId = null,
-        public ?int $symbolId = null,
-        public ?int $tagId = null,
-        public ?CarbonImmutable $fromUtc = null,
-        public ?CarbonImmutable $toUtc = null,
+        public int|null $accountId = null,
+        public int|null $symbolId = null,
+        public int|null $tagId = null,
+        public CarbonImmutable|null $fromUtc = null,
+        public CarbonImmutable|null $toUtc = null,
         public string $timezone = 'UTC',
     ) {}
 }

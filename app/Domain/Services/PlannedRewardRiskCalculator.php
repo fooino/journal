@@ -11,7 +11,7 @@ final readonly class PlannedRewardRiskCalculator
     /**
      * Compare the planned target distance with the initial stop distance.
      */
-    public function calculate(string $entryPrice, string $initialStopLoss, ?string $takeProfit): ?string
+    public function calculate(string $entryPrice, string $initialStopLoss, string|null $takeProfit): string|null
     {
         if ($takeProfit === null) {
             return null;

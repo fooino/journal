@@ -15,8 +15,8 @@ final readonly class TradePlanValidator
     public function validate(
         Direction $direction,
         string $entryPrice,
-        ?string $stopLoss,
-        ?string $takeProfit,
+        string|null $stopLoss,
+        string|null $takeProfit,
         string $lotSize,
     ): void {
         if (!Math::greaterThan($entryPrice, 0)) {

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 final readonly class SaveAccountAction
 {
-    public function execute(AccountData $data, ?Account $account = null): Account
+    public function execute(AccountData $data, Account|null $account = null): Account
     {
         return DB::transaction(function () use ($data, $account): Account {
             $balance = $data->balance;

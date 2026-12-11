@@ -14,13 +14,13 @@ final readonly class TradeIndexQuery
      * @return LengthAwarePaginator<int, Trade>
      */
     public function paginate(
-        ?int $accountId = null,
-        ?int $symbolId = null,
-        ?TradeStatus $status = null,
-        ?Direction $direction = null,
+        int|null $accountId = null,
+        int|null $symbolId = null,
+        TradeStatus|null $status = null,
+        Direction|null $direction = null,
         string $search = '',
-        ?CarbonImmutable $fromUtc = null,
-        ?CarbonImmutable $toUtc = null,
+        CarbonImmutable|null $fromUtc = null,
+        CarbonImmutable|null $toUtc = null,
         int $perPage = 20,
     ): LengthAwarePaginator {
         return Trade::query()

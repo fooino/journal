@@ -24,7 +24,7 @@ final class Calendar extends Component
     #[Url(as: 'month', except: '')]
     public string $month = '';
 
-    public ?string $selectedDate = null;
+    public string|null $selectedDate = null;
 
     public string $preSessionNotes = '';
 

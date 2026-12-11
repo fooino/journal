@@ -13,6 +13,6 @@ final readonly class TradeExitInput
         public CarbonImmutable $exitedAt,
         public string $price,
         public string $lotSize,
-        public ?string $note = null,
+        public string|null $note = null,
     ) {}
 }

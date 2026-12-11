@@ -205,7 +205,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
      * @param  list<string>  $cells
      * @param  array<string, list<int>>  $indexes
      */
-    private function parsePosition(array $cells, array $indexes): ?ParsedPosition
+    private function parsePosition(array $cells, array $indexes): ParsedPosition|null
     {
         $positionIndex = $this->index(indexes: $indexes, key: 'position');
         $symbolIndex = $this->index(indexes: $indexes, key: 'symbol');
@@ -267,7 +267,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
      * @param  list<string>  $cells
      * @param  array<string, list<int>>  $indexes
      */
-    private function parseOrder(array $cells, array $indexes): ?ParsedOrder
+    private function parseOrder(array $cells, array $indexes): ParsedOrder|null
     {
         $orderIndex = $this->index(indexes: $indexes, key: 'order');
         $symbolIndex = $this->index(indexes: $indexes, key: 'symbol');
@@ -372,7 +372,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
      *
      * @param  array<string, list<int>>  $indexes
      */
-    private function index(array $indexes, string $key, int $occurrence = 0): ?int
+    private function index(array $indexes, string $key, int $occurrence = 0): int|null
     {
         return $indexes[$key][$occurrence] ?? null;
     }
@@ -450,7 +450,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
     /**
      * Parse a decimal from an optional cell value.
      */
-    private function decimal(string $value): ?string
+    private function decimal(string $value): string|null
     {
         $value = removeWhitespace(value: removeComma(value: trim($value)));
 
@@ -468,7 +468,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
     /**
      * Extract the first volume from a value like "0.08 / 0.08".
      */
-    private function parseVolume(string $value): ?string
+    private function parseVolume(string $value): string|null
     {
         $parts = preg_split('/\s+/', trim($value));
 

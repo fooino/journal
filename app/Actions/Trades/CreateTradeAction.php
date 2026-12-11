@@ -33,7 +33,7 @@ final readonly class CreateTradeAction
     /**
      * Log a new trade and its optional first exit atomically.
      */
-    public function execute(TradeData $data, ?TradeExitInput $exit = null): Trade
+    public function execute(TradeData $data, TradeExitInput|null $exit = null): Trade
     {
         $this->planValidator->validate(
             direction: $data->direction,
@@ -124,7 +124,7 @@ final readonly class CreateTradeAction
     /**
      * Ensure the requested status agrees with the supplied exit.
      */
-    private function validateLifecycle(TradeData $data, ?TradeExitInput $exit): void
+    private function validateLifecycle(TradeData $data, TradeExitInput|null $exit): void
     {
         if ($data->openedAt === null) {
             throw InvalidTradePlanException::field(field: 'opened_at', message: 'The opening time is required.');

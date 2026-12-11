@@ -9,8 +9,8 @@ final readonly class TradeResult
 {
     public function __construct(
         public PnlResult $pnl,
-        public ?string $rMultiple,
-        public ?string $maeR,
-        public ?string $mfeR,
+        public string|null $rMultiple,
+        public string|null $maeR,
+        public string|null $mfeR,
     ) {}
 }

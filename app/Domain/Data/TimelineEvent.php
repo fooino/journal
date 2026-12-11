@@ -13,10 +13,10 @@ final readonly class TimelineEvent
         public string $type,
         public string $title,
         public CarbonImmutable $occurredAt,
-        public ?string $detail = null,
-        public ?string $price = null,
-        public ?string $lots = null,
-        public ?string $note = null,
+        public string|null $detail = null,
+        public string|null $price = null,
+        public string|null $lots = null,
+        public string|null $note = null,
         public bool $marker = false,
     ) {}
 }

@@ -75,7 +75,7 @@ final readonly class ForexFactoryEconomicCalendarProvider implements EconomicCal
         return $events;
     }
 
-    private function stringValue(mixed $value): ?string
+    private function stringValue(mixed $value): string|null
     {
         if ($value === null) {
             return null;

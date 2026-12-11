@@ -40,7 +40,7 @@ final readonly class AdvancedMetricsCalculator
 
     /**
      * @param  list<string>  $values
-     * @return array{0: ?string, 1: ?string, 2: ?string}
+     * @return array{0: string|null, 1: string|null, 2: string|null}
      */
     private function rStatistics(array $values): array
     {
@@ -83,7 +83,7 @@ final readonly class AdvancedMetricsCalculator
 
     /**
      * @param  list<ClosedTradeRow>  $rows
-     * @return array{0: ?string, 1: ?string}
+     * @return array{0: string|null, 1: string|null}
      */
     private function excursionPercentages(array $rows): array
     {

@@ -21,7 +21,7 @@ final class Create extends Component
 {
     use WithFileUploads;
 
-    public ?TemporaryUploadedFile $statement = null;
+    public TemporaryUploadedFile|null $statement = null;
 
     public string $account_id = '';
 
@@ -30,10 +30,10 @@ final class Create extends Component
     public bool $includeCancelledOrders = true;
 
     /** @var array<string, mixed>|null */
-    public ?array $preview = null;
+    public array|null $preview = null;
 
     /** @var array<string, mixed>|null */
-    public ?array $result = null;
+    public array|null $result = null;
 
     public string $stage = 'upload';
 

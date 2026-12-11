@@ -16,7 +16,7 @@ final readonly class MonteCarloSimulator
      *
      * @param  list<ClosedTradeRow>  $rows
      */
-    public function simulate(array $rows, int $paths = 400, ?int $horizon = null, ?int $seed = null): MonteCarloReport
+    public function simulate(array $rows, int $paths = 400, int|null $horizon = null, int|null $seed = null): MonteCarloReport
     {
         $rValues = [];
 

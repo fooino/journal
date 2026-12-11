@@ -21,8 +21,8 @@ final readonly class TradePlanningService
         string $contractSize,
         string $conversionRate,
         string $entryPrice,
-        ?string $initialStopLoss,
-        ?string $initialTakeProfit,
+        string|null $initialStopLoss,
+        string|null $initialTakeProfit,
         string $lotSize,
     ): TradePlanMetrics {
         $risk = null;

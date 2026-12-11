@@ -8,7 +8,7 @@ namespace App\Domain\Data;
 final readonly class TradePlanMetrics
 {
     public function __construct(
-        public ?RiskResult $risk,
-        public ?string $plannedRewardRisk,
+        public RiskResult|null $risk,
+        public string|null $plannedRewardRisk,
     ) {}
 }

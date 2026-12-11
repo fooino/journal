@@ -17,11 +17,11 @@ final readonly class ParsedOrder
         public OrderType $orderType,
         public string $state,
         public string $volume,
-        public ?string $price,
-        public ?string $stopLoss,
-        public ?string $takeProfit,
+        public string|null $price,
+        public string|null $stopLoss,
+        public string|null $takeProfit,
         public string $openedAtLocal,
-        public ?string $changedAtLocal,
-        public ?string $comment,
+        public string|null $changedAtLocal,
+        public string|null $comment,
     ) {}
 }

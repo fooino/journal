@@ -14,6 +14,6 @@ final readonly class ReportDataset
         public array $rows,
         public string $startingBalance,
         public string $currency,
-        public ?string $accountName,
+        public string|null $accountName,
     ) {}
 }

@@ -12,7 +12,7 @@ use Illuminate\View\Component;
 final class Time extends Component
 {
     public function __construct(
-        public readonly ?DateTimeInterface $value = null,
+        public readonly DateTimeInterface|null $value = null,
         public readonly bool $showDate = true,
         public readonly string $align = 'left',
     ) {}
