@@ -15,8 +15,8 @@ trait HasPriority
      * @param  Builder<static>  $query
      */
     #[Scope]
-    public function OrderedByPriority(Builder $query): void
+    public function orderedByPriority(Builder $query): void
     {
-        $query->orderByDesc($query->qualifyColumn('priority'))->orderBy($query->qualifyColumn('id'));
+        $query->orderByDesc($this->qualifyColumn('priority'))->orderBy($this->qualifyColumn('id'));
     }
 }

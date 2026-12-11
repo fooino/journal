@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-test('the login page carries the Taursa brand and slogan', function (): void {
+it('the login page carries the Taursa brand and slogan', function (): void {
     $this->get('/login')
         ->assertOk()
         ->assertSee('Taursa')

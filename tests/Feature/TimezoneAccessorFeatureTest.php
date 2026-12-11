@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Models\Trade;
 use App\Support\Timezone\TimezoneContext;
 
-test('trade timestamps have gregorian and calendar-aware local accessors', function (): void {
+it('trade timestamps have gregorian and calendar-aware local accessors', function (): void {
     app(TimezoneContext::class)->set(timezone: 'Asia/Tehran');
 
     $trade = Trade::factory()->create([
@@ -19,7 +19,7 @@ test('trade timestamps have gregorian and calendar-aware local accessors', funct
         ->and($trade->opened_at_iso)->toBe('2026-11-29T10:37:00+00:00');
 });
 
-test('timezone is never persisted on the user or trade tables', function (): void {
+it('timezone is never persisted on the user or trade tables', function (): void {
     expect(Schema::hasColumn('users', 'timezone'))->toBeFalse()
         ->and(Schema::hasColumn('trades', 'timezone'))->toBeFalse();
 });

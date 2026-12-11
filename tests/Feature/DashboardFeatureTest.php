@@ -7,11 +7,11 @@ use App\Models\Symbol;
 use App\Models\Trade;
 use App\Models\User;
 
-test('guests are redirected to the login page', function (): void {
+it('guests are redirected to the login page', function (): void {
     $this->get(route('dashboard'))->assertRedirect(route('login'));
 });
 
-test('authenticated users can visit the dashboard', function (): void {
+it('authenticated users can visit the dashboard', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -21,11 +21,11 @@ test('authenticated users can visit the dashboard', function (): void {
         ->assertSee('Add your first trading account');
 });
 
-test('the home page redirects to the dashboard', function (): void {
+it('the home page redirects to the dashboard', function (): void {
     $this->get('/')->assertRedirect('/dashboard');
 });
 
-test('the dashboard renders analytics when closed trades exist', function (): void {
+it('the dashboard renders analytics when closed trades exist', function (): void {
     $user = User::factory()->create();
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();

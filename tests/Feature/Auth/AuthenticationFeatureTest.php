@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Models\User;
 use Database\Seeders\UserSeeder;
 
-test('the login screen can be rendered without registration links', function (): void {
+it('the login screen can be rendered without registration links', function (): void {
     $this->get('/login')
         ->assertOk()
         ->assertSee('Welcome back.')
@@ -13,7 +13,7 @@ test('the login screen can be rendered without registration links', function ():
         ->assertDontSee('Forgot your password');
 });
 
-test('the seeded user can sign in', function (): void {
+it('the seeded user can sign in', function (): void {
     $this->seed(UserSeeder::class);
 
     $this->post('/login', [
@@ -24,7 +24,7 @@ test('the seeded user can sign in', function (): void {
     $this->assertAuthenticated();
 });
 
-test('a user can authenticate with a known password', function (): void {
+it('a user can authenticate with a known password', function (): void {
     $user = User::factory()->create([
         'email'    => 'trader@example.com',
         'password' => 'secret-password',
@@ -38,7 +38,7 @@ test('a user can authenticate with a known password', function (): void {
     $this->assertAuthenticatedAs($user);
 });
 
-test('invalid credentials do not authenticate', function (): void {
+it('invalid credentials do not authenticate', function (): void {
     $user = User::factory()->create();
 
     $this->post('/login', [
@@ -49,7 +49,7 @@ test('invalid credentials do not authenticate', function (): void {
     $this->assertGuest();
 });
 
-test('authenticated users can log out', function (): void {
+it('authenticated users can log out', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -59,6 +59,8 @@ test('authenticated users can log out', function (): void {
     $this->assertGuest();
 });
 
-test('registration and password reset routes are disabled', function (string $uri): void {
-    $this->get($uri)->assertNotFound();
-})->with(['/register', '/forgot-password', '/reset-password/example-token']);
+it('registration and password reset routes are disabled', function (): void {
+    foreach (['/register', '/forgot-password', '/reset-password/example-token'] as $uri) {
+        $this->get($uri)->assertNotFound();
+    }
+});

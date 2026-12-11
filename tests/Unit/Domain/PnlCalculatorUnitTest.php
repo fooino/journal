@@ -8,7 +8,7 @@ use App\Domain\Services\DefaultPnlCalculator;
 use App\Domain\ValueObjects\Decimal;
 use App\Enums\Direction;
 
-test('it calculates a long gold profit after costs', function (): void {
+it('it calculates a long gold profit after costs', function (): void {
     $calculator = new DefaultPnlCalculator;
 
     $result = $calculator->calculate(input: new PnlInput(
@@ -27,7 +27,7 @@ test('it calculates a long gold profit after costs', function (): void {
         ->and($result->averageExitPrice?->value())->toBe('4030');
 });
 
-test('it calculates a short profit and weighted partial exits', function (): void {
+it('it calculates a short profit and weighted partial exits', function (): void {
     $calculator = new DefaultPnlCalculator;
 
     $result = $calculator->calculate(input: new PnlInput(
@@ -48,7 +48,7 @@ test('it calculates a short profit and weighted partial exits', function (): voi
         ->and($result->exitedLots->value())->toBe('0.05');
 });
 
-test('it returns a zero result when there are no exits', function (): void {
+it('it returns a zero result when there are no exits', function (): void {
     $calculator = new DefaultPnlCalculator;
 
     $result = $calculator->calculate(input: new PnlInput(
@@ -66,7 +66,7 @@ test('it returns a zero result when there are no exits', function (): void {
         ->and($result->averageExitPrice)->toBeNull();
 });
 
-test('it converts quote currency profit into account currency', function (): void {
+it('it converts quote currency profit into account currency', function (): void {
     $calculator = new DefaultPnlCalculator;
 
     $result = $calculator->calculate(input: new PnlInput(

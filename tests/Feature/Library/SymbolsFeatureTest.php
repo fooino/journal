@@ -8,7 +8,7 @@ use App\Models\Symbol;
 use App\Models\User;
 use Livewire\Livewire;
 
-test('symbols page renders for the authenticated user', function (): void {
+it('symbols page renders for the authenticated user', function (): void {
     $this->actingAs(User::factory()->create())
         ->get('/symbols')
         ->assertOk()
@@ -16,7 +16,7 @@ test('symbols page renders for the authenticated user', function (): void {
         ->assertSee('Add symbol');
 });
 
-test('a symbol can be created with a contract size', function (): void {
+it('a symbol can be created with a contract size', function (): void {
     Livewire::test(SymbolsIndex::class)
         ->call('create')
         ->set('name', 'xauusd')
@@ -36,7 +36,7 @@ test('a symbol can be created with a contract size', function (): void {
         ->and($symbol->type)->toBe(SymbolType::Metal);
 });
 
-test('symbol names are unique', function (): void {
+it('symbol names are unique', function (): void {
     Symbol::factory()->create(['name' => 'EURUSD']);
 
     Livewire::test(SymbolsIndex::class)

@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 
-test('the import page renders', function (): void {
+it('the import page renders', function (): void {
     $this->actingAs(User::factory()->create())
         ->get('/imports')
         ->assertOk()
@@ -18,7 +18,7 @@ test('the import page renders', function (): void {
         ->assertSee('HTML statement only');
 });
 
-test('a statement can be previewed and imported through the livewire form', function (): void {
+it('a statement can be previewed and imported through the livewire form', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     Symbol::factory()->gold()->create();
     Symbol::factory()->forex('EURUSD')->create();

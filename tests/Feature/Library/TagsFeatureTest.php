@@ -7,7 +7,7 @@ use App\Models\Tag;
 use App\Models\User;
 use Livewire\Livewire;
 
-test('tags page renders for the authenticated user', function (): void {
+it('tags page renders for the authenticated user', function (): void {
     $this->actingAs(User::factory()->create())
         ->get('/tags')
         ->assertOk()
@@ -15,7 +15,7 @@ test('tags page renders for the authenticated user', function (): void {
         ->assertSee('Grow your vocabulary');
 });
 
-test('a tag can be created, renamed and deleted', function (): void {
+it('a tag can be created, renamed and deleted', function (): void {
     Livewire::test(TagsIndex::class)
         ->set('newTagName', 'early entry')
         ->call('createTag')

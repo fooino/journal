@@ -12,7 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
-test('multiple screenshots can be attached to a trade and removed', function (): void {
+it('multiple screenshots can be attached to a trade and removed', function (): void {
     Storage::fake('local');
 
     $trade = Trade::factory()->create([

@@ -10,7 +10,7 @@ use App\Models\Trade;
 use App\Models\User;
 use Livewire\Livewire;
 
-test('the calendar renders and saves daily notes', function (): void {
+it('the calendar renders and saves daily notes', function (): void {
     $user = User::factory()->create();
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();

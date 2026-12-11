@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Casts\AsDecimal;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\AccountType;
 use App\Enums\TradeStatus;
+use App\Domain\ValueObjects\Decimal;
 use App\Models\Concerns\HasPriority;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -70,9 +70,9 @@ final class Account extends Model
         return 'USD';
     }
 
-    public function getLabelAttribute(): string
+    protected function getLabelAttribute(): string
     {
-        return $this->name . ' · ' . $this->client_id;
+        return $this->client_id . ' - ' . $this->name;
     }
 
     /*
@@ -86,7 +86,6 @@ final class Account extends Model
     | Custom Functions
     |--------------------------------------------------------------------------
     */
-
     public function maxDrawdownFloor(): Decimal|null
     {
         if ($this->max_drawdown_amount === null) {

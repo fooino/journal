@@ -36,7 +36,7 @@ function forexFactoryPayload(): array
     ];
 }
 
-test('the free forex factory driver keeps only high impact events and normalizes utc', function (): void {
+it('the free forex factory driver keeps only high impact events and normalizes utc', function (): void {
     config(['news.driver' => 'forexfactory']);
     Http::fake([
         'nfs.faireconomy.media/*' => Http::response(forexFactoryPayload()),
@@ -53,7 +53,7 @@ test('the free forex factory driver keeps only high impact events and normalizes
         ->and($events[0]->scheduledAt->timezoneName)->toBe('UTC');
 });
 
-test('the sync action upserts high impact events idempotently', function (): void {
+it('the sync action upserts high impact events idempotently', function (): void {
     config(['news.driver' => 'forexfactory']);
     Cache::flush();
     Http::fake([
@@ -73,7 +73,7 @@ test('the sync action upserts high impact events idempotently', function (): voi
         ->and(EconomicEvent::query()->count())->toBe(1);
 });
 
-test('a finnhub key without calendar access produces a clear error', function (): void {
+it('a finnhub key without calendar access produces a clear error', function (): void {
     config([
         'news.driver'              => 'finnhub',
         'news.drivers.finnhub.key' => 'test-key',
@@ -88,7 +88,7 @@ test('a finnhub key without calendar access produces a clear error', function ()
     );
 })->throws(EconomicCalendarUnavailableException::class);
 
-test('the timeline page renders saved high impact events', function (): void {
+it('the timeline page renders saved high impact events', function (): void {
     $user = User::factory()->create();
     $account = Account::factory()->create();
     $symbol = Symbol::factory()->gold()->create();

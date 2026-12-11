@@ -27,7 +27,7 @@ function tradeFormContext(): array
     ];
 }
 
-test('the trades index and create pages render', function (): void {
+it('the trades index and create pages render', function (): void {
     $user = User::factory()->create();
     $account = Account::factory()->create();
     $symbol = Symbol::factory()->gold()->create();
@@ -44,7 +44,7 @@ test('the trades index and create pages render', function (): void {
     $this->actingAs($user)->get('/trades/' . $trade->id . '/edit')->assertOk()->assertSee('Edit trade');
 });
 
-test('the form logs an open trade with a live risk calculation', function (): void {
+it('the form logs an open trade with a live risk calculation', function (): void {
     ['account' => $account, 'symbol' => $symbol] = tradeFormContext();
 
     Livewire::test(Form::class)
@@ -70,7 +70,7 @@ test('the form logs an open trade with a live risk calculation', function (): vo
         ->and($trade->opened_at?->format('Y-m-d H:i:s'))->toBe('2026-11-29 10:37:00');
 });
 
-test('the form logs a closed backfill with its first exit', function (): void {
+it('the form logs a closed backfill with its first exit', function (): void {
     ['account' => $account, 'symbol' => $symbol] = tradeFormContext();
 
     Livewire::test(Form::class)
@@ -97,7 +97,7 @@ test('the form logs a closed backfill with its first exit', function (): void {
         ->and($trade->exits)->toHaveCount(1);
 });
 
-test('the form can create and select tags', function (): void {
+it('the form can create and select tags', function (): void {
     ['account' => $account, 'symbol' => $symbol] = tradeFormContext();
 
     Livewire::test(Form::class)
@@ -116,7 +116,7 @@ test('the form can create and select tags', function (): void {
         ->and(Trade::query()->firstOrFail()->tags)->toHaveCount(1);
 });
 
-test('the trade page records a partial exit and a stop move', function (): void {
+it('the trade page records a partial exit and a stop move', function (): void {
     ['account' => $account, 'symbol' => $symbol] = tradeFormContext();
 
     $trade = app(CreateTradeAction::class)->execute(
@@ -163,7 +163,7 @@ test('the trade page records a partial exit and a stop move', function (): void 
         ->and($trade->became_risk_free_at)->not->toBeNull();
 });
 
-test('the trade form stores before and after emotions', function (): void {
+it('the trade form stores before and after emotions', function (): void {
     ['account' => $account, 'symbol' => $symbol] = tradeFormContext();
     $before = Emotion::query()->create(['name' => 'fomo']);
     $after = Emotion::query()->create(['name' => 'relieved']);

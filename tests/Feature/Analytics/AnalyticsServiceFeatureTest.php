@@ -88,7 +88,7 @@ function analyticsFixture(): array
     return ['account' => $account, 'symbol' => $symbol, 'tag' => $tag, 'win' => $win, 'loss' => $loss];
 }
 
-test('it aggregates the performance summary from closed trades', function (): void {
+it('it aggregates the performance summary from closed trades', function (): void {
     ['account' => $account, 'tag' => $tag] = analyticsFixture();
 
     $report = app(AnalyticsService::class)->build(filter: new ReportFilter(timezone: 'UTC'));
@@ -130,7 +130,7 @@ test('it aggregates the performance summary from closed trades', function (): vo
     expect(collect($report->rDistribution)->firstWhere('label', '2 to 3R')?->count)->toBe(1);
 });
 
-test('it filters reports by account, tag and closed date', function (): void {
+it('it filters reports by account, tag and closed date', function (): void {
     ['tag' => $tag] = analyticsFixture();
     $otherAccount = Account::factory()->create(['balance' => '5000']);
 
@@ -150,7 +150,7 @@ test('it filters reports by account, tag and closed date', function (): void {
         ->and($dateReport->summary->netPnl->value())->toBe('-50');
 });
 
-test('the analytics page renders a filtered report', function (): void {
+it('the analytics page renders a filtered report', function (): void {
     $user = User::factory()->create();
     analyticsFixture();
 
@@ -163,7 +163,7 @@ test('the analytics page renders a filtered report', function (): void {
         ->assertSee('XAUUSD');
 });
 
-test('it exposes risk bands, emotions, exit efficiency, concentration and advanced metrics', function (): void {
+it('it exposes risk bands, emotions, exit efficiency, concentration and advanced metrics', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
     $fomo = Emotion::query()->create(['name' => 'fomo']);
@@ -210,7 +210,7 @@ test('it exposes risk bands, emotions, exit efficiency, concentration and advanc
         ->and(collect($report->breakdowns['emotion_after'])->firstWhere('key', 'relieved'))->not->toBeNull();
 });
 
-test('it compares the selected period with the preceding baseline period', function (): void {
+it('it compares the selected period with the preceding baseline period', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
 
@@ -240,7 +240,7 @@ test('it compares the selected period with the preceding baseline period', funct
         ->and($comparison->lowSample)->toBeTrue();
 });
 
-test('every analytics tab renders without errors', function (): void {
+it('every analytics tab renders without errors', function (): void {
     analyticsFixture();
     $this->actingAs(User::factory()->create());
 

@@ -14,7 +14,7 @@ function mt5Fixture(): string
     return file_get_contents(base_path('tests/Fixtures/mt5/statement.html')) ?: '';
 }
 
-test('it parses positions and orders from an mt5 html statement', function (): void {
+it('it parses positions and orders from an mt5 html statement', function (): void {
     $statement = app(StatementParser::class)->parse(contents: mt5Fixture());
 
     expect($statement->header->accountNumber)->toBe('111111')
@@ -28,7 +28,7 @@ test('it parses positions and orders from an mt5 html statement', function (): v
         ->and($statement->positions[0]->profit->value())->toBe('100');
 });
 
-test('it parses a utf-16 statement as well as utf-8', function (): void {
+it('it parses a utf-16 statement as well as utf-8', function (): void {
     $utf16 = mb_convert_encoding(mt5Fixture(), 'UTF-16LE', 'UTF-8');
     $statement = app(StatementParser::class)->parse(contents: "\xFF\xFE" . $utf16);
 
@@ -36,7 +36,7 @@ test('it parses a utf-16 statement as well as utf-8', function (): void {
         ->and($statement->orders)->toHaveCount(3);
 });
 
-test('it previews and imports a statement into a chosen account', function (): void {
+it('it previews and imports a statement into a chosen account', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     Symbol::factory()->gold()->create();
     Symbol::factory()->forex('EURUSD')->create();
@@ -90,7 +90,7 @@ test('it previews and imports a statement into a chosen account', function (): v
         ->and($cancelled->risk_percent?->value())->toBe('0.5');
 });
 
-test('re-importing the same statement is idempotent', function (): void {
+it('re-importing the same statement is idempotent', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     Symbol::factory()->gold()->create();
     Symbol::factory()->forex('EURUSD')->create();

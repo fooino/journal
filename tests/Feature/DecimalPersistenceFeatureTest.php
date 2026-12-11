@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Domain\ValueObjects\Decimal;
 use App\Models\Trade;
 
-test('decimal columns keep ten decimals through a mysql round trip', function (): void {
+it('decimal columns keep ten decimals through a mysql round trip', function (): void {
     $trade = Trade::factory()->create([
         'entry_price'       => '4020.1234567890',
         'initial_stop_loss' => '4010.9876543210',

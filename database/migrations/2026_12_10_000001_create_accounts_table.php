@@ -11,7 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('accounts', function (Blueprint $table): void {
+        Schema::create(table: 'accounts', callback: function (Blueprint $table): void {
 
             $table->id();
 

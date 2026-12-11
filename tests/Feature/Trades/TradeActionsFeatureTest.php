@@ -47,7 +47,7 @@ function tradeData(Account $account, Symbol $symbol, array $overrides = []): Tra
     );
 }
 
-test('it stores before and after emotions per trade', function (): void {
+it('it stores before and after emotions per trade', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
     $fomo = Emotion::query()->create(['name' => 'fomo']);
@@ -66,7 +66,7 @@ test('it stores before and after emotions per trade', function (): void {
         ->and($trade->emotionsAfter->first()?->name)->toBe('relieved');
 });
 
-test('it creates an open trade with risk and planned rr', function (): void {
+it('it creates an open trade with risk and planned rr', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
     $tag = Tag::factory()->create(['name' => 'A+ setup']);
@@ -84,7 +84,7 @@ test('it creates an open trade with risk and planned rr', function (): void {
         ->and($trade->exited_lots->isZero())->toBeTrue();
 });
 
-test('it creates a closed trade with one full exit and calculates the result', function (): void {
+it('it creates a closed trade with one full exit and calculates the result', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
 
@@ -105,7 +105,7 @@ test('it creates a closed trade with one full exit and calculates the result', f
         ->and($trade->closed_at?->format('Y-m-d H:i:s'))->toBe('2026-11-29 12:07:00');
 });
 
-test('it records partial exits and closes the trade on the final lot', function (): void {
+it('it records partial exits and closes the trade on the final lot', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
     $trade = app(CreateTradeAction::class)->execute(data: tradeData(account: $account, symbol: $symbol));
@@ -142,7 +142,7 @@ test('it records partial exits and closes the trade on the final lot', function 
         ->and($trade->average_exit_price?->value())->toBe('4036');
 });
 
-test('it marks a stop at entry as risk free', function (): void {
+it('it marks a stop at entry as risk free', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
     $trade = app(CreateTradeAction::class)->execute(data: tradeData(account: $account, symbol: $symbol));
@@ -159,7 +159,7 @@ test('it marks a stop at entry as risk free', function (): void {
         ->and($trade->adjustments)->toHaveCount(1);
 });
 
-test('it rejects a stop loss on the wrong side of a buy', function (): void {
+it('it rejects a stop loss on the wrong side of a buy', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
 
@@ -168,7 +168,7 @@ test('it rejects a stop loss on the wrong side of a buy', function (): void {
     );
 })->throws(InvalidTradePlanException::class);
 
-test('it rejects an exit larger than the remaining position', function (): void {
+it('it rejects an exit larger than the remaining position', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
     $trade = app(CreateTradeAction::class)->execute(data: tradeData(account: $account, symbol: $symbol));
@@ -183,7 +183,7 @@ test('it rejects an exit larger than the remaining position', function (): void 
     );
 })->throws(InvalidTradeException::class);
 
-test('it refuses to shrink the plan below already exited lots', function (): void {
+it('it refuses to shrink the plan below already exited lots', function (): void {
     $account = Account::factory()->create(['balance' => '10000']);
     $symbol = Symbol::factory()->gold()->create();
     $trade = app(CreateTradeAction::class)->execute(data: tradeData(account: $account, symbol: $symbol));

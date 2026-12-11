@@ -21,7 +21,7 @@ function tradeResultCalculator(): TradeResultCalculator
     );
 }
 
-test('it calculates r multiple and signed excursions for a long', function (): void {
+it('it calculates r multiple and signed excursions for a long', function (): void {
     $result = tradeResultCalculator()->calculate(
         pnl: new PnlInput(
             direction: Direction::Buy,
@@ -44,7 +44,7 @@ test('it calculates r multiple and signed excursions for a long', function (): v
         ->and($result->mfeR?->value())->toBe('3');
 });
 
-test('it calculates signed excursions for a short', function (): void {
+it('it calculates signed excursions for a short', function (): void {
     $result = tradeResultCalculator()->calculate(
         pnl: new PnlInput(
             direction: Direction::Sell,
@@ -66,7 +66,7 @@ test('it calculates signed excursions for a short', function (): void {
         ->and($result->rMultiple?->value())->toBe('0.5');
 });
 
-test('it calculates planned reward to risk', function (): void {
+it('it calculates planned reward to risk', function (): void {
     $calculator = new PlannedRewardRiskCalculator;
 
     expect($calculator->calculate(

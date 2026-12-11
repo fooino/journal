@@ -6,7 +6,7 @@ use App\Domain\Exceptions\InvalidDecimalException;
 use App\Domain\ValueObjects\Decimal;
 use Fooino\Core\Facades\Math;
 
-test('it normalizes numeric input without losing precision', function (): void {
+it('it normalizes numeric input without losing precision', function (): void {
     expect(Decimal::from(value: '000123.4500')->value())->toBe('123.45')
         ->and(Decimal::from(value: '+7')->value())->toBe('7')
         ->and(Decimal::from(value: '1.5e3')->value())->toBe('1500')
@@ -14,7 +14,7 @@ test('it normalizes numeric input without losing precision', function (): void {
         ->and(Decimal::from(value: '1.')->value())->toBe('1');
 });
 
-test('it performs exact arithmetic beyond native float precision', function (): void {
+it('it performs exact arithmetic beyond native float precision', function (): void {
     $large = Decimal::from(value: '1234567891234567889999999.000000000011');
 
     expect($large->add(Decimal::from(value: '0.000000000009'))->value())
@@ -23,7 +23,7 @@ test('it performs exact arithmetic beyond native float precision', function (): 
         ->toBe('2469135782469135779999998.000000000022');
 });
 
-test('it rounds only when explicitly asked', function (): void {
+it('it rounds only when explicitly asked', function (): void {
     $value = Decimal::from(value: '1.005');
 
     expect($value->roundTo(precision: 2)->value())->toBe('1.01')
@@ -31,7 +31,7 @@ test('it rounds only when explicitly asked', function (): void {
         ->and($value->toStorage(scale: 2))->toBe('1.01');
 });
 
-test('it stores exactly the requested database scale', function (): void {
+it('it stores exactly the requested database scale', function (): void {
     expect(Decimal::from(value: '1234567890.1234567890123')->toStorage(scale: 10))
         ->toBe('1234567890.1234567890')
         ->and(Decimal::from(value: '0.5')->toStorage(scale: 5))
@@ -40,14 +40,14 @@ test('it stores exactly the requested database scale', function (): void {
         ->toBe('0.0000000000');
 });
 
-test('it divides with the bcmath scale and truncates only for storage', function (): void {
+it('it divides with the bcmath scale and truncates only for storage', function (): void {
     $third = Decimal::from(value: '1')->divide(Decimal::from(value: '3'));
 
     expect($third->value())->toBe(Math::divide(['1', '3']))
         ->and($third->toStorage(scale: 10))->toBe('0.3333333333');
 });
 
-test('it compares and classifies values', function (): void {
+it('it compares and classifies values', function (): void {
     $small = Decimal::from(value: '1.11');
     $large = Decimal::from(value: '1.112');
 
@@ -59,7 +59,7 @@ test('it compares and classifies values', function (): void {
         ->and(Decimal::from(value: '2')->absolute()->value())->toBe('2');
 });
 
-test('it formats with thousands separators without floats', function (): void {
+it('it formats with thousands separators without floats', function (): void {
     expect(Decimal::from(value: '1234567.891')->format(precision: 2))
         ->toBe('1,234,567.89')
         ->and(Decimal::from(value: '-0.005')->format(precision: 2))
@@ -68,11 +68,13 @@ test('it formats with thousands separators without floats', function (): void {
         ->toBe('50');
 });
 
-test('it rejects invalid decimal input', function (string $value): void {
-    Decimal::from(value: $value);
-})->with(['', 'abc', '1,2,3', '1.2.3', 'INF', 'NAN', '0x10'])
-    ->throws(InvalidDecimalException::class);
+it('it rejects invalid decimal input', function (): void {
+    foreach (['', 'abc', '1,2,3', '1.2.3', 'INF', 'NAN', '0x10'] as $value) {
+        expect(static fn() => Decimal::from(value: $value))
+            ->toThrow(InvalidDecimalException::class);
+    }
+});
 
-test('it rejects division by zero', function (): void {
+it('it rejects division by zero', function (): void {
     Decimal::from(value: '1')->divide(Decimal::from(value: '0'));
 })->throws(InvalidDecimalException::class);

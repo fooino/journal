@@ -515,7 +515,6 @@ final class Form extends Component
     {
         return Emotion::query()
             ->where((new Emotion)->qualifyColumn('is_active'), true)
-            ->orderedByPriority()
             ->get()
             ->map(static fn(Emotion $emotion): array => [
                 'id'    => $emotion->id,

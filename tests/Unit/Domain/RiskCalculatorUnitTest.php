@@ -7,7 +7,7 @@ use App\Domain\Exceptions\InvalidRiskException;
 use App\Domain\Services\DefaultRiskCalculator;
 use App\Domain\ValueObjects\Decimal;
 
-test('it calculates the xau example as fifty dollars and half a percent', function (): void {
+it('it calculates the xau example as fifty dollars and half a percent', function (): void {
     $calculator = new DefaultRiskCalculator;
 
     $result = $calculator->calculate(input: new RiskInput(
@@ -24,7 +24,7 @@ test('it calculates the xau example as fifty dollars and half a percent', functi
         ->and($result->riskPercent->value())->toBe('0.5');
 });
 
-test('it applies a quote currency conversion rate', function (): void {
+it('it applies a quote currency conversion rate', function (): void {
     $calculator = new DefaultRiskCalculator;
 
     $result = $calculator->calculate(input: new RiskInput(
@@ -40,24 +40,23 @@ test('it applies a quote currency conversion rate', function (): void {
         ->and($result->riskPercent->value())->toBe('1.25');
 });
 
-test('it rejects a risk plan that can not be sized', function (
-    string $entry,
-    string $stop,
-    string $lot,
-    string $balance,
-): void {
-    $calculator = new DefaultRiskCalculator;
+it('it rejects a risk plan that can not be sized', function (): void {
+    $plans = [
+        ['100', '100', '1', '1000'],
+        ['100', '90', '1', '0'],
+        ['100', '90', '0', '1000'],
+    ];
 
-    $calculator->calculate(input: new RiskInput(
-        entryPrice: Decimal::from(value: $entry),
-        stopLoss: Decimal::from(value: $stop),
-        lotSize: Decimal::from(value: $lot),
-        contractSize: Decimal::from(value: '1'),
-        conversionRate: Decimal::from(value: '1'),
-        accountBalance: Decimal::from(value: $balance),
-    ));
-})->with([
-    'no stop distance' => ['100', '100', '1', '1000'],
-    'zero balance'     => ['100', '90', '1', '0'],
-    'zero lot'         => ['100', '90', '0', '1000'],
-])->throws(InvalidRiskException::class);
+    foreach ($plans as [$entry, $stop, $lot, $balance]) {
+        $calculator = new DefaultRiskCalculator;
+
+        expect(fn() => $calculator->calculate(input: new RiskInput(
+            entryPrice: Decimal::from(value: $entry),
+            stopLoss: Decimal::from(value: $stop),
+            lotSize: Decimal::from(value: $lot),
+            contractSize: Decimal::from(value: '1'),
+            conversionRate: Decimal::from(value: '1'),
+            accountBalance: Decimal::from(value: $balance),
+        )))->toThrow(InvalidRiskException::class);
+    }
+});

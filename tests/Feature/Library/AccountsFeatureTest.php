@@ -9,7 +9,7 @@ use App\Models\Account;
 use App\Models\User;
 use Livewire\Livewire;
 
-test('accounts page renders for the authenticated user', function (): void {
+it('accounts page renders for the authenticated user', function (): void {
     $this->actingAs(User::factory()->create())
         ->get('/accounts')
         ->assertOk()
@@ -17,11 +17,11 @@ test('accounts page renders for the authenticated user', function (): void {
         ->assertSee('Add account');
 });
 
-test('guests can not open the accounts page', function (): void {
+it('guests can not open the accounts page', function (): void {
     $this->get('/accounts')->assertRedirect('/login');
 });
 
-test('an account can be created from the separate form page', function (): void {
+it('an account can be created from the separate form page', function (): void {
     Livewire::test(AccountForm::class)
         ->set('name', 'Main account')
         ->set('firmName', 'Combat Capital')
@@ -41,7 +41,7 @@ test('an account can be created from the separate form page', function (): void 
         ->and($account->priority)->toBeGreaterThan(0);
 });
 
-test('prop accounts require their drawdown rules', function (): void {
+it('prop accounts require their drawdown rules', function (): void {
     Livewire::test(AccountForm::class)
         ->set('name', 'Prop account')
         ->set('clientId', '20002')
@@ -51,7 +51,7 @@ test('prop accounts require their drawdown rules', function (): void {
         ->assertHasErrors(['maxDrawdownPercent', 'dailyMaxDrawdownPercent', 'targetPercent']);
 });
 
-test('an account can be moved to trash', function (): void {
+it('an account can be moved to trash', function (): void {
     $account = Account::factory()->create();
 
     Livewire::test(AccountsIndex::class)
