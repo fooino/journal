@@ -52,14 +52,14 @@
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <x-ui.stat
                 label="Net P&L"
-                :value="$summary->currency.' '.number_format((float) $summary->netPnl, 2)"
+                :value="$summary->currency.' '.numberFormat($summary->netPnl)"
                 :hint="$summary->totalTrades.' closed trades'"
                 :tone="$pnlTone"
                 icon="chart"
             />
-            <x-ui.stat label="Win rate" :value="number_format((float) $summary->winRate, 2).'%'" :hint="$summary->wins.' wins · '.$summary->losses.' losses'" icon="target" />
-            <x-ui.stat label="Average R" :value="$summary->avgR !== null ? (greaterThan($summary->avgR, 0) ? '+' : '').number_format((float) $summary->avgR, 2).'R' : '—'" hint="Per closed trade" icon="layers" :tone="$summary->avgR !== null && greaterThan($summary->avgR, 0) ? 'positive' : ($summary->avgR !== null && lessThan($summary->avgR, 0) ? 'negative' : 'neutral')" />
-            <x-ui.stat label="Profit factor" :value="$summary->profitFactor !== null ? number_format((float) $summary->profitFactor, 2) : '∞'" :hint="$summary->currency.' '.number_format((float) $summary->expectancy, 2).' expectancy'" icon="shield" />
+            <x-ui.stat label="Win rate" :value="numberFormat($summary->winRate).'%'" :hint="$summary->wins.' wins · '.$summary->losses.' losses'" icon="target" />
+            <x-ui.stat label="Average R" :value="$summary->avgR !== null ? (greaterThan($summary->avgR, 0) ? '+' : '').numberFormat($summary->avgR).'R' : '—'" hint="Per closed trade" icon="layers" :tone="$summary->avgR !== null && greaterThan($summary->avgR, 0) ? 'positive' : ($summary->avgR !== null && lessThan($summary->avgR, 0) ? 'negative' : 'neutral')" />
+            <x-ui.stat label="Profit factor" :value="$summary->profitFactor !== null ? numberFormat($summary->profitFactor) : '∞'" :hint="$summary->currency.' '.numberFormat($summary->expectancy).' expectancy'" icon="shield" />
         </div>
 
         <div class="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)]">
@@ -67,9 +67,9 @@
                 <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
                     <div>
                         <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Equity curve</p>
-                        <p class="mt-1 text-[11px] text-muted">{{ $summary->currency }} {{ number_format((float) $summary->startingBalance, 2) }} → {{ number_format((float) $summary->endingBalance, 2) }}</p>
+                        <p class="mt-1 text-[11px] text-muted">{{ $summary->currency }} {{ numberFormat($summary->startingBalance) }} → {{ numberFormat($summary->endingBalance) }}</p>
                     </div>
-                    <x-ui.badge variant="negative">Max DD {{ number_format((float) $summary->maxDrawdownPercent, 2) }}%</x-ui.badge>
+                    <x-ui.badge variant="negative">Max DD {{ numberFormat($summary->maxDrawdownPercent) }}%</x-ui.badge>
                 </div>
                 <div class="h-[300px] p-4">
                     <canvas data-chart="{{ json_encode($equityChart) }}" data-chart-key="dashboard-equity"></canvas>
@@ -110,8 +110,8 @@
                                 <p class="mt-0.5 text-[10px] text-muted">{{ $trade->account->name }} · {{ $trade->account->client_id }} · {{ $trade->status->label() }}</p>
                             </div>
                             <div class="text-right">
-                                <p class="tabular text-[12px] font-semibold {{ $pnl !== null && greaterThan($pnl, 0) ? 'text-positive' : ($pnl !== null && lessThan($pnl, 0) ? 'text-negative' : 'text-muted') }}">{{ $pnl !== null ? number_format((float) $pnl, 2) : '—' }}</p>
-                                <p class="tabular text-[10px] text-muted">{{ $trade->r_multiple !== null ? number_format((float) $trade->r_multiple, 2).'R' : '—' }}</p>
+                                <p class="tabular text-[12px] font-semibold {{ $pnl !== null && greaterThan($pnl, 0) ? 'text-positive' : ($pnl !== null && lessThan($pnl, 0) ? 'text-negative' : 'text-muted') }}">{{ $trade->net_pnl_prettified ?? '—' }}</p>
+                                <p class="tabular text-[10px] text-muted">{{ $trade->r_multiple !== null ? $trade->r_multiple_prettified.'R' : '—' }}</p>
                             </div>
                         </a>
                     @endforeach
@@ -135,13 +135,13 @@
                             <div class="mt-2 grid grid-cols-2 gap-2">
                                 <div>
                                     <p class="text-[10px] text-muted">{{ $with->label }}</p>
-                                    <p class="tabular mt-0.5 text-sm font-semibold {{ greaterThan($with->netPnl, 0) ? 'text-positive' : (lessThan($with->netPnl, 0) ? 'text-negative' : 'text-muted') }}">{{ number_format((float) $with->netPnl, 2) }}</p>
-                                    <p class="text-[9px] text-muted">{{ $with->count }} trades · {{ $with->avgR !== null ? number_format((float) $with->avgR, 2).'R' : '—' }}</p>
+                                    <p class="tabular mt-0.5 text-sm font-semibold {{ greaterThan($with->netPnl, 0) ? 'text-positive' : (lessThan($with->netPnl, 0) ? 'text-negative' : 'text-muted') }}">{{ numberFormat($with->netPnl) }}</p>
+                                    <p class="text-[9px] text-muted">{{ $with->count }} trades · {{ $with->avgR !== null ? numberFormat($with->avgR).'R' : '—' }}</p>
                                 </div>
                                 <div>
                                     <p class="text-[10px] text-muted">{{ $without->label }}</p>
-                                    <p class="tabular mt-0.5 text-sm font-semibold {{ greaterThan($without->netPnl, 0) ? 'text-positive' : (lessThan($without->netPnl, 0) ? 'text-negative' : 'text-muted') }}">{{ number_format((float) $without->netPnl, 2) }}</p>
-                                    <p class="text-[9px] text-muted">{{ $without->count }} trades · {{ $without->avgR !== null ? number_format((float) $without->avgR, 2).'R' : '—' }}</p>
+                                    <p class="tabular mt-0.5 text-sm font-semibold {{ greaterThan($without->netPnl, 0) ? 'text-positive' : (lessThan($without->netPnl, 0) ? 'text-negative' : 'text-muted') }}">{{ numberFormat($without->netPnl) }}</p>
+                                    <p class="text-[9px] text-muted">{{ $without->count }} trades · {{ $without->avgR !== null ? numberFormat($without->avgR).'R' : '—' }}</p>
                                 </div>
                             </div>
                         </div>

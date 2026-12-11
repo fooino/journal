@@ -162,9 +162,9 @@ final class Timeline extends Component
                 'end'      => $end->getTimestampMs(),
                 'open'     => $trade->closed_at === null,
                 'pnl'      => $pnlValue,
-                'pnlLabel' => $pnl !== null ? number_format((float) $pnl, 2) : '—',
+                'pnlLabel' => $pnl !== null ? numberFormat($pnl) : '—',
                 'currency' => $account->currency,
-                'rLabel'   => $trade->r_multiple !== null ? number_format((float) $trade->r_multiple, 2) : null,
+                'rLabel'   => $trade->r_multiple_prettified,
                 'color'    => $color,
             ];
         }

@@ -842,6 +842,6 @@ final readonly class AnalyticsService
      */
     private function format(string $value): string
     {
-        return number_format((float) $value, 2);
+        return numberFormat($value);
     }
 }

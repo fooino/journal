@@ -70,6 +70,116 @@ final class Trade extends Model
 
     /*
     |--------------------------------------------------------------------------
+    | Prettified Values
+    |--------------------------------------------------------------------------
+    */
+    protected function getGrossPnlPrettifiedAttribute(): string|null
+    {
+        return $this->gross_pnl === null ? null : numberFormat(number: $this->gross_pnl);
+    }
+
+    protected function getNetPnlPrettifiedAttribute(): string|null
+    {
+        return $this->net_pnl === null ? null : numberFormat(number: $this->net_pnl);
+    }
+
+    protected function getRMultiplePrettifiedAttribute(): string|null
+    {
+        return $this->r_multiple === null ? null : numberFormat(number: $this->r_multiple);
+    }
+
+    protected function getAverageExitPricePrettifiedAttribute(): string|null
+    {
+        return $this->average_exit_price === null ? null : numberFormat(number: $this->average_exit_price);
+    }
+
+    protected function getExitedLotsPrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->exited_lots);
+    }
+
+    protected function getMaePricePrettifiedAttribute(): string|null
+    {
+        return $this->mae_price === null ? null : numberFormat(number: $this->mae_price);
+    }
+
+    protected function getMfePricePrettifiedAttribute(): string|null
+    {
+        return $this->mfe_price === null ? null : numberFormat(number: $this->mfe_price);
+    }
+
+    protected function getEntryPricePrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->entry_price);
+    }
+
+    protected function getInitialStopLossPrettifiedAttribute(): string|null
+    {
+        return $this->initial_stop_loss === null ? null : numberFormat(number: $this->initial_stop_loss);
+    }
+
+    protected function getInitialTakeProfitPrettifiedAttribute(): string|null
+    {
+        return $this->initial_take_profit === null ? null : numberFormat(number: $this->initial_take_profit);
+    }
+
+    protected function getCurrentStopLossPrettifiedAttribute(): string|null
+    {
+        return $this->current_stop_loss === null ? null : numberFormat(number: $this->current_stop_loss);
+    }
+
+    protected function getCurrentTakeProfitPrettifiedAttribute(): string|null
+    {
+        return $this->current_take_profit === null ? null : numberFormat(number: $this->current_take_profit);
+    }
+
+    protected function getLotSizePrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->lot_size);
+    }
+
+    protected function getRiskAmountPrettifiedAttribute(): string|null
+    {
+        return $this->risk_amount === null ? null : numberFormat(number: $this->risk_amount);
+    }
+
+    protected function getRiskPercentPrettifiedAttribute(): string
+    {
+        return $this->risk_percent === null ? '—' : numberFormat(number: $this->risk_percent) . '%';
+    }
+
+    protected function getBalanceAtEntryPrettifiedAttribute(): string|null
+    {
+        return $this->balance_at_entry === null ? null : numberFormat(number: $this->balance_at_entry);
+    }
+
+    protected function getPnlPercentPrettifiedAttribute(): string
+    {
+        return $this->pnl_percent === null ? '—' : numberFormat(number: $this->pnl_percent) . '%';
+    }
+
+    protected function getPlannedRrPrettifiedAttribute(): string|null
+    {
+        return $this->planned_rr === null ? null : numberFormat(number: $this->planned_rr);
+    }
+
+    protected function getConversionRatePrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->conversion_rate);
+    }
+
+    protected function getCommissionPrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->commission);
+    }
+
+    protected function getSwapPrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->swap);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Scopes
     |--------------------------------------------------------------------------
     */

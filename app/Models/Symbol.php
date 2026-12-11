@@ -60,6 +60,16 @@ final class Symbol extends Model
         return $this->display_name ?: $this->name;
     }
 
+    protected function getContractSizePrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->contract_size);
+    }
+
+    protected function getPointSizePrettifiedAttribute(): string|null
+    {
+        return $this->point_size === null ? null : numberFormat(number: $this->point_size);
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Custom Functions

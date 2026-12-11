@@ -2,8 +2,6 @@
     $pnl = $trade->net_pnl;
     $r = $trade->r_multiple;
     $pnlTone = $pnl !== null && greaterThan($pnl, 0) ? 'text-positive' : ($pnl !== null && lessThan($pnl, 0) ? 'text-negative' : 'text-muted');
-    $fmt = static fn (?string $value, int $precision = 2): string => $value === null ? '—' : number_format((float) $value, $precision);
-    $trim = static fn (?string $value, int $precision = 6): string => $value === null ? '—' : math(precision: $precision)->number($value);
     $statusVariant = match ($trade->status) {
         App\Enums\TradeStatus::Open => 'brand',
         App\Enums\TradeStatus::Closed => 'neutral',
@@ -47,30 +45,30 @@
                 <span class="text-[10px] uppercase tracking-[0.14em] text-muted">{{ $trade->account->name }} · {{ $trade->account->client_id }}</span>
             </div>
             <h1 class="text-[32px] font-semibold leading-none tracking-[-0.05em] text-ink sm:text-[42px]">{{ $trade->symbol->name }}</h1>
-            <p class="mt-2 text-sm text-muted">{{ $trade->symbol->display_name ?: $trade->symbol->type->label() }} · {{ math(precision: 4)->number($trade->lot_size) }} lots</p>
+            <p class="mt-2 text-sm text-muted">{{ $trade->symbol->display_name ?: $trade->symbol->type->label() }} · {{ $trade->lot_size_prettified }} lots</p>
         </div>
 
         <div class="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-5 lg:text-right">
             <div>
                 <p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Net P&amp;L</p>
-                <p class="tabular mt-1 text-2xl font-semibold {{ $pnlTone }}">{{ $fmt($pnl) }}</p>
+                <p class="tabular mt-1 text-2xl font-semibold {{ $pnlTone }}">{{ $trade->net_pnl_prettified ?? '—' }}</p>
                 <p class="text-[10px] text-muted">{{ $trade->account->currency }}</p>
             </div>
             <div>
                 <p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">R multiple</p>
                 <p class="tabular mt-1 text-2xl font-semibold {{ $r !== null && greaterThan($r, 0) ? 'text-positive' : ($r !== null && lessThan($r, 0) ? 'text-negative' : 'text-muted') }}">
-                    {{ $r !== null ? (greaterThan($r, 0) ? '+' : '').$fmt($r).'R' : '—' }}
+                    {{ $r !== null ? (greaterThan($r, 0) ? '+' : '').$trade->r_multiple_prettified.'R' : '—' }}
                 </p>
             </div>
             <div>
                 <p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Risk</p>
-                <p class="tabular mt-1 text-2xl font-semibold text-ink">{{ $fmt($trade->risk_percent) }}<span class="text-sm text-muted">%</span></p>
-                <p class="text-[10px] text-muted">{{ $fmt($trade->risk_amount) }} {{ $trade->account->currency }}</p>
+                <p class="tabular mt-1 text-2xl font-semibold text-ink">{{ $trade->risk_percent_prettified }}</p>
+                <p class="text-[10px] text-muted">{{ $trade->risk_amount_prettified ?? '—' }} {{ $trade->account->currency }}</p>
             </div>
             <div>
                 <p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">P&amp;L %</p>
                 <p class="tabular mt-1 text-2xl font-semibold {{ $trade->pnl_percent !== null && greaterThan($trade->pnl_percent, 0) ? 'text-positive' : ($trade->pnl_percent !== null && lessThan($trade->pnl_percent, 0) ? 'text-negative' : 'text-muted') }}">
-                    {{ $trade->pnl_percent !== null ? (greaterThan($trade->pnl_percent, 0) ? '+' : '').$fmt($trade->pnl_percent).'%' : '—' }}
+                    {{ $trade->pnl_percent !== null ? (greaterThan($trade->pnl_percent, 0) ? '+' : '').$trade->pnl_percent_prettified : '—' }}
                 </p>
                 <p class="text-[10px] text-muted">on entry balance</p>
             </div>
@@ -87,12 +85,12 @@
             <x-ui.card title="Position plan" description="The original plan is preserved even after the stop or target moves.">
                 <dl class="grid gap-x-8 sm:grid-cols-2">
                     @foreach ([
-                        ['Entry', math(precision: 6)->number($trade->entry_price)],
-                        ['Initial stop', $trim($trade->initial_stop_loss, 6)],
-                        ['Current stop', $trim($trade->current_stop_loss, 6)],
-                        ['Initial target', $trim($trade->initial_take_profit, 6)],
-                        ['Current target', $trim($trade->current_take_profit, 6)],
-                        ['Planned R:R', $trade->planned_rr !== null ? $fmt($trade->planned_rr).'R' : '—'],
+                        ['Entry', $trade->entry_price_prettified],
+                        ['Initial stop', $trade->initial_stop_loss_prettified ?? '—'],
+                        ['Current stop', $trade->current_stop_loss_prettified ?? '—'],
+                        ['Initial target', $trade->initial_take_profit_prettified ?? '—'],
+                        ['Current target', $trade->current_take_profit_prettified ?? '—'],
+                        ['Planned R:R', $trade->planned_rr_prettified === null ? '—' : $trade->planned_rr_prettified.'R'],
                         ['Entry time', null],
                         ['Exit time', null],
                     ] as [$label, $value])
@@ -114,16 +112,16 @@
                 <div class="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
                     <div class="flex items-center justify-between gap-3 text-[11px]">
                         <span class="text-muted">Commission</span>
-                        <span class="tabular text-muted">{{ $fmt($trade->commission) }}</span>
+                        <span class="tabular text-muted">{{ $trade->commission_prettified }}</span>
                     </div>
                     <div class="flex items-center justify-between gap-3 text-[11px]">
                         <span class="text-muted">Swap</span>
-                        <span class="tabular text-muted">{{ $fmt($trade->swap) }}</span>
+                        <span class="tabular text-muted">{{ $trade->swap_prettified }}</span>
                     </div>
                     @if (notEqual($trade->conversion_rate, '1'))
                         <div class="flex items-center justify-between gap-3 text-[11px]">
                             <span class="text-muted">Conversion rate</span>
-                            <span class="tabular text-muted">{{ math(precision: 8)->number($trade->conversion_rate) }}</span>
+                            <span class="tabular text-muted">{{ $trade->conversion_rate_prettified }}</span>
                         </div>
                     @endif
                     <div class="flex items-center justify-between gap-3 text-[11px]">
@@ -137,11 +135,11 @@
                 <div class="grid gap-6 sm:grid-cols-2">
                     <dl class="space-y-2.5 text-[12px]">
                         @foreach ([
-                            ['Gross P&L', $fmt($trade->gross_pnl)],
-                            ['Commission', $fmt($trade->commission)],
-                            ['Swap', $fmt($trade->swap)],
-                            ['Average exit', $trim($trade->average_exit_price, 6)],
-                            ['Exited lots', math(precision: 4)->number($trade->exited_lots)],
+                            ['Gross P&L', $trade->gross_pnl_prettified ?? '—'],
+                            ['Commission', $trade->commission_prettified],
+                            ['Swap', $trade->swap_prettified],
+                            ['Average exit', $trade->average_exit_price_prettified ?? '—'],
+                            ['Exited lots', $trade->exited_lots_prettified],
                         ] as [$label, $value])
                             <div class="flex items-center justify-between gap-4 border-b border-line pb-2 last:border-0">
                                 <dt class="text-muted">{{ $label }}</dt>
@@ -152,8 +150,8 @@
 
                     <dl class="space-y-2.5 text-[12px]">
                         @foreach ([
-                            ['MAE', $trim($trade->mae_price, 6), $maeR],
-                            ['MFE', $trim($trade->mfe_price, 6), $mfeR],
+                            ['MAE', $trade->mae_price_prettified ?? '—', $maeR],
+                            ['MFE', $trade->mfe_price_prettified ?? '—', $mfeR],
                         ] as [$label, $value, $rValue])
                             <div class="flex items-center justify-between gap-4 border-b border-line pb-2">
                                 <dt class="text-muted">{{ $label }}</dt>
@@ -162,11 +160,11 @@
                         @endforeach
                         <div class="flex items-center justify-between gap-4 border-b border-line pb-2">
                             <dt class="text-muted">Net result</dt>
-                            <dd class="tabular font-semibold {{ $pnlTone }}">{{ $fmt($pnl) }}</dd>
+                            <dd class="tabular font-semibold {{ $pnlTone }}">{{ $trade->net_pnl_prettified ?? '—' }}</dd>
                         </div>
                         <div class="flex items-center justify-between gap-4">
                             <dt class="text-muted">R multiple</dt>
-                            <dd class="tabular font-semibold {{ $r !== null && greaterThan($r, 0) ? 'text-positive' : ($r !== null && lessThan($r, 0) ? 'text-negative' : 'text-muted') }}">{{ $r !== null ? $fmt($r).'R' : '—' }}</dd>
+                            <dd class="tabular font-semibold {{ $r !== null && greaterThan($r, 0) ? 'text-positive' : ($r !== null && lessThan($r, 0) ? 'text-negative' : 'text-muted') }}">{{ $r !== null ? $trade->r_multiple_prettified.'R' : '—' }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -198,7 +196,7 @@
                                 <p class="mt-1 text-[11px] text-muted">{{ $event->detail }}</p>
                             @endif
                             @if ($event->price)
-                                <p class="tabular mt-1 text-[11px] text-muted">Price {{ math(precision: 6)->number($event->price) }}</p>
+                                <p class="tabular mt-1 text-[11px] text-muted">Price {{ numberFormat($event->price) }}</p>
                             @endif
                             @if ($event->note)
                                 <p class="mt-2 border-l border-line pl-3 text-[11px] leading-5 text-muted">{{ $event->note }}</p>
@@ -216,7 +214,7 @@
                 <section class="border border-brand/30 bg-brand/5">
                     <div class="border-b border-brand/20 px-5 py-4">
                         <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">Live management</p>
-                        <p class="mt-1 text-[11px] text-muted">{{ math(precision: 4)->number($trade->remainingLots()) }} lots remain</p>
+                        <p class="mt-1 text-[11px] text-muted">{{ numberFormat($trade->remainingLots()) }} lots remain</p>
                     </div>
 
                     <div class="p-4">

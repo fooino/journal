@@ -72,4 +72,14 @@ final class TradeAdjustment extends Model
     {
         return Attribute::get(fn(): string|null => $this->toUtcIso(value: $this->occurred_at));
     }
+
+    protected function getFromPricePrettifiedAttribute(): string|null
+    {
+        return $this->from_price === null ? null : numberFormat(number: $this->from_price);
+    }
+
+    protected function getToPricePrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->to_price);
+    }
 }

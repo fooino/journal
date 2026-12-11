@@ -55,15 +55,15 @@
                                 <td class="px-3 py-3">
                                     <x-ui.badge :variant="$account->type->isProp() ? 'brand' : 'neutral'">{{ $account->type->label() }}</x-ui.badge>
                                 </td>
-                                <td class="tabular px-3 py-3 text-right text-ink">USD {{ number_format((float) $account->balance, 2) }}</td>
-                                <td class="tabular px-3 py-3 text-right font-medium text-brand">USD {{ number_format((float) $account->current_balance, 2) }}</td>
+                                <td class="tabular px-3 py-3 text-right text-ink">USD {{ $account->balance_prettified }}</td>
+                                <td class="tabular px-3 py-3 text-right font-medium text-brand">USD {{ $account->current_balance_prettified }}</td>
                                 <td class="px-3 py-3 text-right text-[10px] text-muted">
                                     @if ($account->max_drawdown_percent !== null || $account->daily_max_drawdown_percent !== null || $account->target_percent !== null)
-                                        <span class="text-negative">{{ $account->max_drawdown_percent !== null ? number_format((float) $account->max_drawdown_percent, 1) : '—' }}%</span>
+                                        <span class="text-negative">{{ $account->max_drawdown_percent_prettified }}</span>
                                         <span class="mx-1 text-muted">/</span>
-                                        <span class="text-warning">{{ $account->daily_max_drawdown_percent !== null ? number_format((float) $account->daily_max_drawdown_percent, 1) : '—' }}%</span>
+                                        <span class="text-warning">{{ $account->daily_max_drawdown_percent_prettified }}</span>
                                         <span class="mx-1 text-muted">/</span>
-                                        <span class="text-positive">{{ $account->target_percent !== null ? number_format((float) $account->target_percent, 1) : '—' }}%</span>
+                                        <span class="text-positive">{{ $account->target_percent_prettified }}</span>
                                     @else
                                         <span>—</span>
                                     @endif

@@ -51,4 +51,14 @@ final class TradeExit extends Model
     {
         return Attribute::get(fn(): string|null => $this->toUtcIso(value: $this->exited_at));
     }
+
+    protected function getPricePrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->price);
+    }
+
+    protected function getLotSizePrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->lot_size);
+    }
 }

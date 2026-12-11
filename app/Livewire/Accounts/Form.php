@@ -44,10 +44,10 @@ final class Form extends Component
         $this->name = nullIfBlank(value: $account->name);
         $this->firmName = nullIfBlank(value: $account->firm_name);
         $this->clientId = nullIfBlank(value: $account->client_id);
-        
+
         $this->type = $account->type->value;
         $this->balance = nullIfBlank(value: $account->balance);
-        
+
         $this->dailyMaxDrawdownPercent = nullIfBlankOrZero(value: $account->daily_max_drawdown_percent);
         $this->maxDrawdownPercent = nullIfBlankOrZero(value: $account->max_drawdown_percent);
         $this->targetPercent = nullIfBlankOrZero(value: $account->target_percent);
@@ -56,18 +56,17 @@ final class Form extends Component
     public function save(SaveAccountAction $saveAccount): void
     {
         $validated = $this->doValidation();
-        $accountType = AccountType::from($validated['type']);
 
-        $account = $this->accountId === null
-            ? null
-            : Account::query()->findOrFail($this->accountId);
+        $isFirstAccount = $this->accountId === null && Account::count() === 0;
+
+        $account = $this->accountId === null ? null : Account::findOrFail($this->accountId);
 
         $account = $saveAccount->execute(
             data: new AccountData(
                 name: $validated['name'],
                 firmName: $validated['firmName'],
                 clientId: $validated['clientId'],
-                type: $accountType,
+                type: AccountType::from(value: $validated['type']),
                 balance: $validated['balance'],
                 dailyMaxDrawdownPercent: $validated['dailyMaxDrawdownPercent'],
                 maxDrawdownPercent: $validated['maxDrawdownPercent'],
@@ -76,36 +75,56 @@ final class Form extends Component
             account: $account,
         );
 
-        app(SelectedAccount::class)->set($account);
+        if ($isFirstAccount) {
+            app(SelectedAccount::class)->set($account);
+        }
+
         session()->flash('status', $this->accountId === null ? 'Account created.' : 'Account updated.');
-        $this->redirect(route('accounts.index'), navigate: true);
+
+        $this->redirect(url: route('accounts.index'), navigate: true);
     }
 
     public function render(): View
     {
-        return view(view: 'livewire.accounts.form', data: [
-            'isProp'         => AccountType::tryFrom($this->type)?->isProp() ?? false,
-            'requiresTarget' => AccountType::tryFrom($this->type)?->requiresTarget() ?? false,
-            'firmNames'      => Account::query()
-                ->whereNotNull(columns: (new Account)->qualifyColumn(column: 'firm_name'))
-                ->select('firm_name')
-                ->groupBy('firm_name')
-                ->orderBy(column: (new Account)->qualifyColumn(column: 'firm_name'))
-                ->pluck('firm_name')
-                ->all(),
-        ])->title($this->accountId === null ? 'New account' : 'Edit account');
+        return view(
+            view: 'livewire.accounts.form',
+            data: [
+
+                'accountTypes'   => AccountType::cases(),
+                'isProp'         => AccountType::tryFrom(value: $this->type)?->isProp() ?? false,
+                'requiresTarget' => AccountType::tryFrom(value: $this->type)?->requiresTarget() ?? false,
+
+                'firmNames' => $this->firmNames(),
+            ]
+        )
+            ->title($this->accountId === null ? 'New account' : 'Edit account');
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    private function firmNames(): array
+    {
+        $firmNames = Account::query()
+            ->whereNotNull('firm_name')
+            ->select('firm_name')
+            ->withTrashed()
+            ->distinct()
+            ->orderBy('firm_name')
+            ->pluck('firm_name')
+            ->all();
+
+        if ($this->firmName !== null && !in_array($this->firmName, $firmNames, true)) {
+            $firmNames[] = $this->firmName;
+        }
+
+        return $firmNames;
+    }
+
     private function doValidation(): array
     {
         $this->normalizeInputs();
 
-        $accountType = AccountType::tryFrom($this->type) ?? AccountType::Demo;
+        $accountType = AccountType::tryFrom(value: $this->type) ?? AccountType::Demo;
 
-        return $this->validate([
+        return $this->validate(rules: [
             'name' => [
                 'required',
                 'string',
@@ -119,8 +138,8 @@ final class Form extends Component
             'clientId' => [
                 'required',
                 'string',
-                'max:40',
-                Rule::unique(table: 'accounts', column: 'client_id')->ignore($this->accountId),
+                'max:255',
+                Rule::unique(table: 'accounts', column: 'client_id')->ignore(id: $this->accountId, idColumn: 'id'),
             ],
             'type' => [
                 'required',
@@ -165,6 +184,7 @@ final class Form extends Component
         $this->firmName = nullIfBlank(value: $this->firmName);
         $this->clientId = nullIfBlank(value: $this->clientId);
         $this->balance = nullIfBlank(value: $this->balance);
+
         $this->dailyMaxDrawdownPercent = nullIfBlankOrZero(value: $this->dailyMaxDrawdownPercent);
         $this->maxDrawdownPercent = nullIfBlankOrZero(value: $this->maxDrawdownPercent);
         $this->targetPercent = nullIfBlankOrZero(value: $this->targetPercent);

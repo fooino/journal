@@ -114,20 +114,20 @@
                                     <x-ui.badge :variant="$trade->direction === App\Enums\Direction::Buy ? 'positive' : 'negative'">{{ $trade->direction->label() }}</x-ui.badge>
                                 </td>
                                 <td class="px-3 py-3"><x-ui.badge :variant="$statusVariant">{{ $trade->status->label() }}</x-ui.badge></td>
-                                <td class="tabular px-3 py-3 text-right text-muted">{{ math(precision: 4)->number($trade->lot_size) }}</td>
-                                <td class="tabular px-3 py-3 text-right text-muted">{{ math(precision: 6)->number($trade->entry_price) }}</td>
+                                <td class="tabular px-3 py-3 text-right text-muted">{{ $trade->lot_size_prettified }}</td>
+                                <td class="tabular px-3 py-3 text-right text-muted">{{ $trade->entry_price_prettified }}</td>
                                 <td class="tabular px-3 py-3 text-right text-[11px] text-muted">
-                                    {{ $trade->initial_stop_loss !== null ? math(precision: 6)->number($trade->initial_stop_loss) : '—' }}
+                                    {{ $trade->initial_stop_loss_prettified ?? '—' }}
                                     <span class="text-muted"> / </span>
-                                    {{ $trade->initial_take_profit !== null ? math(precision: 6)->number($trade->initial_take_profit) : '—' }}
+                                    {{ $trade->initial_take_profit_prettified ?? '—' }}
                                 </td>
-                                <td class="tabular px-3 py-3 text-right text-muted">{{ $trade->average_exit_price !== null ? math(precision: 6)->number($trade->average_exit_price) : '—' }}</td>
+                                <td class="tabular px-3 py-3 text-right text-muted">{{ $trade->average_exit_price_prettified ?? '—' }}</td>
                                 <td class="tabular px-3 py-3 text-right font-semibold {{ $pnl !== null && greaterThan($pnl, 0) ? 'text-positive' : ($pnl !== null && lessThan($pnl, 0) ? 'text-negative' : 'text-muted') }}">
-                                    {{ $pnl !== null ? number_format((float) $pnl, 2) : '—' }}
+                                    {{ $trade->net_pnl_prettified ?? '—' }}
                                 </td>
                                 <td class="tabular px-3 py-3 text-right font-semibold {{ $r !== null && greaterThan($r, 0) ? 'text-positive' : ($r !== null && lessThan($r, 0) ? 'text-negative' : 'text-muted') }}">
-                                    {{ $r !== null ? (greaterThan($r, 0) ? '+' : '').number_format((float) $r, 2).'R' : '—' }}
-                                    <p class="text-[9px] font-normal text-muted">{{ $trade->pnl_percent !== null ? number_format((float) $trade->pnl_percent, 2).'%' : '—' }}</p>
+                                    {{ $r !== null ? (greaterThan($r, 0) ? '+' : '').$trade->r_multiple_prettified.'R' : '—' }}
+                                    <p class="text-[9px] font-normal text-muted">{{ $trade->pnl_percent_prettified }}</p>
                                 </td>
                                 <td class="px-3 py-3">
                                     <div class="flex flex-wrap gap-1">
@@ -161,16 +161,16 @@
                                     <x-ui.badge :variant="$trade->direction === App\Enums\Direction::Buy ? 'positive' : 'negative'">{{ $trade->direction->label() }}</x-ui.badge>
                                     <x-ui.badge variant="neutral">{{ $trade->status->label() }}</x-ui.badge>
                                 </div>
-                                <p class="mt-1 text-[10px] text-muted">{{ $trade->account->name }} · {{ $trade->account->client_id }} · {{ math(precision: 4)->number($trade->lot_size) }} lots</p>
+                                <p class="mt-1 text-[10px] text-muted">{{ $trade->account->name }} · {{ $trade->account->client_id }} · {{ $trade->lot_size_prettified }} lots</p>
                             </div>
                             <div class="text-right">
-                                <p class="tabular text-sm font-semibold {{ $pnl !== null && greaterThan($pnl, 0) ? 'text-positive' : ($pnl !== null && lessThan($pnl, 0) ? 'text-negative' : 'text-muted') }}">{{ $pnl !== null ? number_format((float) $pnl, 2) : '—' }}</p>
-                                <p class="tabular mt-0.5 text-[10px] text-muted">{{ $trade->r_multiple !== null ? number_format((float) $trade->r_multiple, 2).'R' : '—' }}</p>
+                                <p class="tabular text-sm font-semibold {{ $pnl !== null && greaterThan($pnl, 0) ? 'text-positive' : ($pnl !== null && lessThan($pnl, 0) ? 'text-negative' : 'text-muted') }}">{{ $trade->net_pnl_prettified ?? '—' }}</p>
+                                <p class="tabular mt-0.5 text-[10px] text-muted">{{ $trade->r_multiple !== null ? $trade->r_multiple_prettified.'R' : '—' }}</p>
                             </div>
                         </div>
                         <div class="mt-3 flex items-center justify-between border-t border-line pt-3">
                             <x-ui.time :value="$trade->opened_at" />
-                            <span class="text-[10px] text-muted">{{ math(precision: 6)->number($trade->entry_price) }} → {{ $trade->average_exit_price !== null ? math(precision: 6)->number($trade->average_exit_price) : 'open' }}</span>
+                            <span class="text-[10px] text-muted">{{ $trade->entry_price_prettified }} → {{ $trade->average_exit_price_prettified ?? 'open' }}</span>
                         </div>
                     </a>
                 @endforeach

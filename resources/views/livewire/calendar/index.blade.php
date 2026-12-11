@@ -24,8 +24,8 @@
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <x-ui.stat
             label="Monthly net"
-            :value="$currency.' '.number_format((float) $monthlyNet, 2)"
-            :hint="number_format((float) $monthlyR, 2).'R · '.$greenDays.' green days · '.$redDays.' red days'"
+            :value="$currency.' '.numberFormat($monthlyNet)"
+            :hint="numberFormat($monthlyR).'R · '.$greenDays.' green days · '.$redDays.' red days'"
             :tone="greaterThan($monthlyNet, 0) ? 'positive' : (lessThan($monthlyNet, 0) ? 'negative' : 'neutral')"
             icon="chart"
         />
@@ -33,7 +33,7 @@
         <x-ui.stat label="Days noted" :value="$notedDays" hint="Daily notes present" icon="book" />
         <x-ui.stat
             label="Best / worst day"
-            :value="$bestDay ? $currency.' '.number_format((float) $bestDay['net'], 2) : '—'"
+            :value="$bestDay ? $currency.' '.numberFormat($bestDay['net']) : '—'"
             :hint="$bestDay ? Illuminate\Support\Carbon::parse($bestDay['date'])->format('M j') : 'No green day yet'"
             tone="brand"
             icon="target"
@@ -89,10 +89,10 @@
                                 </div>
 
                                 @if ($hasNet)
-                                    <p class="tabular mt-4 text-[11px] font-semibold {{ greaterThan($net, 0) ? 'text-positive' : 'text-negative' }}">{{ number_format((float) $net, 2) }}</p>
+                                    <p class="tabular mt-4 text-[11px] font-semibold {{ greaterThan($net, 0) ? 'text-positive' : 'text-negative' }}">{{ numberFormat($net) }}</p>
                                 @endif
                                 @if (!isZero($day['r']))
-                                    <p class="tabular text-[9px] {{ greaterThan($day['r'], 0) ? 'text-positive/80' : 'text-negative/80' }}">{{ number_format((float) $day['r'], 2) }}R</p>
+                                    <p class="tabular text-[9px] {{ greaterThan($day['r'], 0) ? 'text-positive/80' : 'text-negative/80' }}">{{ numberFormat($day['r']) }}R</p>
                                 @endif
 
                                 <div class="absolute bottom-2 left-2 flex items-center gap-2 text-[9px] text-muted">
@@ -148,7 +148,7 @@
                                         <p class="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-muted">{{ $trade->direction->label() }} · {{ $trade->status->label() }}</p>
                                     </div>
                                     <span class="tabular text-[11px] {{ $trade->net_pnl !== null && greaterThan($trade->net_pnl, 0) ? 'text-positive' : ($trade->net_pnl !== null && lessThan($trade->net_pnl, 0) ? 'text-negative' : 'text-muted') }}">
-                                        {{ $trade->net_pnl !== null ? number_format((float) $trade->net_pnl, 2) : '—' }}
+                                        {{ $trade->net_pnl_prettified ?? '—' }}
                                     </span>
                                 </a>
                             @endforeach
@@ -167,11 +167,11 @@
                     <dl class="space-y-3 text-[11px]">
                         <div class="flex items-center justify-between gap-3">
                             <dt class="text-muted">Best day</dt>
-                            <dd class="tabular text-positive">{{ $bestDay ? Illuminate\Support\Carbon::parse($bestDay['date'])->format('M j').' · '.$currency.' '.number_format((float) $bestDay['net'], 2) : '—' }}</dd>
+                            <dd class="tabular text-positive">{{ $bestDay ? Illuminate\Support\Carbon::parse($bestDay['date'])->format('M j').' · '.$currency.' '.numberFormat($bestDay['net']) : '—' }}</dd>
                         </div>
                         <div class="flex items-center justify-between gap-3">
                             <dt class="text-muted">Worst day</dt>
-                            <dd class="tabular text-negative">{{ $worstDay ? Illuminate\Support\Carbon::parse($worstDay['date'])->format('M j').' · '.$currency.' '.number_format((float) $worstDay['net'], 2) : '—' }}</dd>
+                            <dd class="tabular text-negative">{{ $worstDay ? Illuminate\Support\Carbon::parse($worstDay['date'])->format('M j').' · '.$currency.' '.numberFormat($worstDay['net']) : '—' }}</dd>
                         </div>
                         <div class="flex items-center justify-between gap-3">
                             <dt class="text-muted">Closed trades</dt>

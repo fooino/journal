@@ -36,7 +36,8 @@ it('an account can be created from the separate form page', function (): void {
         ->and($account->client_id)->toBe('10001')
         ->and(number($account->balance))->toBe('10000.5')
         ->and($account->type)->toBe(AccountType::Real)
-        ->and($account->priority)->toBeGreaterThan(0);
+        ->and($account->priority)->toBeGreaterThan(0)
+        ->and((int) session('taursa.selected_account_id'))->toBe($account->id);
 });
 
 it('prop accounts require their drawdown rules', function (): void {

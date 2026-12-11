@@ -74,6 +74,51 @@ final class Account extends Model
         return $this->client_id . ' - ' . $this->name;
     }
 
+    protected function getDailyMaxDrawdownPercentPrettifiedAttribute(): string
+    {
+        return $this->daily_max_drawdown_percent === null ? '—' : numberFormat(number: $this->daily_max_drawdown_percent) . '%';
+    }
+
+    protected function getDailyMaxDrawdownAmountPrettifiedAttribute(): string|null
+    {
+        return $this->daily_max_drawdown_amount === null ? null : numberFormat(number: $this->daily_max_drawdown_amount);
+    }
+
+    protected function getDailyStartBalancePrettifiedAttribute(): string|null
+    {
+        return $this->daily_start_balance === null ? null : numberFormat(number: $this->daily_start_balance);
+    }
+
+    protected function getMaxDrawdownPercentPrettifiedAttribute(): string
+    {
+        return $this->max_drawdown_percent === null ? '—' : numberFormat(number: $this->max_drawdown_percent) . '%';
+    }
+
+    protected function getMaxDrawdownAmountPrettifiedAttribute(): string|null
+    {
+        return $this->max_drawdown_amount === null ? null : numberFormat(number: $this->max_drawdown_amount);
+    }
+
+    protected function getTargetPercentPrettifiedAttribute(): string
+    {
+        return $this->target_percent === null ? '—' : numberFormat(number: $this->target_percent) . '%';
+    }
+
+    protected function getTargetAmountPrettifiedAttribute(): string|null
+    {
+        return $this->target_amount === null ? null : numberFormat(number: $this->target_amount);
+    }
+
+    protected function getBalancePrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->balance);
+    }
+
+    protected function getCurrentBalancePrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->current_balance);
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Scopes

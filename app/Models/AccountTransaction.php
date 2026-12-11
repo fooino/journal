@@ -54,4 +54,9 @@ final class AccountTransaction extends Model
     {
         return $this->belongsTo(related: Account::class);
     }
+
+    protected function getAmountPrettifiedAttribute(): string
+    {
+        return numberFormat(number: $this->amount);
+    }
 }

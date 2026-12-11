@@ -21,22 +21,31 @@
             </div>
 
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                
                 <x-ui.input name="name" label="Account name" wire:model="name" placeholder="FTMO Challenge" required />
-                <x-ui.select name="firmName" label="Firm / broker" wire:model="firmName" hint="Choose an existing firm or type a new one.">
-                    <option value="">No firm</option>
-                    @foreach ($firmNames as $firmName)
-                        <option value="{{ $firmName }}" @selected($firmName === $this->firmName)>{{ $firmName }}</option>
+
+                <x-ui.input
+                    name="firmName"
+                    label="Firm / broker"
+                    wire:model="firmName"
+                    list="firm-names"
+                    placeholder="FTMO"
+                    hint="Choose an existing firm or type a new one."
+                />
+                <datalist id="firm-names">
+                    @foreach ($firmNames as $firm)
+                        <option value="{{ $firm }}"></option>
                     @endforeach
-                    @if ($this->firmName !== '' && ! in_array($this->firmName, $firmNames, true))
-                        <option value="{{ $this->firmName }}" selected>{{ $this->firmName }}</option>
-                    @endif
-                </x-ui.select>
+                </datalist>
+
                 <x-ui.input name="clientId" label="Client ID" wire:model="clientId" placeholder="12345678" hint="Unique MetaTrader login number." required />
+                
                 <x-ui.select name="type" label="Type" wire:model.live="type" required>
-                    @foreach (App\Enums\AccountType::cases() as $accountType)
+                    @foreach ($accountTypes as $accountType)
                         <option value="{{ $accountType->value }}">{{ $accountType->label() }}</option>
                     @endforeach
                 </x-ui.select>
+
                 <x-ui.input name="balance" label="Initial balance" wire:model="balance" inputmode="decimal" hint="USD. Drawdown percentages use this balance." required />
             </div>
         </section>
@@ -50,13 +59,16 @@
 
                 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                     <x-ui.input name="maxDrawdownPercent" label="Max drawdown %" wire:model="maxDrawdownPercent" inputmode="decimal" hint="Example: 6 for a 6% account failure limit." :required="$isProp" />
+                    
                     <x-ui.input name="dailyMaxDrawdownPercent" label="Daily max drawdown %" wire:model="dailyMaxDrawdownPercent" inputmode="decimal" hint="Example: 3 for a 3% daily loss limit." :required="$isProp" />
+                    
                     <x-ui.input name="targetPercent" label="Target %" wire:model="targetPercent" inputmode="decimal" hint="Profit target as a percentage of the initial balance." :required="$requiresTarget" />
                 </div>
             </section>
 
         <div class="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-5">
             <x-ui.button variant="ghost" :href="route('accounts.index')">Cancel</x-ui.button>
+            
             <x-ui.button type="submit" icon="check">{{ $accountId ? 'Save changes' : 'Create account' }}</x-ui.button>
         </div>
     </form>

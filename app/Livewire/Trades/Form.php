@@ -602,7 +602,7 @@ final class Form extends Component
      */
     private function format(string|null $value): string|null
     {
-        return $value === null ? null : number_format((float) $value, 2);
+        return $value === null ? null : numberFormat($value);
     }
 
     /**
@@ -637,7 +637,7 @@ final class Form extends Component
                 'name'            => $account->label,
                 'currency'        => $account->currency,
                 'balance'         => $account->balance,
-                'balance_display' => number_format((float) $account->balance, 2),
+                'balance_display' => $account->balance_prettified,
             ])
             ->values()
             ->all();

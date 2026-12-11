@@ -323,12 +323,12 @@ final class Show extends Component
         }
 
         try {
-            return number_format((float) app(ExcursionCalculator::class)->calculate(
+            return numberFormat(app(ExcursionCalculator::class)->calculate(
                 direction: $trade->direction,
                 entryPrice: $trade->entry_price,
                 initialStopLoss: $trade->initial_stop_loss,
                 price: $price,
-            ), 2);
+            ));
         } catch (Throwable) {
             return null;
         }

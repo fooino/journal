@@ -27,15 +27,15 @@ final class SelectedAccount
         $id = session(self::SESSION_KEY);
 
         if (is_numeric($id)) {
-            $this->resolved = Account::query()->find((int) $id);
+            $this->resolved = Account::find((int) $id);
         }
 
         if ($this->resolved === null) {
-            $this->resolved = Account::query()
-                ->orderedByPriority()
-                ->first();
+
+            $this->resolved = Account::query()->orderedByPriority()->first();
 
             if ($this->resolved !== null) {
+
                 session([self::SESSION_KEY => $this->resolved->id]);
             }
         }
@@ -45,15 +45,19 @@ final class SelectedAccount
 
     public function set(Account|int $account): void
     {
-        $this->resolved = $account instanceof Account ? $account : Account::query()->findOrFail($account);
+        $this->resolved = $account instanceof Account ? $account : Account::findOrFail($account);
+
         $this->loaded = true;
+
         session([self::SESSION_KEY => $this->resolved->id]);
     }
 
     public function forget(): void
     {
         $this->resolved = null;
+
         $this->loaded = true;
+
         session()->forget(self::SESSION_KEY);
     }
 }

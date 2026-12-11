@@ -54,7 +54,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-[10px] uppercase tracking-[0.12em] text-muted">
             <span>{{ $selectedAccount?->label ?? 'No account selected' }} · {{ $summary->totalTrades }} closed {{ Illuminate\Support\Str::plural('trade', $summary->totalTrades) }}</span>
-            <span>{{ $summary->currency }} · {{ number_format((float) $summary->startingBalance, 2) }} starting balance</span>
+            <span>{{ $summary->currency }} · {{ numberFormat($summary->startingBalance) }} starting balance</span>
         </div>
     </section>
 

@@ -1,5 +1,5 @@
 @php
-    $fmt = static fn (?string $value, int $precision = 2): string => $value === null ? '—' : number_format((float) $value, $precision);
+    $fmt = static fn (?string $value, int $precision = 2): string => $value === null ? '—' : numberFormat($value);
 @endphp
 
 @props([

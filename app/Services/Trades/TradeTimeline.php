@@ -63,7 +63,7 @@ final readonly class TradeTimeline
                 type: 'exit',
                 title: $isFullExit ? 'Position closed' : 'Partial exit',
                 occurredAt: $exit->exited_at,
-                detail: sprintf('%s lots%s', trimTrailingZeros(number_format((float) $exit->lot_size, 4, '.', '')), $isFullExit ? '' : ' · partial'),
+                detail: sprintf('%s lots%s', $exit->lot_size_prettified, $isFullExit ? '' : ' · partial'),
                 price: $exit->price,
                 lots: $exit->lot_size,
                 note: $exit->note,
