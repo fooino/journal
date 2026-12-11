@@ -32,18 +32,18 @@ final class Dashboard extends Component
         ));
 
         return view(view: 'livewire.dashboard', data: [
-            'report' => $report,
+            'report'          => $report,
             'selectedAccount' => $selectedAccount,
-            'equityChart' => app(ChartData::class)->equity(report: $report),
-            'rChart' => app(ChartData::class)->rDistribution(report: $report),
-            'recentTrades' => Trade::query()
+            'equityChart'     => app(ChartData::class)->equity(report: $report),
+            'rChart'          => app(ChartData::class)->rDistribution(report: $report),
+            'recentTrades'    => Trade::query()
                 ->with(relations: ['account', 'symbol'])
                 ->forAccount($accountId)
                 ->orderByDesc('opened_at')
                 ->limit(6)
                 ->get(),
-            'accountCount' => Account::query()->where('is_archived', false)->count(),
-            'tradeCount' => Trade::query()->forAccount($accountId)->count(),
+            'accountCount'   => Account::query()->count(),
+            'tradeCount'     => Trade::query()->forAccount($accountId)->count(),
             'openTradeCount' => Trade::query()->forAccount($accountId)->withStatus('open')->count(),
         ])->title('Dashboard');
     }

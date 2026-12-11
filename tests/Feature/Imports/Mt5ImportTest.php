@@ -30,7 +30,7 @@ test('it parses positions and orders from an mt5 html statement', function (): v
 
 test('it parses a utf-16 statement as well as utf-8', function (): void {
     $utf16 = mb_convert_encoding(mt5Fixture(), 'UTF-16LE', 'UTF-8');
-    $statement = app(StatementParser::class)->parse(contents: "\xFF\xFE".$utf16);
+    $statement = app(StatementParser::class)->parse(contents: "\xFF\xFE" . $utf16);
 
     expect($statement->positions)->toHaveCount(2)
         ->and($statement->orders)->toHaveCount(3);

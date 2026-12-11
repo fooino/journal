@@ -22,18 +22,18 @@ final class SymbolFactory extends Factory
      */
     public function definition(): array
     {
-        $name = 'SYM'.fake()->unique()->numberBetween(int1: 1000, int2: 999999);
+        $name = 'SYM' . fake()->unique()->numberBetween(int1: 1000, int2: 999999);
 
         return [
-            'name' => $name,
-            'display_name' => strtoupper($name),
-            'type' => SymbolType::Forex,
-            'base_currency' => 'EUR',
+            'name'           => $name,
+            'display_name'   => strtoupper($name),
+            'type'           => SymbolType::Forex,
+            'base_currency'  => 'EUR',
             'quote_currency' => 'USD',
-            'contract_size' => '100000.0000000000',
-            'point_size' => '0.0000100000',
-            'logo_path' => null,
-            'is_active' => true,
+            'contract_size'  => '100000.0000000000',
+            'point_size'     => '0.0000100000',
+            'logo_path'      => null,
+            'is_active'      => true,
         ];
     }
 
@@ -42,14 +42,14 @@ final class SymbolFactory extends Factory
      */
     public function gold(): static
     {
-        return $this->state(fn (): array => [
-            'name' => 'XAUUSD',
-            'display_name' => 'Gold',
-            'type' => SymbolType::Metal,
-            'base_currency' => 'XAU',
+        return $this->state(fn(): array => [
+            'name'           => 'XAUUSD',
+            'display_name'   => 'Gold',
+            'type'           => SymbolType::Metal,
+            'base_currency'  => 'XAU',
             'quote_currency' => 'USD',
-            'contract_size' => '100.0000000000',
-            'point_size' => '0.0100000000',
+            'contract_size'  => '100.0000000000',
+            'point_size'     => '0.0100000000',
         ]);
     }
 
@@ -58,14 +58,14 @@ final class SymbolFactory extends Factory
      */
     public function forex(string $name = 'EURUSD'): static
     {
-        return $this->state(fn (): array => [
-            'name' => $name,
-            'display_name' => strtoupper($name),
-            'type' => SymbolType::Forex,
-            'base_currency' => substr($name, 0, 3),
+        return $this->state(fn(): array => [
+            'name'           => $name,
+            'display_name'   => strtoupper($name),
+            'type'           => SymbolType::Forex,
+            'base_currency'  => substr($name, 0, 3),
             'quote_currency' => substr($name, 3, 3),
-            'contract_size' => '100000.0000000000',
-            'point_size' => '0.0000100000',
+            'contract_size'  => '100000.0000000000',
+            'point_size'     => '0.0000100000',
         ]);
     }
 }

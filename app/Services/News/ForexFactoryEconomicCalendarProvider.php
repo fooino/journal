@@ -32,14 +32,14 @@ final readonly class ForexFactoryEconomicCalendarProvider implements EconomicCal
 
         $payload = $response->json();
 
-        if (! is_array($payload)) {
+        if (!is_array($payload)) {
             throw new EconomicCalendarUnavailableException(message: 'The economic calendar feed returned an unexpected payload.');
         }
 
         $events = [];
 
         foreach ($payload as $row) {
-            if (! is_array($row) || strtolower((string) ($row['impact'] ?? '')) !== 'high') {
+            if (!is_array($row) || strtolower((string) ($row['impact'] ?? '')) !== 'high') {
                 continue;
             }
 
@@ -62,7 +62,7 @@ final readonly class ForexFactoryEconomicCalendarProvider implements EconomicCal
 
             $events[] = new EconomicEventData(
                 source: 'forexfactory',
-                externalId: sha1($scheduledAt->format('Y-m-d H:i:s').'|'.$currency.'|'.$title),
+                externalId: sha1($scheduledAt->format('Y-m-d H:i:s') . '|' . $currency . '|' . $title),
                 title: $title,
                 currency: $currency,
                 scheduledAt: $scheduledAt,

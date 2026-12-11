@@ -80,28 +80,28 @@ final class Index extends Component
         $selectedAccount = app(SelectedAccount::class)->account();
 
         return view(view: 'livewire.analytics.index', data: [
-            'report' => $report,
+            'report'   => $report,
             'baseline' => $baseline,
-            'tabs' => [
-                'overview' => 'Overview',
+            'tabs'     => [
+                'overview'    => 'Overview',
                 'performance' => 'Performance',
-                'behavior' => 'Behavior',
-                'timing' => 'Timing',
-                'advanced' => 'Advanced',
+                'behavior'    => 'Behavior',
+                'timing'      => 'Timing',
+                'advanced'    => 'Advanced',
             ],
-            'equityChart' => $charts->equity(report: $report),
-            'rChart' => $charts->rDistribution(report: $report),
-            'symbolChart' => $charts->breakdown(rows: $report->breakdowns['symbol']),
-            'riskChart' => $charts->breakdown(rows: $report->breakdowns['risk']),
-            'exitChart' => $charts->exitEfficiency(report: $report->exitEfficiency),
-            'paretoChart' => $charts->pareto(rows: $report->rows),
+            'equityChart'     => $charts->equity(report: $report),
+            'rChart'          => $charts->rDistribution(report: $report),
+            'symbolChart'     => $charts->breakdown(rows: $report->breakdowns['symbol']),
+            'riskChart'       => $charts->breakdown(rows: $report->breakdowns['risk']),
+            'exitChart'       => $charts->exitEfficiency(report: $report->exitEfficiency),
+            'paretoChart'     => $charts->pareto(rows: $report->rows),
             'monteCarloChart' => $charts->monteCarlo(report: $report->monteCarlo),
             'selectedAccount' => $selectedAccount,
-            'guardrailChart' => $selectedAccount !== null && $selectedAccount->type->isProp()
+            'guardrailChart'  => $selectedAccount !== null && ($selectedAccount->maxDrawdownFloor() !== null || $selectedAccount->dailyDrawdownFloor() !== null || $selectedAccount->targetLevel() !== null)
                 ? $charts->accountGuardrails(report: $report, account: $selectedAccount)
                 : null,
-            'symbols' => Symbol::query()->orderedByPriority()->get(['id', 'name']),
-            'tags' => Tag::query()->orderBy('name')->get(['id', 'name']),
+            'symbols'    => Symbol::query()->orderedByPriority()->get(['id', 'name']),
+            'tags'       => Tag::query()->orderBy('name')->get(['id', 'name']),
             'hasFilters' => $this->symbol !== '' || $this->tag !== '' || $this->from !== '' || $this->to !== '',
         ])->title('Analytics');
     }

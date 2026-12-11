@@ -41,10 +41,10 @@ final class TradeAdjustment extends Model
     protected function casts(): array
     {
         return [
-            'type' => AdjustmentType::class,
+            'type'        => AdjustmentType::class,
             'occurred_at' => 'datetime',
-            'from_price' => AsDecimal::class,
-            'to_price' => AsDecimal::class,
+            'from_price'  => AsDecimal::class,
+            'to_price'    => AsDecimal::class,
         ];
     }
 
@@ -66,7 +66,7 @@ final class TradeAdjustment extends Model
      */
     protected function occurredAtLocal(): Attribute
     {
-        return Attribute::get(fn (): string => $this->toLocalTime(value: $this->occurred_at) ?? '—');
+        return Attribute::get(fn(): string => $this->toLocalTime(value: $this->occurred_at) ?? '—');
     }
 
     /**
@@ -77,7 +77,7 @@ final class TradeAdjustment extends Model
      */
     protected function occurredAtTz(): Attribute
     {
-        return Attribute::get(fn (): string => $this->toCalendarLocal(value: $this->occurred_at) ?? '—');
+        return Attribute::get(fn(): string => $this->toCalendarLocal(value: $this->occurred_at) ?? '—');
     }
 
     /**
@@ -88,6 +88,6 @@ final class TradeAdjustment extends Model
      */
     protected function occurredAtIso(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->toUtcIso(value: $this->occurred_at));
+        return Attribute::get(fn(): ?string => $this->toUtcIso(value: $this->occurred_at));
     }
 }

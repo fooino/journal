@@ -27,19 +27,19 @@ final readonly class ChartData
         return [
             'type' => 'line',
             'data' => [
-                'labels' => array_map(static fn (EquityPoint $point): string => $point->label, $report->equityCurve),
+                'labels'   => array_map(static fn(EquityPoint $point): string => $point->label, $report->equityCurve),
                 'datasets' => [[
-                    'label' => 'Equity',
-                    'data' => array_map(static fn (EquityPoint $point): float => $point->equity->toFloat(), $report->equityCurve),
-                    'borderColor' => '#ff6b00',
-                    'backgroundColor' => 'rgba(255, 107, 0, 0.10)',
+                    'label'                => 'Equity',
+                    'data'                 => array_map(static fn(EquityPoint $point): float => $point->equity->toFloat(), $report->equityCurve),
+                    'borderColor'          => '#ff6b00',
+                    'backgroundColor'      => 'rgba(255, 107, 0, 0.10)',
                     'pointBackgroundColor' => '#ff6b00',
-                    'pointBorderColor' => '#08080a',
-                    'pointRadius' => 0,
-                    'pointHoverRadius' => 3,
-                    'borderWidth' => 2,
-                    'fill' => true,
-                    'tension' => 0.24,
+                    'pointBorderColor'     => '#08080a',
+                    'pointRadius'          => 0,
+                    'pointHoverRadius'     => 3,
+                    'borderWidth'          => 2,
+                    'fill'                 => true,
+                    'tension'              => 0.24,
                 ]],
             ],
             'options' => $this->lineOptions(),
@@ -53,20 +53,20 @@ final readonly class ChartData
      */
     public function accountGuardrails(PerformanceReport $report, \App\Models\Account $account): array
     {
-        $labels = array_map(static fn (EquityPoint $point): string => $point->label, $report->equityCurve);
-        $equity = array_map(static fn (EquityPoint $point): float => $point->equity->toFloat(), $report->equityCurve);
+        $labels = array_map(static fn(EquityPoint $point): string => $point->label, $report->equityCurve);
+        $equity = array_map(static fn(EquityPoint $point): float => $point->equity->toFloat(), $report->equityCurve);
         $labels[] = 'Current';
         $equity[] = $account->current_balance->toFloat();
 
         $datasets = [[
-            'label' => 'Current balance',
-            'data' => $equity,
-            'borderColor' => '#ff6b00',
+            'label'           => 'Current balance',
+            'data'            => $equity,
+            'borderColor'     => '#ff6b00',
             'backgroundColor' => 'rgba(255, 107, 0, 0.08)',
-            'borderWidth' => 2,
-            'pointRadius' => 0,
-            'fill' => true,
-            'tension' => 0.2,
+            'borderWidth'     => 2,
+            'pointRadius'     => 0,
+            'fill'            => true,
+            'tension'         => 0.2,
         ]];
 
         $lines = [
@@ -81,13 +81,13 @@ final readonly class ChartData
             }
 
             $datasets[] = [
-                'label' => $line['label'],
-                'data' => array_fill(0, count($labels), $line['value']->toFloat()),
+                'label'       => $line['label'],
+                'data'        => array_fill(0, count($labels), $line['value']->toFloat()),
                 'borderColor' => $line['color'],
-                'borderDash' => [5, 4],
+                'borderDash'  => [5, 4],
                 'borderWidth' => 1,
                 'pointRadius' => 0,
-                'fill' => false,
+                'fill'        => false,
             ];
         }
 
@@ -96,8 +96,8 @@ final readonly class ChartData
         $options['plugins']['legend']['labels'] = ['color' => '#b7b7c2', 'boxWidth' => 10, 'font' => ['size' => 10]];
 
         return [
-            'type' => 'line',
-            'data' => ['labels' => $labels, 'datasets' => $datasets],
+            'type'    => 'line',
+            'data'    => ['labels' => $labels, 'datasets' => $datasets],
             'options' => $options,
         ];
     }
@@ -114,14 +114,14 @@ final readonly class ChartData
         return [
             'type' => 'bar',
             'data' => [
-                'labels' => array_map(static fn (DistributionBucket $bucket): string => $bucket->label, $report->rDistribution),
+                'labels'   => array_map(static fn(DistributionBucket $bucket): string => $bucket->label, $report->rDistribution),
                 'datasets' => [[
-                    'label' => 'Trades',
-                    'data' => array_map(static fn (DistributionBucket $bucket): int => $bucket->count, $report->rDistribution),
+                    'label'           => 'Trades',
+                    'data'            => array_map(static fn(DistributionBucket $bucket): int => $bucket->count, $report->rDistribution),
                     'backgroundColor' => $colors,
-                    'borderWidth' => 0,
-                    'borderRadius' => 0,
-                    'barPercentage' => 0.74,
+                    'borderWidth'     => 0,
+                    'borderRadius'    => 0,
+                    'barPercentage'   => 0.74,
                 ]],
             ],
             'options' => $this->barOptions(horizontal: false),
@@ -138,21 +138,21 @@ final readonly class ChartData
     {
         $rows = array_slice($rows, 0, $limit);
         $colors = array_map(
-            static fn (BreakdownRow $row): string => $row->netPnl->isNegative() ? '#ff453a' : '#30d158',
+            static fn(BreakdownRow $row): string => $row->netPnl->isNegative() ? '#ff453a' : '#30d158',
             $rows,
         );
 
         return [
             'type' => 'bar',
             'data' => [
-                'labels' => array_map(static fn (BreakdownRow $row): string => $row->label, $rows),
+                'labels'   => array_map(static fn(BreakdownRow $row): string => $row->label, $rows),
                 'datasets' => [[
-                    'label' => 'Net P&L',
-                    'data' => array_map(static fn (BreakdownRow $row): float => $row->netPnl->toFloat(), $rows),
+                    'label'           => 'Net P&L',
+                    'data'            => array_map(static fn(BreakdownRow $row): float => $row->netPnl->toFloat(), $rows),
                     'backgroundColor' => $colors,
-                    'borderWidth' => 0,
-                    'borderRadius' => 0,
-                    'barPercentage' => 0.7,
+                    'borderWidth'     => 0,
+                    'borderRadius'    => 0,
+                    'barPercentage'   => 0.7,
                 ]],
             ],
             'options' => $this->barOptions(horizontal: true),
@@ -167,7 +167,7 @@ final readonly class ChartData
     public function exitEfficiency(ExitEfficiencyReport $report): array
     {
         $points = array_map(
-            static fn (ExitEfficiencyPoint $point): array => [
+            static fn(ExitEfficiencyPoint $point): array => [
                 'x' => $point->mfeR->toFloat(),
                 'y' => $point->realizedR->toFloat(),
             ],
@@ -187,41 +187,41 @@ final readonly class ChartData
             'data' => [
                 'datasets' => [
                     [
-                        'label' => 'Trades',
-                        'data' => $points,
-                        'backgroundColor' => 'rgba(255, 107, 0, 0.65)',
-                        'borderColor' => '#ff6b00',
-                        'pointRadius' => 4,
+                        'label'            => 'Trades',
+                        'data'             => $points,
+                        'backgroundColor'  => 'rgba(255, 107, 0, 0.65)',
+                        'borderColor'      => '#ff6b00',
+                        'pointRadius'      => 4,
                         'pointHoverRadius' => 6,
                     ],
                     [
-                        'type' => 'line',
-                        'label' => 'Perfect capture',
-                        'data' => [['x' => 0, 'y' => 0], ['x' => $max, 'y' => $max]],
+                        'type'        => 'line',
+                        'label'       => 'Perfect capture',
+                        'data'        => [['x' => 0, 'y' => 0], ['x' => $max, 'y' => $max]],
                         'borderColor' => 'rgba(140, 140, 150, 0.45)',
-                        'borderDash' => [4, 4],
+                        'borderDash'  => [4, 4],
                         'borderWidth' => 1,
                         'pointRadius' => 0,
-                        'fill' => false,
+                        'fill'        => false,
                     ],
                 ],
             ],
             'options' => [
-                'responsive' => true,
+                'responsive'          => true,
                 'maintainAspectRatio' => false,
-                'plugins' => [
-                    'legend' => ['display' => true, 'labels' => ['color' => '#8c8c96', 'boxWidth' => 10]],
+                'plugins'             => [
+                    'legend'  => ['display' => true, 'labels' => ['color' => '#8c8c96', 'boxWidth' => 10]],
                     'tooltip' => ['backgroundColor' => '#15151a', 'borderColor' => '#35353e', 'borderWidth' => 1, 'titleColor' => '#f3f3f5', 'bodyColor' => '#8c8c96'],
                 ],
                 'scales' => [
                     'x' => [
                         'title' => ['display' => true, 'text' => 'MFE (R)', 'color' => '#5b5b64'],
-                        'grid' => ['color' => 'rgba(255,255,255,0.05)'],
+                        'grid'  => ['color' => 'rgba(255,255,255,0.05)'],
                         'ticks' => ['color' => '#5b5b64'],
                     ],
                     'y' => [
                         'title' => ['display' => true, 'text' => 'Realized R', 'color' => '#5b5b64'],
-                        'grid' => ['color' => 'rgba(255,255,255,0.05)'],
+                        'grid'  => ['color' => 'rgba(255,255,255,0.05)'],
                         'ticks' => ['color' => '#5b5b64'],
                     ],
                 ],
@@ -240,7 +240,7 @@ final readonly class ChartData
         $sorted = $rows;
         usort(
             array: $sorted,
-            callback: static fn (ClosedTradeRow $left, ClosedTradeRow $right): int => $right->netPnl->compare($left->netPnl),
+            callback: static fn(ClosedTradeRow $left, ClosedTradeRow $right): int => $right->netPnl->compare($left->netPnl),
         );
         $sorted = array_slice($sorted, 0, 30);
 
@@ -255,37 +255,37 @@ final readonly class ChartData
         return [
             'type' => 'bar',
             'data' => [
-                'labels' => array_map(static fn (ClosedTradeRow $row): string => $row->symbol.' #'.$row->id, $sorted),
+                'labels'   => array_map(static fn(ClosedTradeRow $row): string => $row->symbol . ' #' . $row->id, $sorted),
                 'datasets' => [
                     [
-                        'label' => 'Trade P&L',
-                        'data' => array_map(static fn (ClosedTradeRow $row): float => $row->netPnl->toFloat(), $sorted),
-                        'backgroundColor' => array_map(static fn (ClosedTradeRow $row): string => $row->netPnl->isNegative() ? '#ff453a' : '#30d158', $sorted),
-                        'borderWidth' => 0,
-                        'borderRadius' => 0,
+                        'label'           => 'Trade P&L',
+                        'data'            => array_map(static fn(ClosedTradeRow $row): float => $row->netPnl->toFloat(), $sorted),
+                        'backgroundColor' => array_map(static fn(ClosedTradeRow $row): string => $row->netPnl->isNegative() ? '#ff453a' : '#30d158', $sorted),
+                        'borderWidth'     => 0,
+                        'borderRadius'    => 0,
                     ],
                     [
-                        'type' => 'line',
-                        'label' => 'Cumulative',
-                        'data' => $cumulative,
-                        'borderColor' => '#ff6b00',
+                        'type'            => 'line',
+                        'label'           => 'Cumulative',
+                        'data'            => $cumulative,
+                        'borderColor'     => '#ff6b00',
                         'backgroundColor' => '#ff6b00',
-                        'pointRadius' => 0,
-                        'borderWidth' => 2,
-                        'yAxisID' => 'y1',
+                        'pointRadius'     => 0,
+                        'borderWidth'     => 2,
+                        'yAxisID'         => 'y1',
                     ],
                 ],
             ],
             'options' => [
-                'responsive' => true,
+                'responsive'          => true,
                 'maintainAspectRatio' => false,
-                'plugins' => [
-                    'legend' => ['display' => true, 'labels' => ['color' => '#8c8c96', 'boxWidth' => 10]],
+                'plugins'             => [
+                    'legend'  => ['display' => true, 'labels' => ['color' => '#8c8c96', 'boxWidth' => 10]],
                     'tooltip' => ['backgroundColor' => '#15151a', 'borderColor' => '#35353e', 'borderWidth' => 1, 'titleColor' => '#f3f3f5', 'bodyColor' => '#8c8c96'],
                 ],
                 'scales' => [
-                    'x' => ['grid' => ['display' => false], 'ticks' => ['color' => '#5b5b64', 'maxRotation' => 45]],
-                    'y' => ['grid' => ['color' => 'rgba(255,255,255,0.05)'], 'ticks' => ['color' => '#5b5b64']],
+                    'x'  => ['grid' => ['display' => false], 'ticks' => ['color' => '#5b5b64', 'maxRotation' => 45]],
+                    'y'  => ['grid' => ['color' => 'rgba(255,255,255,0.05)'], 'ticks' => ['color' => '#5b5b64']],
                     'y1' => ['position' => 'right', 'grid' => ['display' => false], 'ticks' => ['color' => '#5b5b64']],
                 ],
             ],
@@ -302,33 +302,33 @@ final readonly class ChartData
         return [
             'type' => 'line',
             'data' => [
-                'labels' => array_map(static fn (MonteCarloBand $band): int => $band->step + 1, $report->bands),
+                'labels'   => array_map(static fn(MonteCarloBand $band): int => $band->step + 1, $report->bands),
                 'datasets' => [
                     [
-                        'label' => '95th percentile',
-                        'data' => array_map(static fn (MonteCarloBand $band): float => $band->p95->toFloat(), $report->bands),
-                        'borderColor' => 'rgba(48, 209, 88, 0.7)',
+                        'label'           => '95th percentile',
+                        'data'            => array_map(static fn(MonteCarloBand $band): float => $band->p95->toFloat(), $report->bands),
+                        'borderColor'     => 'rgba(48, 209, 88, 0.7)',
                         'backgroundColor' => 'rgba(48, 209, 88, 0.05)',
-                        'borderWidth' => 1,
-                        'pointRadius' => 0,
-                        'fill' => '+1',
+                        'borderWidth'     => 1,
+                        'pointRadius'     => 0,
+                        'fill'            => '+1',
                     ],
                     [
-                        'label' => 'Median',
-                        'data' => array_map(static fn (MonteCarloBand $band): float => $band->p50->toFloat(), $report->bands),
-                        'borderColor' => '#ff6b00',
+                        'label'           => 'Median',
+                        'data'            => array_map(static fn(MonteCarloBand $band): float => $band->p50->toFloat(), $report->bands),
+                        'borderColor'     => '#ff6b00',
                         'backgroundColor' => 'transparent',
-                        'borderWidth' => 2,
-                        'pointRadius' => 0,
+                        'borderWidth'     => 2,
+                        'pointRadius'     => 0,
                     ],
                     [
-                        'label' => '5th percentile',
-                        'data' => array_map(static fn (MonteCarloBand $band): float => $band->p5->toFloat(), $report->bands),
-                        'borderColor' => 'rgba(255, 69, 58, 0.7)',
+                        'label'           => '5th percentile',
+                        'data'            => array_map(static fn(MonteCarloBand $band): float => $band->p5->toFloat(), $report->bands),
+                        'borderColor'     => 'rgba(255, 69, 58, 0.7)',
                         'backgroundColor' => 'rgba(255, 69, 58, 0.05)',
-                        'borderWidth' => 1,
-                        'pointRadius' => 0,
-                        'fill' => false,
+                        'borderWidth'     => 1,
+                        'pointRadius'     => 0,
+                        'fill'            => false,
                     ],
                 ],
             ],
@@ -342,23 +342,23 @@ final readonly class ChartData
     private function lineOptions(): array
     {
         return [
-            'responsive' => true,
+            'responsive'          => true,
             'maintainAspectRatio' => false,
-            'interaction' => ['mode' => 'index', 'intersect' => false],
-            'plugins' => [
-                'legend' => ['display' => false],
+            'interaction'         => ['mode' => 'index', 'intersect' => false],
+            'plugins'             => [
+                'legend'  => ['display' => false],
                 'tooltip' => ['backgroundColor' => '#15151a', 'borderColor' => '#35353e', 'borderWidth' => 1, 'titleColor' => '#f3f3f5', 'bodyColor' => '#8c8c96'],
             ],
             'scales' => [
                 'x' => [
-                    'grid' => ['display' => false],
+                    'grid'   => ['display' => false],
                     'border' => ['display' => false],
-                    'ticks' => ['color' => '#5b5b64', 'maxRotation' => 0, 'autoSkip' => true, 'maxTicksLimit' => 7],
+                    'ticks'  => ['color' => '#5b5b64', 'maxRotation' => 0, 'autoSkip' => true, 'maxTicksLimit' => 7],
                 ],
                 'y' => [
-                    'grid' => ['color' => 'rgba(255,255,255,0.05)'],
+                    'grid'   => ['color' => 'rgba(255,255,255,0.05)'],
                     'border' => ['display' => false],
-                    'ticks' => ['color' => '#5b5b64'],
+                    'ticks'  => ['color' => '#5b5b64'],
                 ],
             ],
         ];
@@ -370,22 +370,22 @@ final readonly class ChartData
     private function barOptions(bool $horizontal): array
     {
         $valueAxis = [
-            'grid' => ['color' => 'rgba(255,255,255,0.05)', 'drawBorder' => false],
+            'grid'   => ['color' => 'rgba(255,255,255,0.05)', 'drawBorder' => false],
             'border' => ['display' => false],
-            'ticks' => ['color' => '#5b5b64', 'precision' => 0],
+            'ticks'  => ['color' => '#5b5b64', 'precision' => 0],
         ];
         $labelAxis = [
-            'grid' => ['display' => false],
+            'grid'   => ['display' => false],
             'border' => ['display' => false],
-            'ticks' => ['color' => '#8c8c96', 'font' => ['size' => 10]],
+            'ticks'  => ['color' => '#8c8c96', 'font' => ['size' => 10]],
         ];
 
         return [
-            'responsive' => true,
+            'responsive'          => true,
             'maintainAspectRatio' => false,
-            'indexAxis' => $horizontal ? 'y' : 'x',
-            'plugins' => [
-                'legend' => ['display' => false],
+            'indexAxis'           => $horizontal ? 'y' : 'x',
+            'plugins'             => [
+                'legend'  => ['display' => false],
                 'tooltip' => ['backgroundColor' => '#15151a', 'borderColor' => '#35353e', 'borderWidth' => 1, 'titleColor' => '#f3f3f5', 'bodyColor' => '#8c8c96'],
             ],
             'scales' => $horizontal

@@ -18,7 +18,7 @@ final class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Fortify::loginView(fn () => view('pages::auth.login'));
+        Fortify::loginView(fn() => view('pages::auth.login'));
 
         $this->configureRateLimiting();
     }
@@ -30,7 +30,7 @@ final class FortifyServiceProvider extends ServiceProvider
     {
         RateLimiter::for('login', function (Request $request): Limit {
             $throttleKey = Str::transliterate(
-                Str::lower((string) $request->input(Fortify::username())).'|'.$request->ip(),
+                Str::lower((string) $request->input(Fortify::username())) . '|' . $request->ip(),
             );
 
             return Limit::perMinute(5)->by($throttleKey);

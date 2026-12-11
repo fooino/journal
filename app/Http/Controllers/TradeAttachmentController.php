@@ -24,7 +24,7 @@ final class TradeAttachmentController extends Controller
             path: $attachment->path,
             name: $attachment->original_name,
             headers: [
-                'Content-Type' => $attachment->mime_type,
+                'Content-Type'  => $attachment->mime_type,
                 'Cache-Control' => 'private, max-age=300',
             ],
         );

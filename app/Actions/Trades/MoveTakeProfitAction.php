@@ -19,7 +19,7 @@ final readonly class MoveTakeProfitAction
      */
     public function execute(Trade $trade, CarbonImmutable $occurredAt, Decimal $price, ?string $note = null): Trade
     {
-        if (! $price->isPositive()) {
+        if (!$price->isPositive()) {
             throw InvalidTradeException::field(field: 'take_profit', message: 'Take profit must be greater than zero.');
         }
 
@@ -31,11 +31,11 @@ final readonly class MoveTakeProfitAction
             }
 
             $locked->adjustments()->create([
-                'type' => AdjustmentType::TakeProfitMoved,
+                'type'        => AdjustmentType::TakeProfitMoved,
                 'occurred_at' => $occurredAt,
-                'from_price' => $locked->current_take_profit,
-                'to_price' => $price,
-                'note' => $note,
+                'from_price'  => $locked->current_take_profit,
+                'to_price'    => $price,
+                'note'        => $note,
             ]);
 
             $locked->forceFill(['current_take_profit' => $price])->save();

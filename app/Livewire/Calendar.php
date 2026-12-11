@@ -6,7 +6,6 @@ namespace App\Livewire;
 
 use App\Domain\ValueObjects\Decimal;
 use App\Enums\TradeStatus;
-use App\Models\Account;
 use App\Models\DailyNote;
 use App\Models\Trade;
 use App\Support\Accounts\SelectedAccount;
@@ -39,7 +38,7 @@ final class Calendar extends Component
      */
     public function mount(): void
     {
-        if (! $this->isValidMonth(month: $this->month)) {
+        if (!$this->isValidMonth(month: $this->month)) {
             $this->month = CarbonImmutable::now(app(TimezoneContext::class)->get())->format('Y-m');
         }
     }
@@ -82,7 +81,7 @@ final class Calendar extends Component
             return;
         }
 
-        if (! $selected instanceof CarbonImmutable) {
+        if (!$selected instanceof CarbonImmutable) {
             return;
         }
 
@@ -116,18 +115,18 @@ final class Calendar extends Component
         }
 
         $validated = $this->validate([
-            'selectedDate' => ['required', 'date_format:Y-m-d'],
-            'preSessionNotes' => ['nullable', 'string', 'max:20000'],
+            'selectedDate'     => ['required', 'date_format:Y-m-d'],
+            'preSessionNotes'  => ['nullable', 'string', 'max:20000'],
             'postSessionNotes' => ['nullable', 'string', 'max:20000'],
-            'marketNotes' => ['nullable', 'string', 'max:20000'],
+            'marketNotes'      => ['nullable', 'string', 'max:20000'],
         ]);
 
         DailyNote::query()->updateOrCreate(
             attributes: ['note_date' => $validated['selectedDate']],
             values: [
-                'pre_session_notes' => trim((string) $this->preSessionNotes) ?: null,
+                'pre_session_notes'  => trim((string) $this->preSessionNotes) ?: null,
                 'post_session_notes' => trim((string) $this->postSessionNotes) ?: null,
-                'market_notes' => trim((string) $this->marketNotes) ?: null,
+                'market_notes'       => trim((string) $this->marketNotes) ?: null,
             ],
         );
 
@@ -183,7 +182,7 @@ final class Calendar extends Component
         $notes = DailyNote::query()
             ->whereBetween('note_date', [$gridStart->toDateString(), $gridEnd->toDateString()])
             ->get()
-            ->keyBy(static fn (DailyNote $note): string => $note->note_date->toDateString());
+            ->keyBy(static fn(DailyNote $note): string => $note->note_date->toDateString());
 
         $days = [];
         $monthlyNet = Decimal::zero();
@@ -225,14 +224,14 @@ final class Calendar extends Component
             }
 
             $days[] = [
-                'date' => $key,
-                'day' => $date->day,
-                'in_month' => $isInMonth,
-                'is_today' => $date->isToday(),
-                'net' => $net,
-                'r' => $r,
+                'date'      => $key,
+                'day'       => $date->day,
+                'in_month'  => $isInMonth,
+                'is_today'  => $date->isToday(),
+                'net'       => $net,
+                'r'         => $r,
                 'positions' => $openGroup->count(),
-                'closes' => $closedGroup->count(),
+                'closes'    => $closedGroup->count(),
                 'has_notes' => $notes->has($key),
             ];
         }
@@ -261,20 +260,20 @@ final class Calendar extends Component
         $currency = 'USD';
 
         return view(view: 'livewire.calendar.index', data: [
-            'days' => $days,
-            'weeks' => array_chunk($days, 7),
-            'monthLabel' => $monthStart->format('F Y'),
-            'monthlyNet' => $monthlyNet,
-            'monthlyR' => $monthlyR,
+            'days'             => $days,
+            'weeks'            => array_chunk($days, 7),
+            'monthLabel'       => $monthStart->format('F Y'),
+            'monthlyNet'       => $monthlyNet,
+            'monthlyR'         => $monthlyR,
             'monthlyPositions' => $monthlyPositions,
-            'monthlyCloses' => $monthlyCloses,
-            'greenDays' => $greenDays,
-            'redDays' => $redDays,
-            'notedDays' => $days === [] ? 0 : count(array_filter($days, static fn (array $day): bool => $day['in_month'] && $day['has_notes'])),
-            'bestDay' => $bestDay,
-            'worstDay' => $worstDay,
-            'selectedTrades' => $selectedTrades,
-            'currency' => $currency,
+            'monthlyCloses'    => $monthlyCloses,
+            'greenDays'        => $greenDays,
+            'redDays'          => $redDays,
+            'notedDays'        => $days === [] ? 0 : count(array_filter($days, static fn(array $day): bool => $day['in_month'] && $day['has_notes'])),
+            'bestDay'          => $bestDay,
+            'worstDay'         => $worstDay,
+            'selectedTrades'   => $selectedTrades,
+            'currency'         => $currency,
         ])->title('Calendar');
     }
 
@@ -286,7 +285,7 @@ final class Calendar extends Component
     private function sumNet(Collection $rows): Decimal
     {
         return $rows->reduce(
-            callback: static fn (Decimal $carry, Trade $trade): Decimal => $carry->add($trade->net_pnl ?? Decimal::zero()),
+            callback: static fn(Decimal $carry, Trade $trade): Decimal => $carry->add($trade->net_pnl ?? Decimal::zero()),
             initial: Decimal::zero(),
         );
     }
@@ -299,7 +298,7 @@ final class Calendar extends Component
     private function sumR(Collection $rows): Decimal
     {
         return $rows->reduce(
-            callback: static fn (Decimal $carry, Trade $trade): Decimal => $carry->add($trade->r_multiple ?? Decimal::zero()),
+            callback: static fn(Decimal $carry, Trade $trade): Decimal => $carry->add($trade->r_multiple ?? Decimal::zero()),
             initial: Decimal::zero(),
         );
     }
@@ -310,7 +309,7 @@ final class Calendar extends Component
     private function monthStart(): CarbonImmutable
     {
         try {
-            $date = CarbonImmutable::createFromFormat('Y-m-d', $this->month.'-01', app(TimezoneContext::class)->get());
+            $date = CarbonImmutable::createFromFormat('Y-m-d', $this->month . '-01', app(TimezoneContext::class)->get());
         } catch (Throwable) {
             $date = null;
         }

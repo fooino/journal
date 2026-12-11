@@ -23,6 +23,6 @@
     </div>
 </section>
 
-<p class="text-[10px] leading-4 text-faint">
+<p class="text-[10px] leading-4 text-muted">
     Session/timeframe fields are intentionally deferred to the position-score stage. The timeline derives session bands from timestamps and does not require a strategy field.
 </p>

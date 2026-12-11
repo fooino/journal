@@ -53,7 +53,7 @@ final readonly class UpdateTradeAction
             }
 
             $exitedLots = $locked->exits->reduce(
-                callback: static fn (Decimal $carry, $exit): Decimal => $carry->add($exit->lot_size),
+                callback: static fn(Decimal $carry, $exit): Decimal => $carry->add($exit->lot_size),
                 initial: Decimal::zero(),
             );
 
@@ -61,11 +61,11 @@ final readonly class UpdateTradeAction
                 throw InvalidTradeException::field(field: 'lot_size', message: 'Lot size can not be smaller than the already exited lots.');
             }
 
-            if ($data->status->isUnfilled() && ! $exitedLots->isZero()) {
+            if ($data->status->isUnfilled() && !$exitedLots->isZero()) {
                 throw InvalidTradeException::field(field: 'status', message: 'A trade with exits can not be marked unfilled.');
             }
 
-            if ($data->status === TradeStatus::Closed && ! $exitedLots->equals($data->lotSize)) {
+            if ($data->status === TradeStatus::Closed && !$exitedLots->equals($data->lotSize)) {
                 throw InvalidTradeException::field(field: 'status', message: 'A closed trade must be fully exited.');
             }
 
@@ -83,25 +83,25 @@ final readonly class UpdateTradeAction
             $hasTakeProfitAdjustments = $locked->takeProfitAdjustments()->exists();
 
             $locked->fill([
-                'direction' => $data->direction,
-                'order_type' => $data->orderType,
-                'status' => $data->status,
-                'opened_at' => $data->openedAt,
-                'entry_price' => $data->entryPrice,
-                'initial_stop_loss' => $data->initialStopLoss,
+                'direction'           => $data->direction,
+                'order_type'          => $data->orderType,
+                'status'              => $data->status,
+                'opened_at'           => $data->openedAt,
+                'entry_price'         => $data->entryPrice,
+                'initial_stop_loss'   => $data->initialStopLoss,
                 'initial_take_profit' => $data->initialTakeProfit,
-                'current_stop_loss' => $hasStopAdjustments ? $locked->current_stop_loss : $data->initialStopLoss,
+                'current_stop_loss'   => $hasStopAdjustments ? $locked->current_stop_loss : $data->initialStopLoss,
                 'current_take_profit' => $hasTakeProfitAdjustments ? $locked->current_take_profit : $data->initialTakeProfit,
-                'lot_size' => $data->lotSize,
-                'risk_amount' => $metrics->risk?->riskAmount,
-                'risk_percent' => $metrics->risk?->riskPercent,
-                'planned_rr' => $metrics->plannedRewardRisk,
-                'conversion_rate' => $data->conversionRate,
-                'commission' => $data->commission,
-                'swap' => $data->swap,
-                'mae_price' => $data->maePrice,
-                'mfe_price' => $data->mfePrice,
-                'notes' => $data->notes,
+                'lot_size'            => $data->lotSize,
+                'risk_amount'         => $metrics->risk?->riskAmount,
+                'risk_percent'        => $metrics->risk?->riskPercent,
+                'planned_rr'          => $metrics->plannedRewardRisk,
+                'conversion_rate'     => $data->conversionRate,
+                'commission'          => $data->commission,
+                'swap'                => $data->swap,
+                'mae_price'           => $data->maePrice,
+                'mfe_price'           => $data->mfePrice,
+                'notes'               => $data->notes,
             ]);
 
             $locked->save();
@@ -111,7 +111,7 @@ final readonly class UpdateTradeAction
 
             $locked = $this->recalculateTradeResult->execute(trade: $locked);
 
-            if ($data->status === TradeStatus::Closed && ! $locked->isClosed()) {
+            if ($data->status === TradeStatus::Closed && !$locked->isClosed()) {
                 throw InvalidTradeException::field(field: 'status', message: 'A closed trade must be fully exited.');
             }
 

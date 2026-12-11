@@ -47,15 +47,15 @@ final readonly class AnalyticsService
             equityCurve: $equityCurve,
             rDistribution: $this->rDistribution(rows: $dataset->rows),
             breakdowns: [
-                'symbol' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->symbol, label: static fn (ClosedTradeRow $row): string => $row->symbol),
-                'tag' => $this->tagBreakdown(rows: $dataset->rows),
+                'symbol'         => $this->breakdown(rows: $dataset->rows, key: static fn(ClosedTradeRow $row): string => $row->symbol, label: static fn(ClosedTradeRow $row): string => $row->symbol),
+                'tag'            => $this->tagBreakdown(rows: $dataset->rows),
                 'emotion_before' => $this->emotionBreakdown(rows: $dataset->rows, phase: 'before'),
-                'emotion_after' => $this->emotionBreakdown(rows: $dataset->rows, phase: 'after'),
-                'risk' => $this->riskBreakdown(rows: $dataset->rows),
-                'direction' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->direction->value, label: static fn (ClosedTradeRow $row): string => $row->direction->label()),
-                'order_type' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->orderType->value, label: static fn (ClosedTradeRow $row): string => $row->orderType->label()),
-                'weekday' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('D'), label: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('l')),
-                'hour' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('H:00'), label: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('H:00')),
+                'emotion_after'  => $this->emotionBreakdown(rows: $dataset->rows, phase: 'after'),
+                'risk'           => $this->riskBreakdown(rows: $dataset->rows),
+                'direction'      => $this->breakdown(rows: $dataset->rows, key: static fn(ClosedTradeRow $row): string => $row->direction->value, label: static fn(ClosedTradeRow $row): string => $row->direction->label()),
+                'order_type'     => $this->breakdown(rows: $dataset->rows, key: static fn(ClosedTradeRow $row): string => $row->orderType->value, label: static fn(ClosedTradeRow $row): string => $row->orderType->label()),
+                'weekday'        => $this->breakdown(rows: $dataset->rows, key: static fn(ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('D'), label: static fn(ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('l')),
+                'hour'           => $this->breakdown(rows: $dataset->rows, key: static fn(ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('H:00'), label: static fn(ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('H:00')),
             ],
             management: $this->management(rows: $dataset->rows),
             exitEfficiency: $this->exitEfficiency(rows: $dataset->rows),
@@ -361,7 +361,7 @@ final readonly class AnalyticsService
                 continue;
             }
 
-            if (! $mfeR->isPositive()) {
+            if (!$mfeR->isPositive()) {
                 continue;
             }
 
@@ -377,7 +377,7 @@ final readonly class AnalyticsService
 
             $points[] = new ExitEfficiencyPoint(
                 tradeId: $row->id,
-                label: $row->symbol.' #'.$row->id,
+                label: $row->symbol . ' #' . $row->id,
                 mfeR: $mfeR,
                 realizedR: $realizedR,
                 capturePercent: $capture,
@@ -405,7 +405,7 @@ final readonly class AnalyticsService
         $sorted = $rows;
         usort(
             array: $sorted,
-            callback: static fn (ClosedTradeRow $left, ClosedTradeRow $right): int => $right->netPnl->compare($left->netPnl),
+            callback: static fn(ClosedTradeRow $left, ClosedTradeRow $right): int => $right->netPnl->compare($left->netPnl),
         );
 
         $net = Decimal::zero();
@@ -424,7 +424,7 @@ final readonly class AnalyticsService
 
         usort(
             array: $topWinners,
-            callback: static fn (Decimal $left, Decimal $right): int => $right->compare($left),
+            callback: static fn(Decimal $left, Decimal $right): int => $right->compare($left),
         );
         $largestWinner = $topWinners[0] ?? Decimal::zero();
         $top1 = $this->sumTop(values: $topWinners, count: 1);
@@ -474,7 +474,7 @@ final readonly class AnalyticsService
             }
         }
 
-        if (! $grossProfit->isPositive()) {
+        if (!$grossProfit->isPositive()) {
             return null;
         }
 
@@ -482,7 +482,7 @@ final readonly class AnalyticsService
         $cumulative = Decimal::zero();
 
         foreach ($rows as $index => $row) {
-            if (! $row->isWin()) {
+            if (!$row->isWin()) {
                 continue;
             }
 
@@ -507,14 +507,14 @@ final readonly class AnalyticsService
         $baselineDecimal = $baseline === null ? null : ($baseline instanceof Decimal ? $baseline : Decimal::from($baseline));
         $delta = null;
 
-        if ($currentDecimal !== null && $baselineDecimal !== null && ! $baselineDecimal->isZero()) {
+        if ($currentDecimal !== null && $baselineDecimal !== null && !$baselineDecimal->isZero()) {
             $delta = $currentDecimal->subtract($baselineDecimal)->divide($baselineDecimal->absolute())->multiply(Decimal::from(100));
         }
 
         return new MetricDelta(
             label: $label,
-            current: $currentDecimal === null ? '—' : $currentDecimal->format(precision: 2).$suffix,
-            baseline: $baselineDecimal === null ? '—' : $baselineDecimal->format(precision: 2).$suffix,
+            current: $currentDecimal === null ? '—' : $currentDecimal->format(precision: 2) . $suffix,
+            baseline: $baselineDecimal === null ? '—' : $baselineDecimal->format(precision: 2) . $suffix,
             deltaPercent: $delta,
             higherIsBetter: $higherIsBetter,
         );
@@ -545,7 +545,7 @@ final readonly class AnalyticsService
 
         usort(
             array: $result,
-            callback: static fn (BreakdownRow $left, BreakdownRow $right): int => $right->netPnl->compare($left->netPnl),
+            callback: static fn(BreakdownRow $left, BreakdownRow $right): int => $right->netPnl->compare($left->netPnl),
         );
 
         return $result;
@@ -564,22 +564,22 @@ final readonly class AnalyticsService
             $risk = $row->riskPercent;
 
             $key = match (true) {
-                $risk === null => 'none',
+                $risk === null                                => 'none',
                 $risk->lessThanOrEqual(Decimal::from('0.25')) => '0.25',
                 $risk->lessThanOrEqual(Decimal::from('0.50')) => '0.50',
                 $risk->lessThanOrEqual(Decimal::from('0.75')) => '0.75',
-                default => 'above',
+                default                                       => 'above',
             };
 
             $groups[$key][] = $row;
         }
 
         $labels = [
-            '0.25' => '≤ 0.25%',
-            '0.50' => '0.25–0.50%',
-            '0.75' => '0.50–0.75%',
+            '0.25'  => '≤ 0.25%',
+            '0.50'  => '0.25–0.50%',
+            '0.75'  => '0.50–0.75%',
             'above' => '> 0.75%',
-            'none' => 'No risk data',
+            'none'  => 'No risk data',
         ];
 
         $result = [];
@@ -590,7 +590,7 @@ final readonly class AnalyticsService
 
         usort(
             array: $result,
-            callback: static fn (BreakdownRow $left, BreakdownRow $right): int => ($order[$left->key] ?? 99) <=> ($order[$right->key] ?? 99),
+            callback: static fn(BreakdownRow $left, BreakdownRow $right): int => ($order[$left->key] ?? 99) <=> ($order[$right->key] ?? 99),
         );
 
         return $result;
@@ -617,11 +617,11 @@ final readonly class AnalyticsService
             $index = match (true) {
                 $r->lessThan(Decimal::from(-2)) => 0,
                 $r->lessThan(Decimal::from(-1)) => 1,
-                $r->lessThan(Decimal::zero()) => 2,
-                $r->lessThan(Decimal::from(1)) => 3,
-                $r->lessThan(Decimal::from(2)) => 4,
-                $r->lessThan(Decimal::from(3)) => 5,
-                default => 6,
+                $r->lessThan(Decimal::zero())   => 2,
+                $r->lessThan(Decimal::from(1))  => 3,
+                $r->lessThan(Decimal::from(2))  => 4,
+                $r->lessThan(Decimal::from(3))  => 5,
+                default                         => 6,
             };
 
             $counts[$index]++;
@@ -666,7 +666,7 @@ final readonly class AnalyticsService
 
         usort(
             array: $result,
-            callback: static fn (BreakdownRow $left, BreakdownRow $right): int => $right->netPnl->compare($left->netPnl),
+            callback: static fn(BreakdownRow $left, BreakdownRow $right): int => $right->netPnl->compare($left->netPnl),
         );
 
         return $result;
@@ -698,7 +698,7 @@ final readonly class AnalyticsService
 
         usort(
             array: $result,
-            callback: static fn (BreakdownRow $left, BreakdownRow $right): int => $right->netPnl->compare($left->netPnl),
+            callback: static fn(BreakdownRow $left, BreakdownRow $right): int => $right->netPnl->compare($left->netPnl),
         );
 
         return $result;

@@ -97,7 +97,7 @@ final readonly class AdvancedMetricsCalculator
                 ? null
                 : $row->entryPrice->subtract($row->initialStopLoss)->absolute();
 
-            if ($riskDistance !== null && ! $riskDistance->isZero() && $row->maePrice !== null) {
+            if ($riskDistance !== null && !$riskDistance->isZero() && $row->maePrice !== null) {
                 $adverseMove = $row->direction === Direction::Sell
                     ? $row->maePrice->subtract($row->entryPrice)
                     : $row->entryPrice->subtract($row->maePrice);
@@ -116,7 +116,7 @@ final readonly class AdvancedMetricsCalculator
                 ? null
                 : $row->initialTakeProfit->subtract($row->entryPrice)->absolute();
 
-            if ($targetDistance !== null && ! $targetDistance->isZero() && $row->mfePrice !== null) {
+            if ($targetDistance !== null && !$targetDistance->isZero() && $row->mfePrice !== null) {
                 $favorableMove = $row->direction === Direction::Sell
                     ? $row->entryPrice->subtract($row->mfePrice)
                     : $row->mfePrice->subtract($row->entryPrice);
@@ -145,17 +145,17 @@ final readonly class AdvancedMetricsCalculator
     private function rrrBuckets(array $rows): array
     {
         $definitions = [
-            '< 1R' => [null, Decimal::from('1')],
+            '< 1R'   => [null, Decimal::from('1')],
             '1–1.5R' => [Decimal::from('1'), Decimal::from('1.5')],
             '1.5–2R' => [Decimal::from('1.5'), Decimal::from('2')],
-            '2–3R' => [Decimal::from('2'), Decimal::from('3')],
-            '3R+' => [Decimal::from('3'), null],
+            '2–3R'   => [Decimal::from('2'), Decimal::from('3')],
+            '3R+'    => [Decimal::from('3'), null],
         ];
 
         $groups = array_fill_keys(array_keys($definitions), []);
 
         foreach ($rows as $row) {
-            if ($row->plannedRr === null || ! $row->plannedRr->isPositive()) {
+            if ($row->plannedRr === null || !$row->plannedRr->isPositive()) {
                 continue;
             }
 
@@ -192,9 +192,9 @@ final readonly class AdvancedMetricsCalculator
             $actualWinRate = Decimal::from($wins)->divide(Decimal::from($count))->multiply(Decimal::from(100));
 
             $status = match (true) {
-                $actualWinRate->greaterThanOrEqual($requiredWinRate->add(Decimal::from(5))) => 'green',
+                $actualWinRate->greaterThanOrEqual($requiredWinRate->add(Decimal::from(5)))      => 'green',
                 $actualWinRate->greaterThanOrEqual($requiredWinRate->subtract(Decimal::from(5))) => 'amber',
-                default => 'red',
+                default                                                                          => 'red',
             };
 
             $buckets[] = new RrrBucket(

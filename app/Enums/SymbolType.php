@@ -20,13 +20,13 @@ enum SymbolType: string
     public function label(): string
     {
         return match ($this) {
-            self::Forex => 'Forex',
-            self::Metal => 'Metal',
-            self::Crypto => 'Crypto',
-            self::Index => 'Index',
+            self::Forex     => 'Forex',
+            self::Metal     => 'Metal',
+            self::Crypto    => 'Crypto',
+            self::Index     => 'Index',
             self::Commodity => 'Commodity',
-            self::Stock => 'Stock',
-            self::Other => 'Other',
+            self::Stock     => 'Stock',
+            self::Other     => 'Other',
         };
     }
 }

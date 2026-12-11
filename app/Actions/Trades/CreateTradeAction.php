@@ -58,44 +58,44 @@ final readonly class CreateTradeAction
             );
 
             $trade = Trade::query()->create([
-                'account_id' => $account->id,
-                'symbol_id' => $symbol->id,
-                'import_batch_id' => $data->importBatchId,
-                'direction' => $data->direction,
-                'order_type' => $data->orderType,
-                'status' => $data->status,
-                'opened_at' => $data->openedAt,
-                'closed_at' => null,
-                'entry_price' => $data->entryPrice,
-                'initial_stop_loss' => $data->initialStopLoss,
+                'account_id'          => $account->id,
+                'symbol_id'           => $symbol->id,
+                'import_batch_id'     => $data->importBatchId,
+                'direction'           => $data->direction,
+                'order_type'          => $data->orderType,
+                'status'              => $data->status,
+                'opened_at'           => $data->openedAt,
+                'closed_at'           => null,
+                'entry_price'         => $data->entryPrice,
+                'initial_stop_loss'   => $data->initialStopLoss,
                 'initial_take_profit' => $data->initialTakeProfit,
-                'current_stop_loss' => $data->initialStopLoss,
+                'current_stop_loss'   => $data->initialStopLoss,
                 'current_take_profit' => $data->initialTakeProfit,
-                'lot_size' => $data->lotSize,
-                'risk_amount' => $metrics->risk?->riskAmount,
-                'risk_percent' => $metrics->risk?->riskPercent,
-                'planned_rr' => $metrics->plannedRewardRisk,
-                'conversion_rate' => $data->conversionRate,
-                'commission' => $data->commission,
-                'swap' => $data->swap,
-                'gross_pnl' => null,
-                'net_pnl' => null,
-                'r_multiple' => null,
-                'average_exit_price' => null,
-                'exited_lots' => 0,
-                'mae_price' => $data->maePrice,
-                'mfe_price' => $data->mfePrice,
-                'notes' => $data->notes,
-                'source' => $data->source,
-                'external_id' => $data->externalId,
+                'lot_size'            => $data->lotSize,
+                'risk_amount'         => $metrics->risk?->riskAmount,
+                'risk_percent'        => $metrics->risk?->riskPercent,
+                'planned_rr'          => $metrics->plannedRewardRisk,
+                'conversion_rate'     => $data->conversionRate,
+                'commission'          => $data->commission,
+                'swap'                => $data->swap,
+                'gross_pnl'           => null,
+                'net_pnl'             => null,
+                'r_multiple'          => null,
+                'average_exit_price'  => null,
+                'exited_lots'         => 0,
+                'mae_price'           => $data->maePrice,
+                'mfe_price'           => $data->mfePrice,
+                'notes'               => $data->notes,
+                'source'              => $data->source,
+                'external_id'         => $data->externalId,
             ]);
 
             if ($exit !== null) {
                 $trade->exits()->create([
                     'exited_at' => $exit->exitedAt,
-                    'price' => $exit->price,
-                    'lot_size' => $exit->lotSize,
-                    'note' => $exit->note,
+                    'price'     => $exit->price,
+                    'lot_size'  => $exit->lotSize,
+                    'note'      => $exit->note,
                 ]);
             }
 
@@ -104,7 +104,7 @@ final readonly class CreateTradeAction
 
             $trade = $this->recalculateTradeResult->execute(trade: $trade);
 
-            if ($data->status === TradeStatus::Closed && ! $trade->isClosed()) {
+            if ($data->status === TradeStatus::Closed && !$trade->isClosed()) {
                 throw InvalidTradeException::field(field: 'status', message: 'A closed trade must be fully exited.');
             }
 
@@ -134,11 +134,11 @@ final readonly class CreateTradeAction
         }
 
         if ($exit !== null) {
-            if (! $exit->price->isPositive() || ! $exit->lotSize->isPositive()) {
+            if (!$exit->price->isPositive() || !$exit->lotSize->isPositive()) {
                 throw InvalidTradeException::field(field: 'exit_price', message: 'Exit price and lot must be greater than zero.');
             }
 
-            if (! $exit->lotSize->equals($data->lotSize)) {
+            if (!$exit->lotSize->equals($data->lotSize)) {
                 throw InvalidTradeException::field(field: 'exit_lots', message: 'A trade created as closed must exit the full lot size.');
             }
 

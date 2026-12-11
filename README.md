@@ -194,11 +194,11 @@ The project is on **0.x** until the data model and workflow are frozen. A **1.0.
 
 Rules already in force:
 
-- destructive Artisan commands (`migrate:fresh`, `db:wipe`) are blocked when the default connection points at the `taursa` MySQL database;
-- never run `migrate:fresh` against the `taursa` MySQL database after entering real data;
+- before **v1.0.0**, schema changes are made directly in the create migrations and `migrate:fresh --seed` is allowed;
+- after **v1.0.0**, never reset the database; use additive migrations and `migrate`.
 - prefer additive migrations; discuss breaking schema changes before 1.0;
 - trades are soft-deleted;
-- accounts and symbols with history are archived/deactivated, not deleted;
+- accounts, trades, symbols and tags are soft-deleted and can be restored from Trash;
 - tests use `taursa_testing`;
 - back up before schema work:
 

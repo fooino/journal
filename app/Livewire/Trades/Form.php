@@ -138,19 +138,19 @@ final class Form extends Component
             $this->mae_price = $trade->mae_price?->value() ?? '';
             $this->mfe_price = $trade->mfe_price?->value() ?? '';
             $this->notes = $trade->notes ?? '';
-            $this->tag_ids = $trade->tags()->pluck('tags.id')->map(static fn ($id): int => (int) $id)->all();
+            $this->tag_ids = $trade->tags()->pluck('tags.id')->map(static fn($id): int => (int) $id)->all();
 
             $trade->load(relations: 'emotions');
             $this->emotion_ids_before = $trade->emotions
-                ->filter(static fn (Emotion $emotion): bool => $emotion->phase() === 'before')
+                ->filter(static fn(Emotion $emotion): bool => $emotion->phase() === 'before')
                 ->pluck('id')
-                ->map(static fn ($id): int => (int) $id)
+                ->map(static fn($id): int => (int) $id)
                 ->values()
                 ->all();
             $this->emotion_ids_after = $trade->emotions
-                ->filter(static fn (Emotion $emotion): bool => $emotion->phase() === 'after')
+                ->filter(static fn(Emotion $emotion): bool => $emotion->phase() === 'after')
                 ->pluck('id')
-                ->map(static fn ($id): int => (int) $id)
+                ->map(static fn($id): int => (int) $id)
                 ->values()
                 ->all();
 
@@ -172,7 +172,7 @@ final class Form extends Component
      */
     public function save(): void
     {
-        if (! $this->normalizeDecimalInputs()) {
+        if (!$this->normalizeDecimalInputs()) {
             return;
         }
 
@@ -222,9 +222,9 @@ final class Form extends Component
             maePrice: $this->blank($this->mae_price) ? null : Decimal::from(value: $this->mae_price),
             mfePrice: $this->blank($this->mfe_price) ? null : Decimal::from(value: $this->mfe_price),
             notes: $this->blank($this->notes) ? null : trim($this->notes),
-            tagIds: array_values(array_map(static fn ($id): int => (int) $id, $this->tag_ids)),
-            emotionIdsBefore: array_values(array_map(static fn ($id): int => (int) $id, $this->emotion_ids_before)),
-            emotionIdsAfter: array_values(array_map(static fn ($id): int => (int) $id, $this->emotion_ids_after)),
+            tagIds: array_values(array_map(static fn($id): int => (int) $id, $this->tag_ids)),
+            emotionIdsBefore: array_values(array_map(static fn($id): int => (int) $id, $this->emotion_ids_before)),
+            emotionIdsAfter: array_values(array_map(static fn($id): int => (int) $id, $this->emotion_ids_after)),
         );
 
         try {
@@ -276,7 +276,7 @@ final class Form extends Component
 
         $tag = Tag::query()->firstOrCreate(['name' => $name]);
 
-        if (! in_array($tag->id, $this->tag_ids, true)) {
+        if (!in_array($tag->id, $this->tag_ids, true)) {
             $this->tag_ids[] = $tag->id;
         }
 
@@ -291,7 +291,7 @@ final class Form extends Component
         if (in_array($tagId, $this->tag_ids, true)) {
             $this->tag_ids = array_values(array_filter(
                 array: $this->tag_ids,
-                callback: static fn (int $id): bool => $id !== $tagId,
+                callback: static fn(int $id): bool => $id !== $tagId,
             ));
 
             return;
@@ -310,7 +310,7 @@ final class Form extends Component
         if (in_array($emotionId, $this->{$property}, true)) {
             $this->{$property} = array_values(array_filter(
                 array: $this->{$property},
-                callback: static fn (int $id): bool => $id !== $emotionId,
+                callback: static fn(int $id): bool => $id !== $emotionId,
             ));
 
             return;
@@ -326,7 +326,7 @@ final class Form extends Component
     {
         $this->tag_ids = array_values(array_filter(
             array: $this->tag_ids,
-            callback: static fn (int $id): bool => $id !== $tagId,
+            callback: static fn(int $id): bool => $id !== $tagId,
         ));
     }
 
@@ -350,7 +350,7 @@ final class Form extends Component
         $search = trim($this->tag_search);
 
         return Tag::query()
-            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$search.'%'))
+            ->when($search !== '', fn($query) => $query->where('name', 'like', '%' . $search . '%'))
             ->orderBy('name')
             ->limit(8)
             ->get();
@@ -377,11 +377,11 @@ final class Form extends Component
         $preview = $this->preview();
 
         return view(view: 'livewire.trades.form', data: [
-            'account' => $account,
-            'symbol' => $symbol,
-            'riskAmount' => $preview['risk_amount'],
-            'riskPercent' => $preview['risk_percent'],
-            'plannedRr' => $preview['planned_rr'],
+            'account'            => $account,
+            'symbol'             => $symbol,
+            'riskAmount'         => $preview['risk_amount'],
+            'riskPercent'        => $preview['risk_percent'],
+            'plannedRr'          => $preview['planned_rr'],
             'conversionRequired' => $account !== null && $symbol !== null && $account['currency'] !== $symbol['quote_currency'],
         ])->title($this->tradeId === null ? 'New trade' : 'Edit trade');
     }
@@ -397,34 +397,34 @@ final class Form extends Component
         $requiresExit = $this->requiresExit();
 
         return [
-            'account_id' => ['required', 'integer', Rule::exists(table: 'accounts', column: 'id')],
-            'symbol_id' => ['required', 'integer', Rule::exists(table: 'symbols', column: 'id')],
-            'direction' => ['required', Rule::enum(Direction::class)],
-            'order_type' => ['required', Rule::enum(OrderType::class)],
-            'status' => ['required', Rule::enum(TradeStatus::class)],
-            'opened_at_local' => ['required', 'string', 'max:19'],
-            'entry_price' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'initial_stop_loss' => [Rule::requiredIf($requiresStop), 'nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'initial_take_profit' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'lot_size' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'conversion_rate' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'commission' => ['required', 'numeric', 'decimal:0,10', 'min:0'],
-            'swap' => ['required', 'numeric', 'decimal:0,10'],
-            'mae_price' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'mfe_price' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'notes' => ['nullable', 'string', 'max:20000'],
-            'tag_ids' => ['array'],
-            'tag_ids.*' => ['integer', Rule::exists(table: 'tags', column: 'id')],
-            'emotion_ids_before' => ['array'],
+            'account_id'           => ['required', 'integer', Rule::exists(table: 'accounts', column: 'id')],
+            'symbol_id'            => ['required', 'integer', Rule::exists(table: 'symbols', column: 'id')],
+            'direction'            => ['required', Rule::enum(Direction::class)],
+            'order_type'           => ['required', Rule::enum(OrderType::class)],
+            'status'               => ['required', Rule::enum(TradeStatus::class)],
+            'opened_at_local'      => ['required', 'string', 'max:19'],
+            'entry_price'          => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
+            'initial_stop_loss'    => [Rule::requiredIf($requiresStop), 'nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'initial_take_profit'  => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'lot_size'             => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
+            'conversion_rate'      => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
+            'commission'           => ['required', 'numeric', 'decimal:0,10', 'min:0'],
+            'swap'                 => ['required', 'numeric', 'decimal:0,10'],
+            'mae_price'            => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'mfe_price'            => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'notes'                => ['nullable', 'string', 'max:20000'],
+            'tag_ids'              => ['array'],
+            'tag_ids.*'            => ['integer', Rule::exists(table: 'tags', column: 'id')],
+            'emotion_ids_before'   => ['array'],
             'emotion_ids_before.*' => ['integer', Rule::exists(table: 'emotions', column: 'id')],
-            'emotion_ids_after' => ['array'],
-            'emotion_ids_after.*' => ['integer', Rule::exists(table: 'emotions', column: 'id')],
-            'screenshots' => ['array', 'max:8'],
-            'screenshots.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-            'exit_at_local' => [$requiresExit ? 'required' : 'nullable', 'string', 'max:19'],
-            'exit_price' => [$requiresExit ? 'required' : 'nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'exit_lots' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'exit_note' => ['nullable', 'string', 'max:1000'],
+            'emotion_ids_after'    => ['array'],
+            'emotion_ids_after.*'  => ['integer', Rule::exists(table: 'emotions', column: 'id')],
+            'screenshots'          => ['array', 'max:8'],
+            'screenshots.*'        => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'exit_at_local'        => [$requiresExit ? 'required' : 'nullable', 'string', 'max:19'],
+            'exit_price'           => [$requiresExit ? 'required' : 'nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'exit_lots'            => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'exit_note'            => ['nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -457,9 +457,9 @@ final class Form extends Component
         }
 
         return [
-            'risk_amount' => $metrics->risk?->riskAmount->format(precision: 2),
+            'risk_amount'  => $metrics->risk?->riskAmount->format(precision: 2),
             'risk_percent' => $metrics->risk?->riskPercent->format(precision: 2),
-            'planned_rr' => $metrics->plannedRewardRisk?->format(precision: 2),
+            'planned_rr'   => $metrics->plannedRewardRisk?->format(precision: 2),
         ];
     }
 
@@ -517,9 +517,9 @@ final class Form extends Component
             ->where('is_active', true)
             ->orderedByPriority()
             ->get()
-            ->map(static fn (Emotion $emotion): array => [
-                'id' => $emotion->id,
-                'name' => $emotion->name,
+            ->map(static fn(Emotion $emotion): array => [
+                'id'    => $emotion->id,
+                'name'  => $emotion->name,
                 'color' => $emotion->color,
             ])
             ->values()
@@ -532,14 +532,13 @@ final class Form extends Component
     private function loadLibraries(): void
     {
         $this->accounts = Account::query()
-            ->where('is_archived', false)
             ->orderedByPriority()
             ->get()
-            ->map(static fn (Account $account): array => [
-                'id' => $account->id,
-                'name' => $account->label(),
-                'currency' => $account->currency,
-                'balance' => $account->balance->value(),
+            ->map(static fn(Account $account): array => [
+                'id'              => $account->id,
+                'name'            => $account->label(),
+                'currency'        => $account->currency,
+                'balance'         => $account->balance->value(),
                 'balance_display' => $account->balance->format(precision: 2),
             ])
             ->values()
@@ -549,11 +548,11 @@ final class Form extends Component
             ->where('is_active', true)
             ->orderedByPriority()
             ->get()
-            ->map(static fn (Symbol $symbol): array => [
-                'id' => $symbol->id,
-                'name' => $symbol->name,
-                'display_name' => $symbol->label(),
-                'contract_size' => $symbol->contract_size->value(),
+            ->map(static fn(Symbol $symbol): array => [
+                'id'             => $symbol->id,
+                'name'           => $symbol->name,
+                'display_name'   => $symbol->label(),
+                'contract_size'  => $symbol->contract_size->value(),
                 'quote_currency' => $symbol->quote_currency,
             ])
             ->values()

@@ -32,8 +32,8 @@ test('the dashboard renders analytics when closed trades exist', function (): vo
 
     Trade::factory()->closedWin()->create([
         'account_id' => $account->id,
-        'symbol_id' => $symbol->id,
-        'net_pnl' => '100',
+        'symbol_id'  => $symbol->id,
+        'net_pnl'    => '100',
         'r_multiple' => '2',
     ]);
 

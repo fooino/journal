@@ -13,6 +13,7 @@ use App\Livewire\Dashboard;
 use App\Livewire\Imports\Create as ImportCreate;
 use App\Livewire\Symbols\Index as SymbolsIndex;
 use App\Livewire\Tags\Index as TagsIndex;
+use App\Livewire\Trash\Index as TrashIndex;
 use App\Livewire\Trades\Form as TradeForm;
 use App\Livewire\Trades\Index as TradesIndex;
 use App\Livewire\Trades\Show as TradeShow;
@@ -32,6 +33,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::get('imports', ImportCreate::class)->name('imports.create');
     Route::get('symbols', SymbolsIndex::class)->name('symbols.index');
     Route::get('tags', TagsIndex::class)->name('tags.index');
+    Route::get('trash', TrashIndex::class)->name('trash.index');
 
     Route::get('trades', TradesIndex::class)->name('trades.index');
     Route::get('trades/create', TradeForm::class)->name('trades.create');

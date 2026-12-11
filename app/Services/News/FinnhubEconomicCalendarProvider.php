@@ -29,9 +29,9 @@ final readonly class FinnhubEconomicCalendarProvider implements EconomicCalendar
             $response = Http::timeout(20)
                 ->withToken($key)
                 ->acceptJson()
-                ->get((string) config('news.drivers.finnhub.base_url').'/calendar/economic', [
+                ->get((string) config('news.drivers.finnhub.base_url') . '/calendar/economic', [
                     'from' => $from->toDateString(),
-                    'to' => $to->toDateString(),
+                    'to'   => $to->toDateString(),
                 ]);
         } catch (ConnectionException $exception) {
             throw new EconomicCalendarUnavailableException(message: 'Finnhub could not be reached.', previous: $exception);
@@ -41,25 +41,25 @@ final readonly class FinnhubEconomicCalendarProvider implements EconomicCalendar
             throw new EconomicCalendarUnavailableException(message: 'Your Finnhub key does not have economic-calendar access. Use the forexfactory driver or upgrade the Finnhub plan.');
         }
 
-        if (! $response->successful()) {
+        if (!$response->successful()) {
             throw new EconomicCalendarUnavailableException(message: 'Finnhub returned an error while fetching the calendar.');
         }
 
         $payload = $response->json();
 
-        if (! is_array($payload)) {
+        if (!is_array($payload)) {
             throw new EconomicCalendarUnavailableException(message: 'Finnhub returned an unexpected payload.');
         }
 
         $rows = $payload['economicCalendar'] ?? [];
         $events = [];
 
-        if (! is_array($rows)) {
+        if (!is_array($rows)) {
             return [];
         }
 
         foreach ($rows as $row) {
-            if (! is_array($row) || strtolower((string) ($row['impact'] ?? '')) !== 'high') {
+            if (!is_array($row) || strtolower((string) ($row['impact'] ?? '')) !== 'high') {
                 continue;
             }
 
@@ -85,7 +85,7 @@ final readonly class FinnhubEconomicCalendarProvider implements EconomicCalendar
 
             $events[] = new EconomicEventData(
                 source: 'finnhub',
-                externalId: sha1($scheduledAt->format('Y-m-d H:i:s').'|'.$currency.'|'.$title),
+                externalId: sha1($scheduledAt->format('Y-m-d H:i:s') . '|' . $currency . '|' . $title),
                 title: $title,
                 currency: $currency,
                 scheduledAt: $scheduledAt,

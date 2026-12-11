@@ -31,7 +31,7 @@
     <div class="overflow-x-auto">
         <table class="w-full min-w-[600px] border-collapse text-left text-[11px]">
             <thead>
-                <tr class="border-b border-line text-[9px] uppercase tracking-[0.12em] text-faint">
+                <tr class="border-b border-line text-[9px] uppercase tracking-[0.12em] text-muted">
                     <th class="px-5 py-2 font-medium">Metric</th>
                     <th class="px-3 py-2 text-right font-medium">Current</th>
                     <th class="px-3 py-2 text-right font-medium">Baseline</th>
@@ -49,7 +49,7 @@
                         <td class="px-5 py-2.5 text-muted">{{ $metric->label }}</td>
                         <td class="tabular px-3 py-2.5 text-right font-medium text-ink">{{ $metric->current }}</td>
                         <td class="tabular px-3 py-2.5 text-right text-muted">{{ $metric->baseline }}</td>
-                        <td class="tabular px-5 py-2.5 text-right font-medium {{ $isImprovement ? 'text-positive' : ($isRegression ? 'text-negative' : 'text-faint') }}">
+                        <td class="tabular px-5 py-2.5 text-right font-medium {{ $isImprovement ? 'text-positive' : ($isRegression ? 'text-negative' : 'text-muted') }}">
                             @if ($delta === null)
                                 —
                             @else
@@ -63,7 +63,7 @@
     </div>
 </section>
 
-@if ($selectedAccount?->type->isProp() && $guardrailChart)
+@if ($selectedAccount && $guardrailChart)
     <section class="border border-brand/25 bg-brand/5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-brand/20 px-5 py-4">
             <div>
@@ -71,16 +71,16 @@
                 <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">{{ $selectedAccount->name }} · current balance vs limits</h2>
             </div>
             <div class="flex flex-wrap gap-3 text-right text-[10px]">
-                <div><p class="text-faint">Current</p><p class="tabular text-ink">USD {{ $selectedAccount->current_balance->format(precision: 2) }}</p></div>
-                <div><p class="text-faint">Max floor</p><p class="tabular text-negative">{{ $selectedAccount->maxDrawdownFloor()?->format(precision: 2) ?? '—' }}</p></div>
-                <div><p class="text-faint">Daily floor</p><p class="tabular text-warning">{{ $selectedAccount->dailyDrawdownFloor()?->format(precision: 2) ?? '—' }}</p></div>
-                <div><p class="text-faint">Target</p><p class="tabular text-positive">{{ $selectedAccount->targetLevel()?->format(precision: 2) ?? '—' }}</p></div>
+                <div><p class="text-muted">Current</p><p class="tabular text-ink">USD {{ $selectedAccount->current_balance->format(precision: 2) }}</p></div>
+                <div><p class="text-muted">Max floor</p><p class="tabular text-negative">{{ $selectedAccount->maxDrawdownFloor()?->format(precision: 2) ?? '—' }}</p></div>
+                <div><p class="text-muted">Daily floor</p><p class="tabular text-warning">{{ $selectedAccount->dailyDrawdownFloor()?->format(precision: 2) ?? '—' }}</p></div>
+                <div><p class="text-muted">Target</p><p class="tabular text-positive">{{ $selectedAccount->targetLevel()?->format(precision: 2) ?? '—' }}</p></div>
             </div>
         </div>
         <div class="h-[300px] p-4">
             <canvas data-chart="{{ json_encode($guardrailChart) }}" data-chart-key="analytics-guardrails"></canvas>
         </div>
-        <p class="border-t border-brand/15 px-5 py-3 text-[10px] text-faint">Daily floor appears after the hourly prop calculation has run for today.</p>
+        <p class="border-t border-brand/15 px-5 py-3 text-[10px] text-muted">Daily floor appears after the hourly prop calculation has run for today.</p>
     </section>
 @endif
 
@@ -91,7 +91,7 @@
                 <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Equity</p>
                 <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">The result curve</h2>
             </div>
-            <span class="text-[10px] uppercase tracking-[0.12em] text-faint">{{ $summary->currency }}</span>
+            <span class="text-[10px] uppercase tracking-[0.12em] text-muted">{{ $summary->currency }}</span>
         </div>
         <div class="h-[300px] p-4">
             <canvas data-chart="{{ json_encode($equityChart) }}" data-chart-key="analytics-equity"></canvas>

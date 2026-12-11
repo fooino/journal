@@ -19,7 +19,7 @@ final class TimezoneContext
      */
     public function set(string $timezone): void
     {
-        if (! Date::validateTimezone(timezone: $timezone)) {
+        if (!Date::validateTimezone(timezone: $timezone)) {
             throw new InvalidArgumentException(message: sprintf('The timezone [%s] is not valid.', $timezone));
         }
 

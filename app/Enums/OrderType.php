@@ -17,9 +17,9 @@ enum OrderType: string
     public function label(): string
     {
         return match ($this) {
-            self::Market => 'Market',
-            self::Limit => 'Limit',
-            self::Stop => 'Stop',
+            self::Market    => 'Market',
+            self::Limit     => 'Limit',
+            self::Stop      => 'Stop',
             self::StopLimit => 'Stop limit',
         };
     }

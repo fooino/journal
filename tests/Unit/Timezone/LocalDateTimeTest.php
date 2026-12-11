@@ -27,7 +27,7 @@ test('it formats utc values back into local input and display values', function 
 });
 
 test('it accepts a custom browser timezone from the request header', function (): void {
-    Route::get('/timezone-probe', fn (): string => app(TimezoneContext::class)->get())
+    Route::get('/timezone-probe', fn(): string => app(TimezoneContext::class)->get())
         ->middleware(ResolveTimezone::class);
 
     $this->withHeader('X-Timezone', 'Europe/Berlin')
@@ -37,7 +37,7 @@ test('it accepts a custom browser timezone from the request header', function ()
 });
 
 test('it falls back to the configured timezone for an invalid header', function (): void {
-    Route::get('/timezone-probe', fn (): string => app(TimezoneContext::class)->get())
+    Route::get('/timezone-probe', fn(): string => app(TimezoneContext::class)->get())
         ->middleware(ResolveTimezone::class);
 
     $this->withHeader('X-Timezone', 'Not/AZone')

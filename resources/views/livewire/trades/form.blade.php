@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="{{ $tradeId ? route('trades.show', $tradeId) : route('trades.index') }}" wire:navigate class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint transition-colors hover:text-ink">
+        <a href="{{ $tradeId ? route('trades.show', $tradeId) : route('trades.index') }}" wire:navigate class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink">
             <x-ui.icon name="chevron-left" class="size-3.5" />
             {{ $tradeId ? 'Back to trade' : 'All trades' }}
         </a>
@@ -83,7 +83,7 @@
                     <div class="flex items-end">
                         @if ($account && $symbol)
                             <div class="w-full border border-line bg-canvas px-3 py-2.5">
-                                <p class="text-[9px] uppercase tracking-[0.14em] text-faint">Reference</p>
+                                <p class="text-[9px] uppercase tracking-[0.14em] text-muted">Reference</p>
                                 <p class="mt-0.5 text-[11px] text-muted">{{ $account['currency'] }} {{ $account['balance_display'] }} · {{ $symbol['name'] }} contract {{ $symbol['contract_size'] }}</p>
                             </div>
                         @endif
@@ -146,7 +146,7 @@
                     <div class="mt-5 border-t border-line pt-5">
                         <div class="mb-4">
                             <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">First and final exit</p>
-                            <p class="mt-1 text-[11px] leading-5 text-faint">Backfilling a completed trade? Enter the exit here. Partial exits can be added from the trade page.</p>
+                            <p class="mt-1 text-[11px] leading-5 text-muted">Backfilling a completed trade? Enter the exit here. Partial exits can be added from the trade page.</p>
                         </div>
 
                         <div class="grid gap-4 sm:grid-cols-2">
@@ -176,7 +176,7 @@
             </x-ui.card>
 
             <div class="flex items-center justify-between border-t border-line pt-5">
-                <a href="{{ $tradeId ? route('trades.show', $tradeId) : route('trades.index') }}" wire:navigate class="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint hover:text-ink">Cancel</a>
+                <a href="{{ $tradeId ? route('trades.show', $tradeId) : route('trades.index') }}" wire:navigate class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted hover:text-ink">Cancel</a>
                 <x-ui.button type="submit" icon="check">{{ $tradeId ? 'Save changes' : 'Log trade' }}</x-ui.button>
             </div>
         </div>
@@ -200,7 +200,7 @@
                         <dd class="tabular text-lg font-semibold text-ink">{{ $plannedRr ? $plannedRr.'R' : '—' }}</dd>
                     </div>
                 </dl>
-                <p class="border-t border-brand/15 px-5 py-3 text-[10px] leading-4 text-faint">Risk uses the reference account balance, not the current balance.</p>
+                <p class="border-t border-brand/15 px-5 py-3 text-[10px] leading-4 text-muted">Risk uses the reference account balance, not the current balance.</p>
             </section>
 
             <x-ui.card title="Tags" description="Search or create — Enter saves a new tag.">
@@ -219,7 +219,7 @@
                         wire:model.live.debounce.300ms="tag_search"
                         wire:keydown.enter.prevent="addTagFromSearch"
                         placeholder="Find or create tag…"
-                        class="h-9 min-w-0 flex-1 rounded-[4px] border border-line bg-canvas px-3 text-[12px] text-ink placeholder:text-faint focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/20"
+                        class="h-9 min-w-0 flex-1 rounded-[4px] border border-line bg-canvas px-3 text-[12px] text-ink placeholder:text-muted focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/20"
                     />
                     <button type="button" wire:click="addTagFromSearch" class="flex size-9 items-center justify-center border border-line text-muted hover:border-brand/50 hover:text-brand" aria-label="Add tag">
                         <x-ui.icon name="plus" class="size-4" />
@@ -231,10 +231,10 @@
                         @forelse ($this->tagSuggestions as $suggestion)
                             <button type="button" wire:click="toggleTag({{ $suggestion->id }})" class="flex w-full items-center justify-between border-b border-line px-3 py-2 text-left text-[11px] text-muted last:border-0 hover:bg-raised hover:text-ink">
                                 <span>{{ $suggestion->name }}</span>
-                                <span class="text-faint">{{ in_array($suggestion->id, $tag_ids, true) ? 'Selected' : 'Add' }}</span>
+                                <span class="text-muted">{{ in_array($suggestion->id, $tag_ids, true) ? 'Selected' : 'Add' }}</span>
                             </button>
                         @empty
-                            <p class="px-3 py-2 text-[11px] text-faint">No match. Press Enter to create “{{ $tag_search }}”.</p>
+                            <p class="px-3 py-2 text-[11px] text-muted">No match. Press Enter to create “{{ $tag_search }}”.</p>
                         @endforelse
                     </div>
                 @endif
@@ -252,8 +252,8 @@
                     @foreach ($emotionGroups as $phase => $group)
                         <div>
                             <div class="mb-2 flex items-center justify-between">
-                                <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">{{ $group['label'] }}</p>
-                                <span class="text-[9px] text-faint">{{ count($group['ids']) }} selected</span>
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">{{ $group['label'] }}</p>
+                                <span class="text-[9px] text-muted">{{ count($group['ids']) }} selected</span>
                             </div>
                             <div class="flex flex-wrap gap-1.5">
                                 @foreach ($emotions as $emotion)
@@ -276,9 +276,9 @@
 
             <x-ui.card title="Screenshots" description="Multiple chart images per position.">
                 <label class="flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-line bg-canvas px-4 py-6 text-center transition-colors hover:border-brand/50">
-                    <x-ui.icon name="camera" class="size-5 text-faint" />
+                    <x-ui.icon name="camera" class="size-5 text-muted" />
                     <span class="text-[11px] text-muted">Choose chart screenshots</span>
-                    <span class="text-[10px] text-faint">JPG, PNG or WEBP · max 10 MB each · 8 files</span>
+                    <span class="text-[10px] text-muted">JPG, PNG or WEBP · max 10 MB each · 8 files</span>
                     <input type="file" wire:model="screenshots" accept="image/png,image/jpeg,image/webp" multiple class="sr-only" />
                 </label>
 

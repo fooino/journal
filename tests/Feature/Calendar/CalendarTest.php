@@ -17,10 +17,10 @@ test('the calendar renders and saves daily notes', function (): void {
 
     Trade::factory()->closedWin()->create([
         'account_id' => $account->id,
-        'symbol_id' => $symbol->id,
-        'opened_at' => '2026-12-02 08:00:00',
-        'closed_at' => '2026-12-02 10:00:00',
-        'net_pnl' => '100',
+        'symbol_id'  => $symbol->id,
+        'opened_at'  => '2026-12-02 08:00:00',
+        'closed_at'  => '2026-12-02 10:00:00',
+        'net_pnl'    => '100',
         'r_multiple' => '2',
     ]);
 

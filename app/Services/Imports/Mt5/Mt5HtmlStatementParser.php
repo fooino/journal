@@ -36,13 +36,13 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
         $dom = new DOMDocument;
         $previous = libxml_use_internal_errors(use_errors: true);
         $loaded = $dom->loadHTML(
-            source: '<?xml encoding="UTF-8">'.$html,
+            source: '<?xml encoding="UTF-8">' . $html,
             options: LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING,
         );
         libxml_clear_errors();
         libxml_use_internal_errors(use_errors: $previous);
 
-        if (! $loaded) {
+        if (!$loaded) {
             throw new InvalidStatementException(message: 'The statement HTML could not be parsed.');
         }
 
@@ -167,7 +167,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
                     continue;
                 }
 
-                if ($indexes === [] || ! $this->isDataRow(cells: $cells)) {
+                if ($indexes === [] || !$this->isDataRow(cells: $cells)) {
                     continue;
                 }
 
@@ -187,7 +187,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
                     continue;
                 }
 
-                if ($indexes === [] || ! $this->isDataRow(cells: $cells)) {
+                if ($indexes === [] || !$this->isDataRow(cells: $cells)) {
                     continue;
                 }
 
@@ -232,8 +232,8 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
         $ticket = $this->cell(cells: $cells, index: $positionIndex);
         $symbol = $this->cell(cells: $cells, index: $symbolIndex);
         $direction = match (strtolower($this->cell(cells: $cells, index: $typeIndex))) {
-            'buy' => Direction::Buy,
-            'sell' => Direction::Sell,
+            'buy'   => Direction::Buy,
+            'sell'  => Direction::Sell,
             default => null,
         };
         $volume = $this->decimal(value: $this->cell(cells: $cells, index: $volumeIndex));
@@ -242,7 +242,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
         $openedAt = $this->cell(cells: $cells, index: $openTimeIndex);
         $closedAt = $this->cell(cells: $cells, index: $closeTimeIndex);
 
-        if (! ctype_digit($ticket) || $symbol === '' || $direction === null || $volume === null || $entryPrice === null || $exitPrice === null
+        if (!ctype_digit($ticket) || $symbol === '' || $direction === null || $volume === null || $entryPrice === null || $exitPrice === null
             || preg_match(self::DATE_PATTERN, $openedAt) !== 1 || preg_match(self::DATE_PATTERN, $closedAt) !== 1) {
             return null;
         }
@@ -297,12 +297,12 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
         $direction = str_starts_with($type, 'sell') ? Direction::Sell : (str_starts_with($type, 'buy') ? Direction::Buy : null);
         $orderType = match (true) {
             str_contains($type, 'stop limit') => OrderType::StopLimit,
-            str_contains($type, 'limit') => OrderType::Limit,
-            str_contains($type, 'stop') => OrderType::Stop,
-            default => OrderType::Market,
+            str_contains($type, 'limit')      => OrderType::Limit,
+            str_contains($type, 'stop')       => OrderType::Stop,
+            default                           => OrderType::Market,
         };
 
-        if (! ctype_digit($ticket) || $symbol === '' || $direction === null || $volume === null || preg_match(self::DATE_PATTERN, $openedAt) !== 1) {
+        if (!ctype_digit($ticket) || $symbol === '' || $direction === null || $volume === null || preg_match(self::DATE_PATTERN, $openedAt) !== 1) {
             return null;
         }
 
@@ -331,7 +331,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
      */
     private function looksLikePositionsHeader(array $cells): bool
     {
-        $normalized = array_map(fn (string $cell): string => $this->normalizeHeader(cell: $cell), $cells);
+        $normalized = array_map(fn(string $cell): string => $this->normalizeHeader(cell: $cell), $cells);
 
         return in_array('position', $normalized, true)
             && in_array('symbol', $normalized, true)
@@ -346,7 +346,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
      */
     private function looksLikeOrdersHeader(array $cells): bool
     {
-        $normalized = array_map(fn (string $cell): string => $this->normalizeHeader(cell: $cell), $cells);
+        $normalized = array_map(fn(string $cell): string => $this->normalizeHeader(cell: $cell), $cells);
 
         return in_array('order', $normalized, true)
             && in_array('state', $normalized, true)
@@ -400,11 +400,11 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
         $cells = [];
 
         foreach ($row->childNodes as $child) {
-            if (! $child instanceof DOMElement) {
+            if (!$child instanceof DOMElement) {
                 continue;
             }
 
-            if (! in_array(strtolower($child->tagName), ['td', 'th'], true)) {
+            if (!in_array(strtolower($child->tagName), ['td', 'th'], true)) {
                 continue;
             }
 
@@ -501,7 +501,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
             return (string) mb_convert_encoding($contents, 'UTF-8', 'UTF-16LE');
         }
 
-        if (! mb_check_encoding($contents, 'UTF-8')) {
+        if (!mb_check_encoding($contents, 'UTF-8')) {
             return (string) mb_convert_encoding($contents, 'UTF-8', 'Windows-1252');
         }
 

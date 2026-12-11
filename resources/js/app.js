@@ -87,7 +87,7 @@ function showToast({ message = '', variant = 'default', timeout = 3800 } = {}) {
             .replaceAll('&', '&amp;')
             .replaceAll('<', '&lt;')
             .replaceAll('>', '&gt;')}</span>
-        <button type="button" class="text-faint transition-colors hover:text-ink" aria-label="Dismiss">&times;</button>
+        <button type="button" class="text-muted transition-colors hover:text-ink" aria-label="Dismiss">&times;</button>
     `;
 
     const remove = () => {
@@ -105,10 +105,6 @@ document.addEventListener('livewire:init', () => {
         const payload = Array.isArray(event) ? event[0] : event;
         showToast(payload);
     });
-});
-
-window.addEventListener('notify', (event) => {
-    showToast(event.detail);
 });
 
 document.addEventListener('alpine:init', () => {

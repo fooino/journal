@@ -24,16 +24,16 @@ final readonly class ClosedTradeReportQuery
         $trades = Trade::query()
             ->with(relations: ['symbol:id,name', 'account:id,name,client_id', 'tags:id,name', 'emotions:id,name'])
             ->withCount([
-                'adjustments as stop_adjustments_count' => fn ($query) => $query->where('type', AdjustmentType::StopLossMoved->value),
+                'adjustments as stop_adjustments_count' => fn($query) => $query->where('type', AdjustmentType::StopLossMoved->value),
                 'exits as exits_count',
             ])
             ->where('status', TradeStatus::Closed->value)
             ->whereNotNull('closed_at')
             ->forAccount($filter->accountId)
-            ->when($filter->symbolId !== null, fn ($query) => $query->where('symbol_id', $filter->symbolId))
-            ->when($filter->tagId !== null, fn ($query) => $query->whereHas('tags', fn ($tagQuery) => $tagQuery->whereKey($filter->tagId)))
-            ->when($filter->fromUtc !== null, fn ($query) => $query->where('closed_at', '>=', $filter->fromUtc))
-            ->when($filter->toUtc !== null, fn ($query) => $query->where('closed_at', '<', $filter->toUtc))
+            ->when($filter->symbolId !== null, fn($query) => $query->where('symbol_id', $filter->symbolId))
+            ->when($filter->tagId !== null, fn($query) => $query->whereHas('tags', fn($tagQuery) => $tagQuery->whereKey($filter->tagId)))
+            ->when($filter->fromUtc !== null, fn($query) => $query->where('closed_at', '>=', $filter->fromUtc))
+            ->when($filter->toUtc !== null, fn($query) => $query->where('closed_at', '<', $filter->toUtc))
             ->orderBy('closed_at')
             ->get();
 
@@ -96,11 +96,11 @@ final readonly class ClosedTradeReportQuery
         }
 
         $accounts = Account::query()
-            ->when($filter->accountId !== null, fn ($query) => $query->whereKey($filter->accountId))
+            ->when($filter->accountId !== null, fn($query) => $query->whereKey($filter->accountId))
             ->get(columns: ['id', 'name', 'balance']);
 
         $startingBalance = $accounts->reduce(
-            callback: static fn (Decimal $carry, Account $account): Decimal => $carry->add($account->balance),
+            callback: static fn(Decimal $carry, Account $account): Decimal => $carry->add($account->balance),
             initial: Decimal::zero(),
         );
 

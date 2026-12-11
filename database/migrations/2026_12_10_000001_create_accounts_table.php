@@ -9,28 +9,33 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('accounts', function (Blueprint $table): void {
             $table->id();
+            $table->string('client_id', 40)->nullable()->unique();
+            $table->unsignedInteger('priority')->default(0);
             $table->string('name', 120);
             $table->string('firm_name', 120)->nullable();
             $table->string('type', 20)->default(AccountType::Demo->value);
-            $table->char('currency', 3)->default('USD');
             $table->decimal('balance', 40, 10);
-            $table->boolean('is_archived')->default(false);
+            $table->decimal('current_balance', 40, 10)->default(0);
+            $table->decimal('daily_max_drawdown_percent', 10, 5)->nullable();
+            $table->decimal('daily_max_drawdown_amount', 40, 10)->nullable();
+            $table->decimal('daily_start_balance', 40, 10)->nullable();
+            $table->decimal('max_drawdown_percent', 10, 5)->nullable();
+            $table->decimal('max_drawdown_amount', 40, 10)->nullable();
+            $table->decimal('target_percent', 10, 5)->nullable();
+            $table->decimal('target_amount', 40, 10)->nullable();
+            $table->date('drawdowns_calculated_on')->nullable();
             $table->timestamps();
+            $table->softDeletes();
 
-            $table->index(['is_archived', 'name']);
+            $table->index('name');
+            $table->index('priority');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('accounts');

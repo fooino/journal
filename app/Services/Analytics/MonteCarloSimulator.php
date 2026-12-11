@@ -129,10 +129,10 @@ final readonly class MonteCarloSimulator
         foreach ($values as $value) {
             $index = match (true) {
                 $value < -10 * self::SCALE => 0,
-                $value < 0 => 1,
-                $value < 10 * self::SCALE => 2,
-                $value < 20 * self::SCALE => 3,
-                default => 4,
+                $value < 0                 => 1,
+                $value < 10 * self::SCALE  => 2,
+                $value < 20 * self::SCALE  => 3,
+                default                    => 4,
             };
 
             $counts[$index]++;

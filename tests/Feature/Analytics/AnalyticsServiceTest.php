@@ -24,64 +24,64 @@ function analyticsFixture(): array
     $tag = Tag::factory()->create(['name' => 'A+ setup']);
 
     $win = Trade::factory()->create([
-        'account_id' => $account->id,
-        'symbol_id' => $symbol->id,
-        'direction' => Direction::Buy,
-        'status' => TradeStatus::Closed,
-        'opened_at' => '2026-12-01 09:00:00',
-        'closed_at' => '2026-12-01 10:00:00',
-        'entry_price' => '4020',
-        'initial_stop_loss' => '4010',
-        'lot_size' => '0.05',
-        'gross_pnl' => '100',
-        'net_pnl' => '100',
-        'r_multiple' => '2',
+        'account_id'         => $account->id,
+        'symbol_id'          => $symbol->id,
+        'direction'          => Direction::Buy,
+        'status'             => TradeStatus::Closed,
+        'opened_at'          => '2026-12-01 09:00:00',
+        'closed_at'          => '2026-12-01 10:00:00',
+        'entry_price'        => '4020',
+        'initial_stop_loss'  => '4010',
+        'lot_size'           => '0.05',
+        'gross_pnl'          => '100',
+        'net_pnl'            => '100',
+        'r_multiple'         => '2',
         'average_exit_price' => '4040',
-        'exited_lots' => '0.05',
+        'exited_lots'        => '0.05',
     ]);
     $win->tags()->attach($tag);
     $win->adjustments()->create([
-        'type' => AdjustmentType::StopLossMoved,
+        'type'        => AdjustmentType::StopLossMoved,
         'occurred_at' => '2026-12-01 09:30:00',
-        'from_price' => '4010',
-        'to_price' => '4020',
+        'from_price'  => '4010',
+        'to_price'    => '4020',
     ]);
     $win->exits()->create(['exited_at' => '2026-12-01 09:45:00', 'price' => '4030', 'lot_size' => '0.02']);
     $win->exits()->create(['exited_at' => '2026-12-01 10:00:00', 'price' => '4040', 'lot_size' => '0.03']);
 
     $loss = Trade::factory()->create([
-        'account_id' => $account->id,
-        'symbol_id' => $symbol->id,
-        'direction' => Direction::Sell,
-        'status' => TradeStatus::Closed,
-        'opened_at' => '2026-12-02 09:00:00',
-        'closed_at' => '2026-12-02 10:00:00',
-        'entry_price' => '4020',
-        'initial_stop_loss' => '4030',
-        'lot_size' => '0.05',
-        'gross_pnl' => '-50',
-        'net_pnl' => '-50',
-        'r_multiple' => '-1',
+        'account_id'         => $account->id,
+        'symbol_id'          => $symbol->id,
+        'direction'          => Direction::Sell,
+        'status'             => TradeStatus::Closed,
+        'opened_at'          => '2026-12-02 09:00:00',
+        'closed_at'          => '2026-12-02 10:00:00',
+        'entry_price'        => '4020',
+        'initial_stop_loss'  => '4030',
+        'lot_size'           => '0.05',
+        'gross_pnl'          => '-50',
+        'net_pnl'            => '-50',
+        'r_multiple'         => '-1',
         'average_exit_price' => '4030',
-        'exited_lots' => '0.05',
+        'exited_lots'        => '0.05',
     ]);
     $loss->exits()->create(['exited_at' => '2026-12-02 10:00:00', 'price' => '4030', 'lot_size' => '0.05']);
 
     $flat = Trade::factory()->create([
-        'account_id' => $account->id,
-        'symbol_id' => $symbol->id,
-        'direction' => Direction::Buy,
-        'status' => TradeStatus::Closed,
-        'opened_at' => '2026-12-03 09:00:00',
-        'closed_at' => '2026-12-03 10:00:00',
-        'entry_price' => '4020',
-        'initial_stop_loss' => '4010',
-        'lot_size' => '0.05',
-        'gross_pnl' => '0',
-        'net_pnl' => '0',
-        'r_multiple' => '0',
+        'account_id'         => $account->id,
+        'symbol_id'          => $symbol->id,
+        'direction'          => Direction::Buy,
+        'status'             => TradeStatus::Closed,
+        'opened_at'          => '2026-12-03 09:00:00',
+        'closed_at'          => '2026-12-03 10:00:00',
+        'entry_price'        => '4020',
+        'initial_stop_loss'  => '4010',
+        'lot_size'           => '0.05',
+        'gross_pnl'          => '0',
+        'net_pnl'            => '0',
+        'r_multiple'         => '0',
         'average_exit_price' => '4020',
-        'exited_lots' => '0.05',
+        'exited_lots'        => '0.05',
     ]);
     $flat->exits()->create(['exited_at' => '2026-12-03 10:00:00', 'price' => '4020', 'lot_size' => '0.05']);
 
@@ -171,23 +171,23 @@ test('it exposes risk bands, emotions, exit efficiency, concentration and advanc
 
     foreach (range(1, 6) as $index) {
         $trade = Trade::factory()->create([
-            'account_id' => $account->id,
-            'symbol_id' => $symbol->id,
-            'status' => TradeStatus::Closed,
-            'opened_at' => '2026-12-0'.$index.' 09:00:00',
-            'closed_at' => '2026-12-0'.$index.' 10:00:00',
-            'entry_price' => '4020',
-            'initial_stop_loss' => '4010',
+            'account_id'          => $account->id,
+            'symbol_id'           => $symbol->id,
+            'status'              => TradeStatus::Closed,
+            'opened_at'           => '2026-12-0' . $index . ' 09:00:00',
+            'closed_at'           => '2026-12-0' . $index . ' 10:00:00',
+            'entry_price'         => '4020',
+            'initial_stop_loss'   => '4010',
             'initial_take_profit' => '4040',
-            'lot_size' => '0.05',
-            'risk_percent' => $index <= 3 ? '0.50000' : '0.25000',
-            'planned_rr' => $index <= 3 ? '2' : '1',
-            'gross_pnl' => $index <= 3 ? '100' : '-50',
-            'net_pnl' => $index <= 3 ? '100' : '-50',
-            'r_multiple' => $index <= 3 ? '2' : '-1',
-            'mae_price' => $index <= 3 ? '4012' : '4010',
-            'mfe_price' => $index <= 3 ? '4060' : '4030',
-            'exited_lots' => '0.05',
+            'lot_size'            => '0.05',
+            'risk_percent'        => $index <= 3 ? '0.50000' : '0.25000',
+            'planned_rr'          => $index <= 3 ? '2' : '1',
+            'gross_pnl'           => $index <= 3 ? '100' : '-50',
+            'net_pnl'             => $index <= 3 ? '100' : '-50',
+            'r_multiple'          => $index <= 3 ? '2' : '-1',
+            'mae_price'           => $index <= 3 ? '4012' : '4010',
+            'mfe_price'           => $index <= 3 ? '4060' : '4030',
+            'exited_lots'         => '0.05',
         ]);
 
         $trade->emotions()->attach($fomo->id, ['phase' => 'before']);
@@ -216,13 +216,13 @@ test('it compares the selected period with the preceding baseline period', funct
 
     Trade::factory()->closedWin()->create([
         'account_id' => $account->id,
-        'symbol_id' => $symbol->id,
-        'closed_at' => '2026-12-09 10:00:00',
+        'symbol_id'  => $symbol->id,
+        'closed_at'  => '2026-12-09 10:00:00',
     ]);
     Trade::factory()->closedLoss()->create([
         'account_id' => $account->id,
-        'symbol_id' => $symbol->id,
-        'closed_at' => '2026-12-02 10:00:00',
+        'symbol_id'  => $symbol->id,
+        'closed_at'  => '2026-12-02 10:00:00',
     ]);
 
     $comparison = app(AnalyticsService::class)->compare(

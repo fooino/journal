@@ -67,7 +67,7 @@
                 <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
                     <div>
                         <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Equity curve</p>
-                        <p class="mt-1 text-[11px] text-faint">{{ $summary->currency }} {{ $summary->startingBalance->format(precision: 2) }} → {{ $summary->endingBalance->format(precision: 2) }}</p>
+                        <p class="mt-1 text-[11px] text-muted">{{ $summary->currency }} {{ $summary->startingBalance->format(precision: 2) }} → {{ $summary->endingBalance->format(precision: 2) }}</p>
                     </div>
                     <x-ui.badge variant="negative">Max DD {{ $summary->maxDrawdownPercent->format(precision: 2) }}%</x-ui.badge>
                 </div>
@@ -91,7 +91,7 @@
             <section class="border border-line bg-surface">
                 <div class="flex items-center justify-between border-b border-line px-5 py-4">
                     <div>
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">Recent activity</p>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Recent activity</p>
                         <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">Latest trades</h2>
                     </div>
                     <x-ui.button :href="route('trades.index')" variant="ghost" size="sm" icon="arrow-up-right">All trades</x-ui.button>
@@ -107,11 +107,11 @@
                                     <p class="truncate text-[12px] font-semibold text-ink">{{ $trade->symbol->name }}</p>
                                     <x-ui.badge :variant="$trade->direction === App\Enums\Direction::Buy ? 'positive' : 'negative'">{{ $trade->direction->label() }}</x-ui.badge>
                                 </div>
-                                <p class="mt-0.5 text-[10px] text-faint">{{ $trade->account->name }} · {{ $trade->account->client_id }} · {{ $trade->status->label() }}</p>
+                                <p class="mt-0.5 text-[10px] text-muted">{{ $trade->account->name }} · {{ $trade->account->client_id }} · {{ $trade->status->label() }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="tabular text-[12px] font-semibold {{ $pnl?->isPositive() ? 'text-positive' : ($pnl?->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $pnl?->format(precision: 2) ?? '—' }}</p>
-                                <p class="tabular text-[10px] text-faint">{{ $trade->r_multiple ? $trade->r_multiple->format(precision: 2).'R' : '—' }}</p>
+                                <p class="tabular text-[10px] text-muted">{{ $trade->r_multiple ? $trade->r_multiple->format(precision: 2).'R' : '—' }}</p>
                             </div>
                         </a>
                     @endforeach
@@ -120,7 +120,7 @@
 
             <section class="border border-line bg-surface">
                 <div class="border-b border-line px-5 py-4">
-                    <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">Behavior</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Behavior</p>
                     <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">Management snapshot</h2>
                 </div>
 
@@ -131,17 +131,17 @@
                         ['Partial exits', $report->management->partialExits, $report->management->noPartialExits],
                     ] as [$label, $with, $without])
                         <div class="border-b border-line pb-4 last:border-0 last:pb-0">
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">{{ $label }}</p>
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">{{ $label }}</p>
                             <div class="mt-2 grid grid-cols-2 gap-2">
                                 <div>
                                     <p class="text-[10px] text-muted">{{ $with->label }}</p>
                                     <p class="tabular mt-0.5 text-sm font-semibold {{ $with->netPnl->isPositive() ? 'text-positive' : ($with->netPnl->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $with->netPnl->format(precision: 2) }}</p>
-                                    <p class="text-[9px] text-faint">{{ $with->count }} trades · {{ $with->avgR ? $with->avgR->format(precision: 2).'R' : '—' }}</p>
+                                    <p class="text-[9px] text-muted">{{ $with->count }} trades · {{ $with->avgR ? $with->avgR->format(precision: 2).'R' : '—' }}</p>
                                 </div>
                                 <div>
                                     <p class="text-[10px] text-muted">{{ $without->label }}</p>
                                     <p class="tabular mt-0.5 text-sm font-semibold {{ $without->netPnl->isPositive() ? 'text-positive' : ($without->netPnl->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $without->netPnl->format(precision: 2) }}</p>
-                                    <p class="text-[9px] text-faint">{{ $without->count }} trades · {{ $without->avgR ? $without->avgR->format(precision: 2).'R' : '—' }}</p>
+                                    <p class="text-[9px] text-muted">{{ $without->count }} trades · {{ $without->avgR ? $without->avgR->format(precision: 2).'R' : '—' }}</p>
                                 </div>
                             </div>
                         </div>

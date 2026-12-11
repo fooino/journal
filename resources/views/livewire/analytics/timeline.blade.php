@@ -1,12 +1,12 @@
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="{{ route('analytics.index') }}" wire:navigate class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint hover:text-ink">
+        <a href="{{ route('analytics.index') }}" wire:navigate class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted hover:text-ink">
             <x-ui.icon name="chevron-left" class="size-3.5" />
             Analytics
         </a>
 
         <div class="flex items-center gap-2">
-            <span class="text-[10px] uppercase tracking-[0.12em] text-faint">
+            <span class="text-[10px] uppercase tracking-[0.12em] text-muted">
                 {{ $lastSyncedAt ? 'Calendar synced '.$lastSyncedAt : 'Calendar not synced' }}
             </span>
             <x-ui.button type="button" variant="secondary" size="sm" wire:click="refreshNews" icon="upload">Refresh news</x-ui.button>
@@ -37,16 +37,16 @@
 
             <div class="flex items-center gap-2 md:col-span-2 xl:col-span-3">
                 <input type="date" wire:model.live="from" class="h-10 min-w-0 flex-1 rounded-[4px] border border-line bg-canvas px-2 text-[11px] text-muted focus:border-brand/60 focus:outline-none" aria-label="From date" />
-                <span class="text-faint">→</span>
+                <span class="text-muted">→</span>
                 <input type="date" wire:model.live="to" class="h-10 min-w-0 flex-1 rounded-[4px] border border-line bg-canvas px-2 text-[11px] text-muted focus:border-brand/60 focus:outline-none" aria-label="To date" />
             </div>
 
-            <div class="flex items-center justify-end text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
+            <div class="flex items-center justify-end text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
                 {{ config('news.driver') }}
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-4 border-b border-line px-4 py-3 text-[9px] uppercase tracking-[0.1em] text-faint">
+        <div class="flex flex-wrap items-center gap-4 border-b border-line px-4 py-3 text-[9px] uppercase tracking-[0.1em] text-muted">
             <span class="flex items-center gap-1.5"><span class="size-2.5" style="background: rgba(100,210,255,.35)"></span>Tokyo</span>
             <span class="flex items-center gap-1.5"><span class="size-2.5" style="background: rgba(255,107,0,.35)"></span>London</span>
             <span class="flex items-center gap-1.5"><span class="size-2.5" style="background: rgba(48,209,88,.35)"></span>New York</span>
@@ -62,7 +62,7 @@
                 />
             </div>
         @else
-            <div wire:ignore id="timeline-chart-container" class="p-4" style="height: {{ $chartHeight }}px">
+            <div id="timeline-chart-container" class="p-4" style="height: {{ $chartHeight }}px">
                 <canvas id="timeline-canvas"></canvas>
             </div>
         @endif
@@ -75,7 +75,7 @@
                     <span class="mt-1 flex size-6 shrink-0 items-center justify-center border border-warning/30 bg-warning/5 text-[9px] font-bold text-warning">{{ $event->currency }}</span>
                     <div class="min-w-0 flex-1">
                         <p class="text-[12px] font-medium text-ink">{{ $event->title }}</p>
-                        <p class="mt-0.5 text-[10px] text-faint">
+                        <p class="mt-0.5 text-[10px] text-muted">
                             <x-ui.time :value="$event->scheduled_at" />
                         </p>
                     </div>
@@ -85,7 +85,7 @@
                     </div>
                 </div>
             @empty
-                <p class="py-6 text-center text-[11px] leading-5 text-faint">
+                <p class="py-6 text-center text-[11px] leading-5 text-muted">
                     No high-impact events are stored for this range.<br>
                     The free Forex Factory feed covers the current week only; historical weeks are not backfilled.
                 </p>
@@ -99,7 +99,7 @@
                 <li><span class="text-brand">03</span> Yellow triangles are scheduled high-impact events. Hover for actual and forecast values.</li>
                 <li><span class="text-brand">04</span> A position open across an event is visible. Whether you knew about the event belongs in your notes/tags, not in the chart.</li>
             </ul>
-            <p class="mt-4 border-t border-line pt-3 text-[10px] leading-4 text-faint">
+            <p class="mt-4 border-t border-line pt-3 text-[10px] leading-4 text-muted">
                 The free feed only covers the current week. For historical news, choose a paid calendar provider or store events going forward.
             </p>
         </x-ui.card>

@@ -72,20 +72,20 @@ final readonly class RecalculateTradeResultAction
             }
 
             $exits = array_values($trade->exits
-                ->map(static fn ($exit): ExitInput => new ExitInput(
+                ->map(static fn($exit): ExitInput => new ExitInput(
                     price: $exit->price,
                     lotSize: $exit->lot_size,
                 ))
                 ->all());
 
             $attributes = [
-                'risk_amount' => $risk?->riskAmount,
-                'risk_percent' => $risk?->riskPercent,
-                'planned_rr' => $plannedRewardRisk,
-                'exited_lots' => Decimal::zero(),
-                'gross_pnl' => null,
-                'net_pnl' => null,
-                'r_multiple' => null,
+                'risk_amount'        => $risk?->riskAmount,
+                'risk_percent'       => $risk?->riskPercent,
+                'planned_rr'         => $plannedRewardRisk,
+                'exited_lots'        => Decimal::zero(),
+                'gross_pnl'          => null,
+                'net_pnl'            => null,
+                'r_multiple'         => null,
                 'average_exit_price' => null,
             ];
 
@@ -113,16 +113,16 @@ final readonly class RecalculateTradeResultAction
                 $attributes['average_exit_price'] = $result->pnl->averageExitPrice;
 
                 $isFullyExited = $result->pnl->exitedLots->greaterThanOrEqual($trade->lot_size);
-                $closedAt = $trade->exits->max(static fn ($exit): CarbonImmutable => $exit->exited_at);
+                $closedAt = $trade->exits->max(static fn($exit): CarbonImmutable => $exit->exited_at);
 
-                if ($isFullyExited && ! $trade->status->isUnfilled()) {
+                if ($isFullyExited && !$trade->status->isUnfilled()) {
                     $attributes['status'] = TradeStatus::Closed;
                     $attributes['closed_at'] = $closedAt;
-                } elseif (! $isFullyExited && $trade->status === TradeStatus::Closed) {
+                } elseif (!$isFullyExited && $trade->status === TradeStatus::Closed) {
                     $attributes['status'] = TradeStatus::Open;
                     $attributes['closed_at'] = null;
                 }
-            } elseif (! $trade->status->isUnfilled()) {
+            } elseif (!$trade->status->isUnfilled()) {
                 $attributes['closed_at'] = null;
             }
 

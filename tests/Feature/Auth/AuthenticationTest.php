@@ -17,7 +17,7 @@ test('the seeded user can sign in', function (): void {
     $this->seed(UserSeeder::class);
 
     $this->post('/login', [
-        'email' => 'sajadsholidev@gmail.com',
+        'email'    => 'sajadsholidev@gmail.com',
         'password' => 'Sajad!123',
     ])->assertRedirect('/dashboard');
 
@@ -26,12 +26,12 @@ test('the seeded user can sign in', function (): void {
 
 test('a user can authenticate with a known password', function (): void {
     $user = User::factory()->create([
-        'email' => 'trader@example.com',
+        'email'    => 'trader@example.com',
         'password' => 'secret-password',
     ]);
 
     $this->post('/login', [
-        'email' => $user->email,
+        'email'    => $user->email,
         'password' => 'secret-password',
     ])->assertRedirect('/dashboard');
 
@@ -42,7 +42,7 @@ test('invalid credentials do not authenticate', function (): void {
     $user = User::factory()->create();
 
     $this->post('/login', [
-        'email' => $user->email,
+        'email'    => $user->email,
         'password' => 'wrong-password',
     ])->assertSessionHasErrors('email');
 

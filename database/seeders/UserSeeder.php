@@ -18,9 +18,9 @@ final class UserSeeder extends Seeder
         $user = User::query()->firstOrNew(['email' => 'sajadsholidev@gmail.com']);
 
         $user->forceFill([
-            'name' => 'Sajad',
-            'email' => 'sajadsholidev@gmail.com',
-            'password' => Hash::make('Sajad!123'),
+            'name'              => 'Sajad',
+            'email'             => 'sajadsholidev@gmail.com',
+            'password'          => Hash::make('Sajad!123'),
             'email_verified_at' => now(),
         ]);
 

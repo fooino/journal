@@ -99,28 +99,28 @@ final class Index extends Component
         }
 
         $validated = $this->validate([
-            'name' => ['required', 'string', 'max:40', Rule::unique(table: 'symbols', column: 'name')->ignore($this->editingId)],
-            'displayName' => ['nullable', 'string', 'max:80'],
-            'type' => ['required', Rule::enum(SymbolType::class)],
-            'baseCurrency' => ['required', 'string', 'max:10'],
+            'name'          => ['required', 'string', 'max:40', Rule::unique(table: 'symbols', column: 'name')->ignore($this->editingId)],
+            'displayName'   => ['nullable', 'string', 'max:80'],
+            'type'          => ['required', Rule::enum(SymbolType::class)],
+            'baseCurrency'  => ['required', 'string', 'max:10'],
             'quoteCurrency' => ['required', 'string', 'max:10'],
-            'contractSize' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'pointSize' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'isActive' => ['boolean'],
-            'priority' => ['required', 'integer', 'min:0'],
+            'contractSize'  => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
+            'pointSize'     => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
+            'logo'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'isActive'      => ['boolean'],
+            'priority'      => ['required', 'integer', 'min:0'],
         ]);
 
         $attributes = [
-            'name' => $validated['name'],
-            'display_name' => $validated['displayName'] ?: null,
-            'type' => SymbolType::from($validated['type']),
-            'base_currency' => $validated['baseCurrency'],
+            'name'           => $validated['name'],
+            'display_name'   => $validated['displayName'] ?: null,
+            'type'           => SymbolType::from($validated['type']),
+            'base_currency'  => $validated['baseCurrency'],
             'quote_currency' => $validated['quoteCurrency'],
-            'contract_size' => $contractSize,
-            'point_size' => $pointSize,
-            'is_active' => $validated['isActive'],
-            'priority' => (int) $validated['priority'],
+            'contract_size'  => $contractSize,
+            'point_size'     => $pointSize,
+            'is_active'      => $validated['isActive'],
+            'priority'       => (int) $validated['priority'],
         ];
 
         if ($this->editingId !== null) {
@@ -134,7 +134,7 @@ final class Index extends Component
                 $attributes['logo_path'] = Storage::disk(name: 'public')->putFileAs(
                     path: 'symbols',
                     file: $this->logo,
-                    name: Str::ulid()->toBase32().'.'.($this->logo->extension() ?: 'png'),
+                    name: Str::ulid()->toBase32() . '.' . ($this->logo->extension() ?: 'png'),
                 );
             }
 
@@ -145,7 +145,7 @@ final class Index extends Component
                 $attributes['logo_path'] = Storage::disk(name: 'public')->putFileAs(
                     path: 'symbols',
                     file: $this->logo,
-                    name: Str::ulid()->toBase32().'.'.($this->logo->extension() ?: 'png'),
+                    name: Str::ulid()->toBase32() . '.' . ($this->logo->extension() ?: 'png'),
                 );
             }
 
@@ -164,7 +164,7 @@ final class Index extends Component
     public function toggleActive(int $symbolId): void
     {
         $symbol = Symbol::query()->findOrFail($symbolId);
-        $symbol->update(['is_active' => ! $symbol->is_active]);
+        $symbol->update(['is_active' => !$symbol->is_active]);
 
         $this->dispatch(
             event: 'notify',

@@ -62,15 +62,15 @@ final class Form extends Component
     {
         $accountType = AccountType::tryFrom($this->type) ?? AccountType::Demo;
         $rules = [
-            'name' => ['required', 'string', 'max:120'],
-            'firmName' => ['nullable', 'string', 'max:120'],
-            'clientId' => ['required', 'string', 'max:40', Rule::unique(table: 'accounts', column: 'client_id')->ignore($this->accountId)],
-            'type' => ['required', Rule::enum(AccountType::class)],
-            'balance' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'priority' => ['required', 'integer', 'min:0'],
+            'name'                    => ['required', 'string', 'max:120'],
+            'firmName'                => ['nullable', 'string', 'max:120'],
+            'clientId'                => ['required', 'string', 'max:40', Rule::unique(table: 'accounts', column: 'client_id')->ignore($this->accountId)],
+            'type'                    => ['required', Rule::enum(AccountType::class)],
+            'balance'                 => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
+            'priority'                => ['required', 'integer', 'min:0'],
             'dailyMaxDrawdownPercent' => [$accountType->isProp() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
-            'maxDrawdownPercent' => [$accountType->isProp() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
-            'targetPercent' => [$accountType->requiresTarget() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
+            'maxDrawdownPercent'      => [$accountType->isProp() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
+            'targetPercent'           => [$accountType->requiresTarget() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
         ];
 
         $validated = $this->validate($rules);
@@ -113,8 +113,15 @@ final class Form extends Component
     public function render(): View
     {
         return view(view: 'livewire.accounts.form', data: [
-            'isProp' => AccountType::tryFrom($this->type)?->isProp() ?? false,
+            'isProp'         => AccountType::tryFrom($this->type)?->isProp() ?? false,
             'requiresTarget' => AccountType::tryFrom($this->type)?->requiresTarget() ?? false,
+            'firmNames'      => Account::query()
+                ->whereNotNull('firm_name')
+                ->select('firm_name')
+                ->groupBy('firm_name')
+                ->orderBy('firm_name')
+                ->pluck('firm_name')
+                ->all(),
         ])->title($this->accountId === null ? 'New account' : 'Edit account');
     }
 

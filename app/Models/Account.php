@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -34,14 +35,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property Decimal|null $target_percent
  * @property Decimal|null $target_amount
  * @property CarbonImmutable|null $drawdowns_calculated_on
- * @property bool $is_archived
  * @property-read string $currency
  */
 #[Guarded('id')]
 final class Account extends Model
 {
     /** @use HasFactory<AccountFactory> */
-    use HasFactory, HasPriority;
+    use HasFactory, HasPriority, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -51,19 +51,18 @@ final class Account extends Model
     protected function casts(): array
     {
         return [
-            'type' => AccountType::class,
-            'balance' => AsDecimal::class,
-            'current_balance' => AsDecimal::class,
-            'priority' => 'integer',
-            'daily_max_drawdown_percent' => AsDecimal::class.':'.Decimal::PERCENT_SCALE,
-            'daily_max_drawdown_amount' => AsDecimal::class,
-            'daily_start_balance' => AsDecimal::class,
-            'max_drawdown_percent' => AsDecimal::class.':'.Decimal::PERCENT_SCALE,
-            'max_drawdown_amount' => AsDecimal::class,
-            'target_percent' => AsDecimal::class.':'.Decimal::PERCENT_SCALE,
-            'target_amount' => AsDecimal::class,
-            'drawdowns_calculated_on' => 'date',
-            'is_archived' => 'boolean',
+            'type'                       => AccountType::class,
+            'balance'                    => AsDecimal::class,
+            'current_balance'            => AsDecimal::class,
+            'priority'                   => 'integer',
+            'daily_max_drawdown_percent' => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
+            'daily_max_drawdown_amount'  => AsDecimal::class,
+            'daily_start_balance'        => AsDecimal::class,
+            'max_drawdown_percent'       => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
+            'max_drawdown_amount'        => AsDecimal::class,
+            'target_percent'             => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
+            'target_amount'              => AsDecimal::class,
+            'drawdowns_calculated_on'    => 'date',
         ];
     }
 
@@ -74,7 +73,7 @@ final class Account extends Model
      */
     protected function currency(): Attribute
     {
-        return Attribute::get(static fn (): string => 'USD');
+        return Attribute::get(static fn(): string => 'USD');
     }
 
     /**
@@ -99,12 +98,12 @@ final class Account extends Model
 
     public function label(): string
     {
-        return ($this->client_id ?? '') === '' ? $this->name : $this->name.' · '.$this->client_id;
+        return ($this->client_id ?? '') === '' ? $this->name : $this->name . ' · ' . $this->client_id;
     }
 
     public function maxDrawdownFloor(): ?Decimal
     {
-        if (! $this->type->isProp() || $this->max_drawdown_amount === null) {
+        if ($this->max_drawdown_amount === null) {
             return null;
         }
 
@@ -113,7 +112,7 @@ final class Account extends Model
 
     public function dailyDrawdownFloor(): ?Decimal
     {
-        if (! $this->type->isProp() || $this->daily_start_balance === null || $this->daily_max_drawdown_amount === null) {
+        if ($this->daily_start_balance === null || $this->daily_max_drawdown_amount === null) {
             return null;
         }
 
@@ -122,7 +121,7 @@ final class Account extends Model
 
     public function targetLevel(): ?Decimal
     {
-        if ($this->type !== AccountType::PropDemo || $this->target_amount === null) {
+        if ($this->target_amount === null) {
             return null;
         }
 

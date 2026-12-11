@@ -35,7 +35,7 @@ final class EconomicEvent extends Model
     {
         return [
             'scheduled_at' => 'datetime',
-            'raw' => 'array',
+            'raw'          => 'array',
         ];
     }
 

@@ -91,8 +91,8 @@ final class Index extends Component
         );
 
         return view(view: 'livewire.trades.index', data: [
-            'trades' => $trades,
-            'symbols' => Symbol::query()->orderedByPriority()->get(['id', 'name']),
+            'trades'     => $trades,
+            'symbols'    => Symbol::query()->orderedByPriority()->get(['id', 'name']),
             'hasFilters' => $this->search !== '' || $this->symbol !== '' || $this->status !== 'all' || $this->direction !== 'all' || $this->from !== '' || $this->to !== '',
         ])->title('Trades');
     }

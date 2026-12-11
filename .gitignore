@@ -38,7 +38,7 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
-
+/file-tree.md
 # Local-only data: never commit broker statements, temp conversions or caches
 /.tmp
 /.npm-cache

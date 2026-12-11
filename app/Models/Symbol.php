@@ -12,6 +12,7 @@ use Database\Factories\SymbolFactory;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\Storage;
 final class Symbol extends Model
 {
     /** @use HasFactory<SymbolFactory> */
-    use HasFactory, HasPriority;
+    use HasFactory, HasPriority, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -42,11 +43,11 @@ final class Symbol extends Model
     protected function casts(): array
     {
         return [
-            'type' => SymbolType::class,
-            'priority' => 'integer',
+            'type'          => SymbolType::class,
+            'priority'      => 'integer',
             'contract_size' => AsDecimal::class,
-            'point_size' => AsDecimal::class,
-            'is_active' => 'boolean',
+            'point_size'    => AsDecimal::class,
+            'is_active'     => 'boolean',
         ];
     }
 

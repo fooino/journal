@@ -64,15 +64,15 @@ final readonly class DefaultPnlCalculator implements PnlCalculator
      */
     private function validate(PnlInput $input): void
     {
-        if (! $input->entryPrice->isPositive()) {
+        if (!$input->entryPrice->isPositive()) {
             throw InvalidPnlException::field(field: 'entry_price', reason: 'The entry price must be greater than zero.');
         }
 
-        if (! $input->contractSize->isPositive()) {
+        if (!$input->contractSize->isPositive()) {
             throw InvalidPnlException::field(field: 'contract_size', reason: 'The contract size must be greater than zero.');
         }
 
-        if (! $input->conversionRate->isPositive()) {
+        if (!$input->conversionRate->isPositive()) {
             throw InvalidPnlException::field(field: 'conversion_rate', reason: 'The conversion rate must be greater than zero.');
         }
 
@@ -81,11 +81,11 @@ final readonly class DefaultPnlCalculator implements PnlCalculator
         }
 
         foreach ($input->exits as $exit) {
-            if (! $exit->price->isPositive()) {
+            if (!$exit->price->isPositive()) {
                 throw InvalidPnlException::field(field: 'exit_price', reason: 'Every exit price must be greater than zero.');
             }
 
-            if (! $exit->lotSize->isPositive()) {
+            if (!$exit->lotSize->isPositive()) {
                 throw InvalidPnlException::field(field: 'exit_lot_size', reason: 'Every exit lot size must be greater than zero.');
             }
         }

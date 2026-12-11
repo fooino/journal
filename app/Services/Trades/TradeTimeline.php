@@ -38,7 +38,7 @@ final readonly class TradeTimeline
                 occurredAt: $adjustment->occurred_at,
                 detail: $adjustment->from_price === null
                     ? null
-                    : $adjustment->from_price->formatTrimmed(precision: 6).' → '.$adjustment->to_price->formatTrimmed(precision: 6),
+                    : $adjustment->from_price->formatTrimmed(precision: 6) . ' → ' . $adjustment->to_price->formatTrimmed(precision: 6),
                 price: $adjustment->to_price->value(),
                 note: $adjustment->note,
             );
@@ -83,7 +83,7 @@ final readonly class TradeTimeline
 
         usort(
             array: $events,
-            callback: static fn (TimelineEvent $left, TimelineEvent $right): int => $left->occurredAt <=> $right->occurredAt,
+            callback: static fn(TimelineEvent $left, TimelineEvent $right): int => $left->occurredAt <=> $right->occurredAt,
         );
 
         return $events;

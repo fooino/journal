@@ -65,13 +65,13 @@
                 <header class="hidden h-14 items-center justify-between border-b border-line px-8 lg:flex xl:px-10">
                     <div class="flex items-center gap-3">
                         <span class="size-1.5 bg-brand"></span>
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-faint">Private trading workspace</p>
-                        <span class="text-[10px] text-faint">/</span>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Private trading workspace</p>
+                        <span class="text-[10px] text-muted">/</span>
                         <p class="text-[10px] uppercase tracking-[0.16em] text-muted">{{ $title ?? 'Overview' }}</p>
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <span class="tabular text-[10px] uppercase tracking-[0.14em] text-faint">{{ now()->utc()->format('D, M j · H:i') }} UTC</span>
+                        <span class="tabular text-[10px] uppercase tracking-[0.14em] text-muted">{{ now()->utc()->format('D, M j · H:i') }} UTC</span>
                         <a
                             href="{{ Route::has('trades.create') ? route('trades.create') : '#' }}"
                             class="inline-flex h-8 items-center gap-2 border border-brand bg-brand px-3 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-brand-bright"
@@ -99,7 +99,7 @@
                                 @class([
                                     'flex flex-col items-center justify-center gap-1 text-[9px] font-semibold uppercase tracking-[0.08em]',
                                     'text-brand' => request()->is($item['path'].'*'),
-                                    'text-faint' => ! request()->is($item['path'].'*'),
+                                    'text-muted' => ! request()->is($item['path'].'*'),
                                 ])
                             >
                                 <x-ui.icon :name="$item['icon']" class="size-4" />
@@ -107,7 +107,7 @@
                             </a>
                         @endforeach
 
-                        <button type="button" class="flex flex-col items-center justify-center gap-1 text-[9px] font-semibold uppercase tracking-[0.08em] text-faint" @click="navOpen = true">
+                        <button type="button" class="flex flex-col items-center justify-center gap-1 text-[9px] font-semibold uppercase tracking-[0.08em] text-muted" @click="navOpen = true">
                             <x-ui.icon name="more" class="size-4" />
                             More
                         </button>

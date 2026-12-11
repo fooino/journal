@@ -17,8 +17,8 @@ enum AccountType: string
     public function label(): string
     {
         return match ($this) {
-            self::Demo => 'Demo',
-            self::Real => 'Real',
+            self::Demo     => 'Demo',
+            self::Real     => 'Real',
             self::PropDemo => 'Prop demo',
             self::PropReal => 'Prop real',
         };

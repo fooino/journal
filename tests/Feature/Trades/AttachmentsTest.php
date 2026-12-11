@@ -17,7 +17,7 @@ test('multiple screenshots can be attached to a trade and removed', function ():
 
     $trade = Trade::factory()->create([
         'account_id' => Account::factory(),
-        'symbol_id' => Symbol::factory()->gold(),
+        'symbol_id'  => Symbol::factory()->gold(),
     ]);
 
     $first = UploadedFile::fake()->image('chart-one.png', 1200, 800);
@@ -29,7 +29,7 @@ test('multiple screenshots can be attached to a trade and removed', function ():
         ->assertHasNoErrors();
 
     expect(TradeAttachment::query()->count())->toBe(2)
-        ->and(Storage::disk('local')->allFiles('trades/'.$trade->id))->toHaveCount(2);
+        ->and(Storage::disk('local')->allFiles('trades/' . $trade->id))->toHaveCount(2);
 
     $attachment = TradeAttachment::query()->firstOrFail();
     Storage::disk('local')->assertExists($attachment->path);

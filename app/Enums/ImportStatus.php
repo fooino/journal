@@ -16,9 +16,9 @@ enum ImportStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Pending',
+            self::Pending   => 'Pending',
             self::Completed => 'Completed',
-            self::Failed => 'Failed',
+            self::Failed    => 'Failed',
         };
     }
 }

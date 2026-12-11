@@ -23,11 +23,11 @@ final readonly class SyncTradeEmotions
         $rows = [];
 
         foreach (['before' => $beforeIds, 'after' => $afterIds] as $phase => $ids) {
-            foreach (array_unique(array_map(static fn ($id): int => (int) $id, $ids)) as $id) {
+            foreach (array_unique(array_map(static fn($id): int => (int) $id, $ids)) as $id) {
                 $rows[] = [
-                    'trade_id' => $trade->id,
+                    'trade_id'   => $trade->id,
                     'emotion_id' => $id,
-                    'phase' => $phase,
+                    'phase'      => $phase,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];

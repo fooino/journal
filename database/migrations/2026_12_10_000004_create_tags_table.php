@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('name', 60)->unique();
             $table->string('color', 7)->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

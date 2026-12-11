@@ -23,7 +23,7 @@ function tradeFormContext(): array
 {
     return [
         'account' => Account::factory()->create(['balance' => '10000']),
-        'symbol' => Symbol::factory()->gold()->create(),
+        'symbol'  => Symbol::factory()->gold()->create(),
     ];
 }
 
@@ -37,11 +37,11 @@ test('the trades index and create pages render', function (): void {
 
     $trade = Trade::factory()->create([
         'account_id' => $account->id,
-        'symbol_id' => $symbol->id,
+        'symbol_id'  => $symbol->id,
     ]);
 
-    $this->actingAs($user)->get('/trades/'.$trade->id)->assertOk()->assertSee($symbol->name);
-    $this->actingAs($user)->get('/trades/'.$trade->id.'/edit')->assertOk()->assertSee('Edit trade');
+    $this->actingAs($user)->get('/trades/' . $trade->id)->assertOk()->assertSee($symbol->name);
+    $this->actingAs($user)->get('/trades/' . $trade->id . '/edit')->assertOk()->assertSee('Edit trade');
 });
 
 test('the form logs an open trade with a live risk calculation', function (): void {

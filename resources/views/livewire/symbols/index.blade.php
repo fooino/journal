@@ -29,15 +29,15 @@
                                     <x-ui.badge variant="muted">Inactive</x-ui.badge>
                                 @endunless
                             </div>
-                            <p class="mt-1 truncate text-[11px] text-faint">{{ $symbol->display_name ?: $symbol->type->label() }}</p>
+                            <p class="mt-1 truncate text-[11px] text-muted">{{ $symbol->display_name ?: $symbol->type->label() }}</p>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-1">
-                        <button type="button" wire:click="edit({{ $symbol->id }})" class="p-2 text-faint transition-colors hover:text-ink" aria-label="Edit symbol">
+                        <button type="button" wire:click="edit({{ $symbol->id }})" class="p-2 text-muted transition-colors hover:text-ink" aria-label="Edit symbol">
                             <x-ui.icon name="pencil" class="size-4" />
                         </button>
-                        <button type="button" wire:click="toggleActive({{ $symbol->id }})" class="p-2 text-faint transition-colors hover:text-ink" aria-label="Toggle symbol">
+                        <button type="button" wire:click="toggleActive({{ $symbol->id }})" class="p-2 text-muted transition-colors hover:text-ink" aria-label="Toggle symbol">
                             <x-ui.icon :name="$symbol->is_active ? 'x' : 'check'" class="size-4" />
                         </button>
                     </div>
@@ -45,21 +45,21 @@
 
                 <div class="mt-5 flex flex-wrap items-center gap-2">
                     <x-ui.badge variant="neutral">{{ $symbol->type->label() }}</x-ui.badge>
-                    <span class="text-[11px] text-faint">{{ $symbol->base_currency }} / {{ $symbol->quote_currency }}</span>
+                    <span class="text-[11px] text-muted">{{ $symbol->base_currency }} / {{ $symbol->quote_currency }}</span>
                 </div>
 
                 <dl class="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
                     <div>
-                        <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-faint">Contract size</dt>
+                        <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Contract size</dt>
                         <dd class="tabular mt-1 text-sm text-ink">{{ $symbol->contract_size->formatTrimmed(precision: 4) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-faint">Point</dt>
+                        <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Point</dt>
                         <dd class="tabular mt-1 text-sm text-muted">{{ $symbol->point_size?->formatTrimmed(precision: 6) ?? '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-faint">Trades</dt>
-                        <dd class="tabular mt-1 text-sm text-muted">{{ $symbol->trades_count }}<span class="ml-2 text-faint">P{{ $symbol->priority }}</span></dd>
+                        <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Trades</dt>
+                        <dd class="tabular mt-1 text-sm text-muted">{{ $symbol->trades_count }}<span class="ml-2 text-muted">P{{ $symbol->priority }}</span></dd>
                     </div>
                 </dl>
             </article>
@@ -76,7 +76,7 @@
                         <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">{{ $editingId ? 'Edit symbol' : 'New symbol' }}</p>
                         <h2 class="mt-1 text-xl font-semibold tracking-[-0.03em] text-ink">Instrument specification</h2>
                     </div>
-                    <button type="button" wire:click="cancel" class="p-2 text-faint hover:text-ink" aria-label="Close">
+                    <button type="button" wire:click="cancel" class="p-2 text-muted hover:text-ink" aria-label="Close">
                         <x-ui.icon name="x" class="size-5" />
                     </button>
                 </div>

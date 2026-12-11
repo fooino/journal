@@ -45,13 +45,13 @@ final readonly class Decimal implements JsonSerializable, Stringable
 
         $normalized = removeComma(value: $normalized);
 
-        if (! is_string($normalized)) {
+        if (!is_string($normalized)) {
             throw new InvalidDecimalException(message: 'The value is not a scalar decimal number.');
         }
 
         $normalized = removeWhitespace(value: $normalized);
 
-        if (! is_string($normalized)) {
+        if (!is_string($normalized)) {
             throw new InvalidDecimalException(message: 'The value is not a scalar decimal number.');
         }
 
@@ -65,7 +65,7 @@ final readonly class Decimal implements JsonSerializable, Stringable
             : $normalized;
         $unsigned = preg_replace('/^\./', replacement: '0.', subject: $unsigned) ?? $unsigned;
         $unsigned = preg_replace('/\.(?=[eE]|$)/', replacement: '', subject: $unsigned) ?? $unsigned;
-        $normalized = $sign.$unsigned;
+        $normalized = $sign . $unsigned;
 
         try {
             $expanded = Math::convertScientificNumber(number: $normalized);
@@ -73,7 +73,7 @@ final readonly class Decimal implements JsonSerializable, Stringable
             throw new InvalidDecimalException(message: sprintf('The value [%s] is not a finite decimal number.', $normalized));
         }
 
-        if (! is_string($expanded)) {
+        if (!is_string($expanded)) {
             throw new InvalidDecimalException(message: sprintf('The value [%s] is not a scalar decimal number.', $normalized));
         }
 
@@ -107,7 +107,7 @@ final readonly class Decimal implements JsonSerializable, Stringable
             return $this;
         }
 
-        $operands = [$this->value, ...array_map(static fn (self $decimal): string => $decimal->value, $addends)];
+        $operands = [$this->value, ...array_map(static fn(self $decimal): string => $decimal->value, $addends)];
 
         return self::fromMathResult(Math::sum($operands));
     }
@@ -121,7 +121,7 @@ final readonly class Decimal implements JsonSerializable, Stringable
             return $this;
         }
 
-        $operands = [$this->value, ...array_map(static fn (self $decimal): string => $decimal->value, $subtrahends)];
+        $operands = [$this->value, ...array_map(static fn(self $decimal): string => $decimal->value, $subtrahends)];
 
         return self::fromMathResult(Math::subtract($operands));
     }
@@ -135,7 +135,7 @@ final readonly class Decimal implements JsonSerializable, Stringable
             return $this;
         }
 
-        $operands = [$this->value, ...array_map(static fn (self $decimal): string => $decimal->value, $factors)];
+        $operands = [$this->value, ...array_map(static fn(self $decimal): string => $decimal->value, $factors)];
 
         return self::fromMathResult(Math::multiply($operands));
     }
@@ -276,7 +276,7 @@ final readonly class Decimal implements JsonSerializable, Stringable
         $rounded = $this->roundTo(precision: $scale);
         $value = $rounded->value();
 
-        if (! is_numeric($value)) {
+        if (!is_numeric($value)) {
             throw new InvalidDecimalException(message: 'The rounded value is not numeric.');
         }
 
@@ -291,7 +291,7 @@ final readonly class Decimal implements JsonSerializable, Stringable
         $rounded = $this->roundTo(precision: $precision);
         $value = $rounded->value();
 
-        if (! is_numeric($value)) {
+        if (!is_numeric($value)) {
             throw new InvalidDecimalException(message: 'The rounded value is not numeric.');
         }
 
@@ -308,10 +308,10 @@ final readonly class Decimal implements JsonSerializable, Stringable
             $integer = strrev(implode(',', str_split(strrev($integer), 3)));
         }
 
-        $fraction = $precision > 0 ? '.'.($parts[1] ?? str_repeat('0', $precision)) : '';
+        $fraction = $precision > 0 ? '.' . ($parts[1] ?? str_repeat('0', $precision)) : '';
         $sign = $rounded->isNegative() ? '-' : '';
 
-        return $sign.$integer.$fraction;
+        return $sign . $integer . $fraction;
     }
 
     /**
@@ -321,7 +321,7 @@ final readonly class Decimal implements JsonSerializable, Stringable
     {
         $formatted = $this->format(precision: $precision, thousandsSeparator: $thousandsSeparator);
 
-        if (! str_contains($formatted, '.')) {
+        if (!str_contains($formatted, '.')) {
             return $formatted;
         }
 
@@ -367,7 +367,7 @@ final readonly class Decimal implements JsonSerializable, Stringable
      */
     private static function fromMathResult(string|array $result): self
     {
-        if (! is_string($result)) {
+        if (!is_string($result)) {
             throw new InvalidDecimalException(message: 'The math operation did not return a scalar decimal number.');
         }
 

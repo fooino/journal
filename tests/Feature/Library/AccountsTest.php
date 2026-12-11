@@ -52,11 +52,13 @@ test('prop accounts require their drawdown rules', function (): void {
         ->assertHasErrors(['maxDrawdownPercent', 'dailyMaxDrawdownPercent', 'targetPercent']);
 });
 
-test('an account can be archived', function (): void {
+test('an account can be moved to trash', function (): void {
     $account = Account::factory()->create();
 
     Livewire::test(AccountsIndex::class)
-        ->call('toggleArchived', $account->id);
+        ->call('requestDelete', $account->id)
+        ->call('deleteAccount');
 
-    expect($account->fresh()->is_archived)->toBeTrue();
+    expect(Account::query()->find($account->id))->toBeNull()
+        ->and(Account::withTrashed()->find($account->id)?->trashed())->toBeTrue();
 });

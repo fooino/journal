@@ -22,7 +22,7 @@ final readonly class SyncEconomicEventsAction
         $ttlMinutes = max(1, (int) config('news.sync_ttl_minutes', 30));
         $lastSync = Cache::get('economic-calendar:last-sync');
 
-        if (! $force && is_string($lastSync)) {
+        if (!$force && is_string($lastSync)) {
             try {
                 if (CarbonImmutable::parse($lastSync)->greaterThan(now()->subMinutes($ttlMinutes))) {
                     return 0;
@@ -34,7 +34,7 @@ final readonly class SyncEconomicEventsAction
 
         $lock = Cache::lock(name: 'economic-calendar:sync', seconds: 60);
 
-        if (! $lock->get()) {
+        if (!$lock->get()) {
             return 0;
         }
 
@@ -46,19 +46,19 @@ final readonly class SyncEconomicEventsAction
             foreach ($events as $event) {
                 EconomicEvent::query()->updateOrCreate(
                     attributes: [
-                        'source' => $event->source,
+                        'source'      => $event->source,
                         'external_id' => $event->externalId,
                     ],
                     values: [
-                        'title' => $event->title,
-                        'currency' => $event->currency,
-                        'impact' => 'high',
+                        'title'        => $event->title,
+                        'currency'     => $event->currency,
+                        'impact'       => 'high',
                         'scheduled_at' => $event->scheduledAt,
-                        'actual' => $event->actual,
-                        'forecast' => $event->forecast,
-                        'previous' => $event->previous,
-                        'unit' => $event->unit,
-                        'raw' => $event->raw,
+                        'actual'       => $event->actual,
+                        'forecast'     => $event->forecast,
+                        'previous'     => $event->previous,
+                        'unit'         => $event->unit,
+                        'raw'          => $event->raw,
                     ],
                 );
             }
@@ -82,7 +82,7 @@ final readonly class SyncEconomicEventsAction
     {
         $value = Cache::get('economic-calendar:last-sync');
 
-        if (! is_string($value)) {
+        if (!is_string($value)) {
             return null;
         }
 

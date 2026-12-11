@@ -32,7 +32,7 @@ final class TradeAttachment extends Model
     protected function casts(): array
     {
         return [
-            'size' => 'integer',
+            'size'       => 'integer',
             'sort_order' => 'integer',
         ];
     }

@@ -56,7 +56,7 @@ test('it stores before and after emotions per trade', function (): void {
     $trade = app(CreateTradeAction::class)->execute(
         data: tradeData(account: $account, symbol: $symbol, overrides: [
             'emotionIdsBefore' => [$fomo->id],
-            'emotionIdsAfter' => [$relieved->id],
+            'emotionIdsAfter'  => [$relieved->id],
         ]),
     )->load('emotions');
 

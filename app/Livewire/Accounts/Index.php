@@ -12,18 +12,36 @@ use Livewire\Component;
 #[Title('Accounts')]
 final class Index extends Component
 {
-    public bool $showArchived = false;
+    public ?int $deletingId = null;
 
-    public function toggleArchived(int $accountId): void
+    public string $deletingName = '';
+
+    public function requestDelete(int $accountId): void
     {
         $account = Account::query()->findOrFail($accountId);
-        $account->update(['is_archived' => ! $account->is_archived]);
+        $this->deletingId = $account->id;
+        $this->deletingName = $account->name;
+    }
 
-        $this->dispatch(
-            event: 'notify',
-            message: $account->is_archived ? 'Account archived.' : 'Account restored.',
-            variant: 'success',
-        );
+    public function cancelDelete(): void
+    {
+        $this->deletingId = null;
+        $this->deletingName = '';
+    }
+
+    public function deleteAccount(): void
+    {
+        if ($this->deletingId === null) {
+            return;
+        }
+
+        $account = Account::query()->findOrFail($this->deletingId);
+        $name = $account->name;
+        $account->delete();
+
+        $this->deletingId = null;
+        $this->deletingName = '';
+        $this->dispatch('notify', message: $name . ' moved to trash.', variant: 'success');
     }
 
     public function render(): View
@@ -31,7 +49,6 @@ final class Index extends Component
         return view(view: 'livewire.accounts.index', data: [
             'accounts' => Account::query()
                 ->withCount('trades')
-                ->when(! $this->showArchived, fn ($query) => $query->where('is_archived', false))
                 ->orderedByPriority()
                 ->get(),
         ]);

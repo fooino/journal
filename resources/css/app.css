@@ -6,15 +6,15 @@
     --font-sans: 'Inter Variable', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'SF Mono', 'Cascadia Code', ui-monospace, monospace;
 
-    --color-canvas: #08080a;
-    --color-surface: #0f0f12;
-    --color-raised: #15151a;
-    --color-elevated: #1b1b21;
-    --color-line: #25252c;
-    --color-line-strong: #35353e;
+    --color-canvas: #17171c;
+    --color-surface: #0e0e12;
+    --color-raised: #1f1f26;
+    --color-elevated: #272730;
+    --color-line: #2d2d37;
+    --color-line-strong: #41414d;
     --color-ink: #ffffff;
     --color-muted: #b7b7c2;
-    --color-faint: #5b5b64;
+    --color-faint: #7a7a86;
     --color-brand: #ff6b00;
     --color-brand-bright: #ff8a2b;
     --color-brand-dim: #2a1608;

@@ -77,13 +77,13 @@ final class Trade extends Model
      */
     protected static function booted(): void
     {
-        static::saved(function (Trade $trade): void {
+        self::saved(function (Trade $trade): void {
             if ($trade->status === TradeStatus::Closed && ($trade->wasChanged('status') || $trade->wasChanged('net_pnl'))) {
                 TradeClosed::dispatch($trade);
             }
         });
 
-        static::deleted(function (Trade $trade): void {
+        self::deleted(function (Trade $trade): void {
             if ($trade->status === TradeStatus::Closed) {
                 TradeClosed::dispatch($trade);
             }
@@ -98,32 +98,32 @@ final class Trade extends Model
     protected function casts(): array
     {
         return [
-            'direction' => Direction::class,
-            'order_type' => OrderType::class,
-            'status' => TradeStatus::class,
-            'source' => TradeSource::class,
-            'opened_at' => 'datetime',
-            'closed_at' => 'datetime',
+            'direction'           => Direction::class,
+            'order_type'          => OrderType::class,
+            'status'              => TradeStatus::class,
+            'source'              => TradeSource::class,
+            'opened_at'           => 'datetime',
+            'closed_at'           => 'datetime',
             'became_risk_free_at' => 'datetime',
-            'entry_price' => AsDecimal::class,
-            'initial_stop_loss' => AsDecimal::class,
+            'entry_price'         => AsDecimal::class,
+            'initial_stop_loss'   => AsDecimal::class,
             'initial_take_profit' => AsDecimal::class,
-            'current_stop_loss' => AsDecimal::class,
+            'current_stop_loss'   => AsDecimal::class,
             'current_take_profit' => AsDecimal::class,
-            'lot_size' => AsDecimal::class,
-            'risk_amount' => AsDecimal::class,
-            'risk_percent' => AsDecimal::class.':'.Decimal::PERCENT_SCALE,
-            'planned_rr' => AsDecimal::class,
-            'conversion_rate' => AsDecimal::class,
-            'commission' => AsDecimal::class,
-            'swap' => AsDecimal::class,
-            'gross_pnl' => AsDecimal::class,
-            'net_pnl' => AsDecimal::class,
-            'r_multiple' => AsDecimal::class,
-            'average_exit_price' => AsDecimal::class,
-            'exited_lots' => AsDecimal::class,
-            'mae_price' => AsDecimal::class,
-            'mfe_price' => AsDecimal::class,
+            'lot_size'            => AsDecimal::class,
+            'risk_amount'         => AsDecimal::class,
+            'risk_percent'        => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
+            'planned_rr'          => AsDecimal::class,
+            'conversion_rate'     => AsDecimal::class,
+            'commission'          => AsDecimal::class,
+            'swap'                => AsDecimal::class,
+            'gross_pnl'           => AsDecimal::class,
+            'net_pnl'             => AsDecimal::class,
+            'r_multiple'          => AsDecimal::class,
+            'average_exit_price'  => AsDecimal::class,
+            'exited_lots'         => AsDecimal::class,
+            'mae_price'           => AsDecimal::class,
+            'mfe_price'           => AsDecimal::class,
         ];
     }
 
@@ -197,12 +197,12 @@ final class Trade extends Model
         }
 
         $query->where(function (Builder $query) use ($search): void {
-            $query->where('notes', 'like', '%'.$search.'%')
-                ->orWhereHas('symbol', fn (Builder $symbolQuery) => $symbolQuery->where('name', 'like', '%'.$search.'%'))
-                ->orWhereHas('account', fn (Builder $accountQuery) => $accountQuery
-                    ->where('name', 'like', '%'.$search.'%')
-                    ->orWhere('client_id', 'like', '%'.$search.'%'))
-                ->orWhereHas('tags', fn (Builder $tagQuery) => $tagQuery->where('name', 'like', '%'.$search.'%'));
+            $query->where('notes', 'like', '%' . $search . '%')
+                ->orWhereHas('symbol', fn(Builder $symbolQuery) => $symbolQuery->where('name', 'like', '%' . $search . '%'))
+                ->orWhereHas('account', fn(Builder $accountQuery) => $accountQuery
+                    ->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('client_id', 'like', '%' . $search . '%'))
+                ->orWhereHas('tags', fn(Builder $tagQuery) => $tagQuery->where('name', 'like', '%' . $search . '%'));
         });
     }
 
@@ -383,7 +383,7 @@ final class Trade extends Model
      */
     protected function openedAtLocal(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->toLocalTime(value: $this->opened_at));
+        return Attribute::get(fn(): ?string => $this->toLocalTime(value: $this->opened_at));
     }
 
     /**
@@ -394,7 +394,7 @@ final class Trade extends Model
      */
     protected function openedAtTz(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->toCalendarLocal(value: $this->opened_at));
+        return Attribute::get(fn(): ?string => $this->toCalendarLocal(value: $this->opened_at));
     }
 
     /**
@@ -405,7 +405,7 @@ final class Trade extends Model
      */
     protected function closedAtLocal(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->toLocalTime(value: $this->closed_at));
+        return Attribute::get(fn(): ?string => $this->toLocalTime(value: $this->closed_at));
     }
 
     /**
@@ -416,7 +416,7 @@ final class Trade extends Model
      */
     protected function closedAtTz(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->toCalendarLocal(value: $this->closed_at));
+        return Attribute::get(fn(): ?string => $this->toCalendarLocal(value: $this->closed_at));
     }
 
     /**
@@ -427,7 +427,7 @@ final class Trade extends Model
      */
     protected function becameRiskFreeAtLocal(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->toLocalTime(value: $this->became_risk_free_at));
+        return Attribute::get(fn(): ?string => $this->toLocalTime(value: $this->became_risk_free_at));
     }
 
     /**
@@ -438,7 +438,7 @@ final class Trade extends Model
      */
     protected function openedAtIso(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->toUtcIso(value: $this->opened_at));
+        return Attribute::get(fn(): ?string => $this->toUtcIso(value: $this->opened_at));
     }
 
     /**
@@ -449,6 +449,6 @@ final class Trade extends Model
      */
     protected function closedAtIso(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->toUtcIso(value: $this->closed_at));
+        return Attribute::get(fn(): ?string => $this->toUtcIso(value: $this->closed_at));
     }
 }

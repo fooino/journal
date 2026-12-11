@@ -13,12 +13,12 @@
     <section class="border border-line bg-surface">
         <div class="grid gap-3 border-b border-line p-4 md:grid-cols-2 xl:grid-cols-12">
             <div class="relative xl:col-span-3">
-                <x-ui.icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
+                <x-ui.icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
                 <input
                     type="text"
                     wire:model.live.debounce.300ms="search"
                     placeholder="Search notes, symbols, tags, client ID…"
-                    class="h-10 w-full rounded-[4px] border border-line bg-canvas pl-9 pr-3 text-[12px] text-ink placeholder:text-faint focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/20"
+                    class="h-10 w-full rounded-[4px] border border-line bg-canvas pl-9 pr-3 text-[12px] text-ink placeholder:text-muted focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/20"
                 />
             </div>
 
@@ -45,12 +45,12 @@
 
             <div class="flex items-center gap-2 xl:col-span-2">
                 <input type="date" wire:model.live="from" class="h-10 min-w-0 flex-1 rounded-[4px] border border-line bg-canvas px-2 text-[11px] text-muted focus:border-brand/60 focus:outline-none" aria-label="From date" />
-                <span class="text-faint">→</span>
+                <span class="text-muted">→</span>
                 <input type="date" wire:model.live="to" class="h-10 min-w-0 flex-1 rounded-[4px] border border-line bg-canvas px-2 text-[11px] text-muted focus:border-brand/60 focus:outline-none" aria-label="To date" />
             </div>
         </div>
 
-        <div class="flex items-center justify-between gap-4 border-b border-line px-4 py-2.5 text-[10px] uppercase tracking-[0.12em] text-faint">
+        <div class="flex items-center justify-between gap-4 border-b border-line px-4 py-2.5 text-[10px] uppercase tracking-[0.12em] text-muted">
             <span>{{ $trades->total() }} {{ Illuminate\Support\Str::plural('trade', $trades->total()) }}</span>
             @if ($hasFilters)
                 <button type="button" wire:click="clearFilters" class="text-brand hover:text-brand-bright">Clear filters</button>
@@ -73,7 +73,7 @@
             <div class="hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[1050px] border-collapse text-left">
                     <thead>
-                        <tr class="border-b border-line text-[9px] uppercase tracking-[0.14em] text-faint">
+                        <tr class="border-b border-line text-[9px] uppercase tracking-[0.14em] text-muted">
                             <th class="px-4 py-3 font-medium">Opened</th>
                             <th class="px-3 py-3 font-medium">Symbol</th>
                             <th class="px-3 py-3 font-medium">Side</th>
@@ -104,11 +104,11 @@
                             <tr class="group text-[12px] transition-colors hover:bg-raised/60">
                                 <td class="whitespace-nowrap px-4 py-3">
                                     <x-ui.time :value="$trade->opened_at" />
-                                    <p class="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-faint">{{ $trade->account->name }} · {{ $trade->account->client_id }}</p>
+                                    <p class="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-muted">{{ $trade->account->name }} · {{ $trade->account->client_id }}</p>
                                 </td>
                                 <td class="px-3 py-3">
                                     <a href="{{ route('trades.show', $trade) }}" wire:navigate class="font-semibold text-ink hover:text-brand">{{ $trade->symbol->name }}</a>
-                                    <p class="text-[9px] uppercase tracking-[0.1em] text-faint">{{ $trade->order_type->label() }}</p>
+                                    <p class="text-[9px] uppercase tracking-[0.1em] text-muted">{{ $trade->order_type->label() }}</p>
                                 </td>
                                 <td class="px-3 py-3">
                                     <x-ui.badge :variant="$trade->direction === App\Enums\Direction::Buy ? 'positive' : 'negative'">{{ $trade->direction->label() }}</x-ui.badge>
@@ -118,7 +118,7 @@
                                 <td class="tabular px-3 py-3 text-right text-muted">{{ $trade->entry_price->formatTrimmed(precision: 6) }}</td>
                                 <td class="tabular px-3 py-3 text-right text-[11px] text-muted">
                                     {{ $trade->initial_stop_loss?->formatTrimmed(precision: 6) ?? '—' }}
-                                    <span class="text-faint"> / </span>
+                                    <span class="text-muted"> / </span>
                                     {{ $trade->initial_take_profit?->formatTrimmed(precision: 6) ?? '—' }}
                                 </td>
                                 <td class="tabular px-3 py-3 text-right text-muted">{{ $trade->average_exit_price?->formatTrimmed(precision: 6) ?? '—' }}</td>
@@ -134,12 +134,12 @@
                                             <span class="border border-line px-1.5 py-0.5 text-[9px] text-muted">{{ $tag->name }}</span>
                                         @endforeach
                                         @if ($trade->tags->count() > 2)
-                                            <span class="text-[9px] text-faint">+{{ $trade->tags->count() - 2 }}</span>
+                                            <span class="text-[9px] text-muted">+{{ $trade->tags->count() - 2 }}</span>
                                         @endif
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    <a href="{{ route('trades.show', $trade) }}" wire:navigate class="inline-flex size-7 items-center justify-center border border-transparent text-faint transition-colors group-hover:border-line group-hover:text-ink" aria-label="Open trade">
+                                    <a href="{{ route('trades.show', $trade) }}" wire:navigate class="inline-flex size-7 items-center justify-center border border-transparent text-muted transition-colors group-hover:border-line group-hover:text-ink" aria-label="Open trade">
                                         <x-ui.icon name="chevron-right" class="size-4" />
                                     </a>
                                 </td>
@@ -160,16 +160,16 @@
                                     <x-ui.badge :variant="$trade->direction === App\Enums\Direction::Buy ? 'positive' : 'negative'">{{ $trade->direction->label() }}</x-ui.badge>
                                     <x-ui.badge variant="neutral">{{ $trade->status->label() }}</x-ui.badge>
                                 </div>
-                                <p class="mt-1 text-[10px] text-faint">{{ $trade->account->name }} · {{ $trade->account->client_id }} · {{ $trade->lot_size->formatTrimmed(precision: 4) }} lots</p>
+                                <p class="mt-1 text-[10px] text-muted">{{ $trade->account->name }} · {{ $trade->account->client_id }} · {{ $trade->lot_size->formatTrimmed(precision: 4) }} lots</p>
                             </div>
                             <div class="text-right">
                                 <p class="tabular text-sm font-semibold {{ $pnl?->isPositive() ? 'text-positive' : ($pnl?->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $pnl?->format(precision: 2) ?? '—' }}</p>
-                                <p class="tabular mt-0.5 text-[10px] text-faint">{{ $trade->r_multiple ? $trade->r_multiple->format(precision: 2).'R' : '—' }}</p>
+                                <p class="tabular mt-0.5 text-[10px] text-muted">{{ $trade->r_multiple ? $trade->r_multiple->format(precision: 2).'R' : '—' }}</p>
                             </div>
                         </div>
                         <div class="mt-3 flex items-center justify-between border-t border-line pt-3">
                             <x-ui.time :value="$trade->opened_at" />
-                            <span class="text-[10px] text-faint">{{ $trade->entry_price->formatTrimmed(precision: 6) }} → {{ $trade->average_exit_price?->formatTrimmed(precision: 6) ?? 'open' }}</span>
+                            <span class="text-[10px] text-muted">{{ $trade->entry_price->formatTrimmed(precision: 6) }} → {{ $trade->average_exit_price?->formatTrimmed(precision: 6) ?? 'open' }}</span>
                         </div>
                     </a>
                 @endforeach
@@ -177,7 +177,7 @@
 
             @if ($trades->hasPages())
                 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-faint">Page {{ $trades->currentPage() }} of {{ $trades->lastPage() }}</p>
+                    <p class="text-[10px] uppercase tracking-[0.12em] text-muted">Page {{ $trades->currentPage() }} of {{ $trades->lastPage() }}</p>
                     <div class="flex items-center gap-2">
                         <x-ui.button size="sm" variant="secondary" wire:click="previousPage" :disabled="$trades->onFirstPage()" icon="chevron-left">Previous</x-ui.button>
                         <x-ui.button size="sm" variant="secondary" wire:click="nextPage" :disabled="! $trades->hasMorePages()">Next</x-ui.button>

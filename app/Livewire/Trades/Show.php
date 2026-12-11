@@ -56,7 +56,7 @@ final class Show extends Component
     {
         $trade = $this->trade();
 
-        if (! $trade->isOpen()) {
+        if (!$trade->isOpen()) {
             return;
         }
 
@@ -225,12 +225,12 @@ final class Show extends Component
         $mfeR = $this->excursionR(price: $trade->mfe_price, trade: $trade);
 
         return view(view: 'livewire.trades.show', data: [
-            'trade' => $trade,
-            'timeline' => app(TradeTimeline::class)->build(trade: $trade),
+            'trade'        => $trade,
+            'timeline'     => app(TradeTimeline::class)->build(trade: $trade),
             'holdDuration' => app(TradeTimeline::class)->holdDuration(trade: $trade),
-            'maeR' => $maeR,
-            'mfeR' => $mfeR,
-        ])->title($symbol === null ? 'Trade' : $symbol->name.' · Trade');
+            'maeR'         => $maeR,
+            'mfeR'         => $mfeR,
+        ])->title($symbol === null ? 'Trade' : $symbol->name . ' · Trade');
     }
 
     /**

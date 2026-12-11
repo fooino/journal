@@ -15,7 +15,7 @@ enum AdjustmentType: string
     public function label(): string
     {
         return match ($this) {
-            self::StopLossMoved => 'Stop loss moved',
+            self::StopLossMoved   => 'Stop loss moved',
             self::TakeProfitMoved => 'Take profit moved',
         };
     }

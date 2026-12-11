@@ -56,7 +56,7 @@
 
             <div class="grid grid-cols-7 border-b border-line">
                 @foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $label)
-                    <div class="px-2 py-2 text-center text-[9px] font-semibold uppercase tracking-[0.12em] text-faint">{{ $label }}</div>
+                    <div class="px-2 py-2 text-center text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{{ $label }}</div>
                 @endforeach
             </div>
 
@@ -95,7 +95,7 @@
                                     <p class="tabular text-[9px] {{ $day['r']->isPositive() ? 'text-positive/80' : 'text-negative/80' }}">{{ $day['r']->format(precision: 2) }}R</p>
                                 @endif
 
-                                <div class="absolute bottom-2 left-2 flex items-center gap-2 text-[9px] text-faint">
+                                <div class="absolute bottom-2 left-2 flex items-center gap-2 text-[9px] text-muted">
                                     @if ($day['positions'] > 0)
                                         <span>{{ $day['positions'] }} pos</span>
                                     @endif
@@ -109,7 +109,7 @@
                 @endforeach
             </div>
 
-            <div class="flex items-center justify-between border-t border-line px-5 py-3 text-[10px] text-faint">
+            <div class="flex items-center justify-between border-t border-line px-5 py-3 text-[10px] text-muted">
                 <span>P&L is grouped by local close time; position count by local entry time.</span>
                 <span class="text-brand">Note dot</span>
             </div>
@@ -123,7 +123,7 @@
                             <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Daily notes</p>
                             <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">{{ Illuminate\Support\Carbon::parse($selectedDate)->format('l, M j, Y') }}</h2>
                         </div>
-                        <button type="button" wire:click="closeDay" class="p-1 text-faint hover:text-ink" aria-label="Close day">
+                        <button type="button" wire:click="closeDay" class="p-1 text-muted hover:text-ink" aria-label="Close day">
                             <x-ui.icon name="x" class="size-4" />
                         </button>
                     </div>
@@ -138,16 +138,16 @@
 
                 <x-ui.card title="That day's trades" description="Positions opened or closed on this local date.">
                     @if ($selectedTrades->isEmpty())
-                        <p class="py-4 text-center text-[11px] text-faint">No trades on this day.</p>
+                        <p class="py-4 text-center text-[11px] text-muted">No trades on this day.</p>
                     @else
                         <div class="divide-y divide-line">
                             @foreach ($selectedTrades as $trade)
                                 <a href="{{ route('trades.show', $trade) }}" wire:navigate class="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                                     <div class="min-w-0">
-                                        <p class="text-[12px] font-medium text-ink">{{ $trade->symbol->name }} <span class="text-faint">·</span> {{ $trade->account->name }} · {{ $trade->account->client_id }}</p>
-                                        <p class="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-faint">{{ $trade->direction->label() }} · {{ $trade->status->label() }}</p>
+                                        <p class="text-[12px] font-medium text-ink">{{ $trade->symbol->name }} <span class="text-muted">·</span> {{ $trade->account->name }} · {{ $trade->account->client_id }}</p>
+                                        <p class="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-muted">{{ $trade->direction->label() }} · {{ $trade->status->label() }}</p>
                                     </div>
-                                    <span class="tabular text-[11px] {{ $trade->net_pnl?->isPositive() ? 'text-positive' : ($trade->net_pnl?->isNegative() ? 'text-negative' : 'text-faint') }}">
+                                    <span class="tabular text-[11px] {{ $trade->net_pnl?->isPositive() ? 'text-positive' : ($trade->net_pnl?->isNegative() ? 'text-negative' : 'text-muted') }}">
                                         {{ $trade->net_pnl?->format(precision: 2) ?? '—' }}
                                     </span>
                                 </a>
@@ -158,7 +158,7 @@
             @else
                 <x-ui.card title="Daily notes" description="Write the plan before the session and the recap after it.">
                     <p class="text-[12px] leading-6 text-muted">Select any day in the calendar to open its notes. The notes are local to that date; you can fill it before or after trading.</p>
-                    <div class="mt-4 border-l border-brand/40 pl-3 text-[11px] leading-5 text-faint">
+                    <div class="mt-4 border-l border-brand/40 pl-3 text-[11px] leading-5 text-muted">
                         Up to three positions a day is a useful rhythm, not a hard cap.
                     </div>
                 </x-ui.card>
@@ -166,15 +166,15 @@
                 <x-ui.card title="Month at a glance" description="The days that need a second look.">
                     <dl class="space-y-3 text-[11px]">
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="text-faint">Best day</dt>
+                            <dt class="text-muted">Best day</dt>
                             <dd class="tabular text-positive">{{ $bestDay ? Illuminate\Support\Carbon::parse($bestDay['date'])->format('M j').' · '.$currency.' '.$bestDay['net']->format(precision: 2) : '—' }}</dd>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="text-faint">Worst day</dt>
+                            <dt class="text-muted">Worst day</dt>
                             <dd class="tabular text-negative">{{ $worstDay ? Illuminate\Support\Carbon::parse($worstDay['date'])->format('M j').' · '.$currency.' '.$worstDay['net']->format(precision: 2) : '—' }}</dd>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="text-faint">Closed trades</dt>
+                            <dt class="text-muted">Closed trades</dt>
                             <dd class="tabular text-muted">{{ $monthlyCloses }}</dd>
                         </div>
                     </dl>

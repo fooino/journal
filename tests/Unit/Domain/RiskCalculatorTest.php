@@ -58,6 +58,6 @@ test('it rejects a risk plan that can not be sized', function (
     ));
 })->with([
     'no stop distance' => ['100', '100', '1', '1000'],
-    'zero balance' => ['100', '90', '1', '0'],
-    'zero lot' => ['100', '90', '0', '1000'],
+    'zero balance'     => ['100', '90', '1', '0'],
+    'zero lot'         => ['100', '90', '0', '1000'],
 ])->throws(InvalidRiskException::class);

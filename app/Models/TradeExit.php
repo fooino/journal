@@ -40,8 +40,8 @@ final class TradeExit extends Model
     {
         return [
             'exited_at' => 'datetime',
-            'price' => AsDecimal::class,
-            'lot_size' => AsDecimal::class,
+            'price'     => AsDecimal::class,
+            'lot_size'  => AsDecimal::class,
         ];
     }
 
@@ -63,7 +63,7 @@ final class TradeExit extends Model
      */
     protected function exitedAtLocal(): Attribute
     {
-        return Attribute::get(fn (): string => $this->toLocalTime(value: $this->exited_at) ?? '—');
+        return Attribute::get(fn(): string => $this->toLocalTime(value: $this->exited_at) ?? '—');
     }
 
     /**
@@ -74,7 +74,7 @@ final class TradeExit extends Model
      */
     protected function exitedAtTz(): Attribute
     {
-        return Attribute::get(fn (): string => $this->toCalendarLocal(value: $this->exited_at) ?? '—');
+        return Attribute::get(fn(): string => $this->toCalendarLocal(value: $this->exited_at) ?? '—');
     }
 
     /**
@@ -85,6 +85,6 @@ final class TradeExit extends Model
      */
     protected function exitedAtIso(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->toUtcIso(value: $this->exited_at));
+        return Attribute::get(fn(): ?string => $this->toUtcIso(value: $this->exited_at));
     }
 }

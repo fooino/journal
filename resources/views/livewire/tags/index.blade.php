@@ -41,21 +41,21 @@
                                     <p class="text-[11px] text-negative">{{ $message }}</p>
                                 @enderror
                             @else
-                                <span class="flex size-7 items-center justify-center border border-line bg-raised text-faint">
+                                <span class="flex size-7 items-center justify-center border border-line bg-raised text-muted">
                                     <x-ui.icon name="tag" class="size-3.5" />
                                 </span>
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate text-sm text-ink">{{ $tag->name }}</p>
-                                    <p class="mt-0.5 text-[10px] uppercase tracking-[0.1em] text-faint">{{ $tag->trades_count }} {{ Illuminate\Support\Str::plural('trade', $tag->trades_count) }}</p>
+                                    <p class="mt-0.5 text-[10px] uppercase tracking-[0.1em] text-muted">{{ $tag->trades_count }} {{ Illuminate\Support\Str::plural('trade', $tag->trades_count) }}</p>
                                 </div>
-                                <button type="button" wire:click="startEditing({{ $tag->id }})" class="p-2 text-faint hover:text-ink" aria-label="Rename tag">
+                                <button type="button" wire:click="startEditing({{ $tag->id }})" class="p-2 text-muted hover:text-ink" aria-label="Rename tag">
                                     <x-ui.icon name="pencil" class="size-4" />
                                 </button>
                                 <button
                                     type="button"
                                     wire:click="deleteTag({{ $tag->id }})"
                                     wire:confirm="Delete this tag? It will be removed from every trade."
-                                    class="p-2 text-faint hover:text-negative"
+                                    class="p-2 text-muted hover:text-negative"
                                     aria-label="Delete tag"
                                 >
                                     <x-ui.icon name="trash" class="size-4" />

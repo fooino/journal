@@ -10,7 +10,7 @@
             <div class="min-w-0">
                 <h2 class="text-[13px] font-semibold tracking-[-0.01em] text-ink">{{ $title }}</h2>
                 @if ($description)
-                    <p class="mt-1 text-[11px] leading-4 text-faint">{{ $description }}</p>
+                    <p class="mt-1 text-[11px] leading-4 text-muted">{{ $description }}</p>
                 @endif
             </div>
             @isset($actions)

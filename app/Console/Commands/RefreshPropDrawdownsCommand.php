@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\ValueObjects\Decimal;
-use App\Enums\AccountType;
 use App\Enums\TradeStatus;
 use App\Models\Account;
 use Carbon\CarbonImmutable;
@@ -21,7 +20,11 @@ final class RefreshPropDrawdownsCommand extends Command
     {
         $today = CarbonImmutable::now()->utc()->startOfDay();
         $accounts = Account::query()
-            ->whereIn('type', [AccountType::PropDemo->value, AccountType::PropReal->value])
+            ->where(function ($query): void {
+                $query->whereNotNull('daily_max_drawdown_percent')
+                    ->orWhereNotNull('max_drawdown_percent')
+                    ->orWhereNotNull('target_percent');
+            })
             ->where(function ($query) use ($today): void {
                 $query->whereNull('drawdowns_calculated_on')
                     ->orWhereDate('drawdowns_calculated_on', '<', $today->toDateString());
@@ -41,16 +44,16 @@ final class RefreshPropDrawdownsCommand extends Command
             $maxAmount = $account->max_drawdown_percent === null
                 ? null
                 : $account->balance->multiply($account->max_drawdown_percent)->divide(Decimal::from(100));
-            $targetAmount = $account->type === AccountType::PropDemo && $account->target_percent !== null
+            $targetAmount = $account->target_percent !== null
                 ? $account->balance->multiply($account->target_percent)->divide(Decimal::from(100))
                 : null;
 
             $account->forceFill([
-                'daily_start_balance' => $startBalance,
+                'daily_start_balance'       => $startBalance,
                 'daily_max_drawdown_amount' => $dailyAmount,
-                'max_drawdown_amount' => $maxAmount,
-                'target_amount' => $targetAmount,
-                'drawdowns_calculated_on' => $today->toDateString(),
+                'max_drawdown_amount'       => $maxAmount,
+                'target_amount'             => $targetAmount,
+                'drawdowns_calculated_on'   => $today->toDateString(),
             ])->saveQuietly();
 
             $this->info(sprintf('Calculated prop limits for %s.', $account->name));

@@ -6,7 +6,6 @@ namespace App\Livewire\Analytics;
 
 use App\Actions\News\SyncEconomicEventsAction;
 use App\Enums\TradeStatus;
-use App\Models\Account;
 use App\Models\EconomicEvent;
 use App\Models\Symbol;
 use App\Models\Trade;
@@ -53,7 +52,7 @@ final class Timeline extends Component
             $this->to = CarbonImmutable::now($timezone)->toDateString();
         }
 
-        if (! app()->runningUnitTests()) {
+        if (!app()->runningUnitTests()) {
             $this->refreshNews();
         }
     }
@@ -79,7 +78,7 @@ final class Timeline extends Component
             $this->lastSyncedAt = $sync->lastSyncedAt()?->setTimezone(app(TimezoneContext::class)->get())->format('M j, H:i');
             $this->newsError = null;
 
-            if (! app()->runningUnitTests()) {
+            if (!app()->runningUnitTests()) {
                 $this->dispatch('timeline:render', data: $this->timelinePayload());
             }
         } catch (Throwable $exception) {
@@ -99,11 +98,11 @@ final class Timeline extends Component
         $events = $this->events(from: $fromUtc, to: $toUtc);
 
         return view(view: 'livewire.analytics.timeline', data: [
-            'symbols' => Symbol::query()->orderedByPriority()->get(['id', 'name']),
-            'events' => $events,
+            'symbols'      => Symbol::query()->orderedByPriority()->get(['id', 'name']),
+            'events'       => $events,
             'timelineData' => $payload,
-            'chartHeight' => max(280, 64 + count($payload['positions']) * 34),
-            'timezone' => $timezone,
+            'chartHeight'  => max(280, 64 + count($payload['positions']) * 34),
+            'timezone'     => $timezone,
             'lastSyncedAt' => $this->lastSyncedAt,
         ])->title('News timeline');
     }
@@ -129,7 +128,7 @@ final class Timeline extends Component
                 $query->whereNull('closed_at')->orWhere('closed_at', '>=', $fromUtc);
             })
             ->forAccount($accountId)
-            ->when($symbolId !== null, fn ($query) => $query->where('symbol_id', $symbolId))
+            ->when($symbolId !== null, fn($query) => $query->where('symbol_id', $symbolId))
             ->orderBy('opened_at')
             ->limit(40)
             ->get();
@@ -154,19 +153,19 @@ final class Timeline extends Component
             $color = $pnl?->isPositive() ? '#30d158' : ($pnl?->isNegative() ? '#ff453a' : '#ff6b00');
 
             $positions[] = [
-                'label' => $symbol->name.' #'.$trade->id,
-                'symbol' => $symbol->name,
-                'account' => $account->name,
-                'side' => $trade->direction->label(),
-                'status' => $trade->status->label(),
-                'start' => $trade->opened_at->getTimestampMs(),
-                'end' => $end->getTimestampMs(),
-                'open' => $trade->closed_at === null,
-                'pnl' => $pnlValue,
+                'label'    => $symbol->name . ' #' . $trade->id,
+                'symbol'   => $symbol->name,
+                'account'  => $account->name,
+                'side'     => $trade->direction->label(),
+                'status'   => $trade->status->label(),
+                'start'    => $trade->opened_at->getTimestampMs(),
+                'end'      => $end->getTimestampMs(),
+                'open'     => $trade->closed_at === null,
+                'pnl'      => $pnlValue,
                 'pnlLabel' => $pnl?->format(precision: 2) ?? '—',
                 'currency' => $account->currency,
-                'rLabel' => $trade->r_multiple?->format(precision: 2),
-                'color' => $color,
+                'rLabel'   => $trade->r_multiple?->format(precision: 2),
+                'color'    => $color,
             ];
         }
 
@@ -175,23 +174,23 @@ final class Timeline extends Component
 
         foreach ($eventRows as $event) {
             $events[] = [
-                'title' => $event->title,
-                'currency' => $event->currency,
-                'time' => $event->scheduled_at->getTimestampMs(),
+                'title'     => $event->title,
+                'currency'  => $event->currency,
+                'time'      => $event->scheduled_at->getTimestampMs(),
                 'timeLabel' => $event->scheduled_at->setTimezone($timezone)->format('M j, H:i'),
-                'actual' => $event->actual,
-                'forecast' => $event->forecast,
-                'previous' => $event->previous,
-                'unit' => $event->unit,
-                'impact' => 'high',
+                'actual'    => $event->actual,
+                'forecast'  => $event->forecast,
+                'previous'  => $event->previous,
+                'unit'      => $event->unit,
+                'impact'    => 'high',
             ];
         }
 
         return [
             'positions' => $positions,
-            'events' => $events,
-            'sessions' => app(ForexSessionResolver::class)->between(from: $fromUtc, to: $toUtc),
-            'range' => [
+            'events'    => $events,
+            'sessions'  => app(ForexSessionResolver::class)->between(from: $fromUtc, to: $toUtc),
+            'range'     => [
                 'min' => $fromUtc->getTimestampMs(),
                 'max' => $toUtc->getTimestampMs(),
             ],

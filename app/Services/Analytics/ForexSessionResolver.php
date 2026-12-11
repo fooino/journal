@@ -55,7 +55,7 @@ final readonly class ForexSessionResolver
                     continue;
                 }
 
-                if (! $start instanceof CarbonImmutable || ! $end instanceof CarbonImmutable) {
+                if (!$start instanceof CarbonImmutable || !$end instanceof CarbonImmutable) {
                     continue;
                 }
 
@@ -68,7 +68,7 @@ final readonly class ForexSessionResolver
 
                 $bands[] = [
                     'start' => $start->getTimestampMs(),
-                    'end' => $end->getTimestampMs(),
+                    'end'   => $end->getTimestampMs(),
                     'label' => $session['label'],
                     'color' => $session['color'],
                 ];

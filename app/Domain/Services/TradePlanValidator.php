@@ -20,16 +20,16 @@ final readonly class TradePlanValidator
         ?Decimal $takeProfit,
         Decimal $lotSize,
     ): void {
-        if (! $entryPrice->isPositive()) {
+        if (!$entryPrice->isPositive()) {
             throw InvalidTradePlanException::field(field: 'entry_price', message: 'Entry price must be greater than zero.');
         }
 
-        if (! $lotSize->isPositive()) {
+        if (!$lotSize->isPositive()) {
             throw InvalidTradePlanException::field(field: 'lot_size', message: 'Lot size must be greater than zero.');
         }
 
         if ($stopLoss !== null) {
-            if (! $stopLoss->isPositive()) {
+            if (!$stopLoss->isPositive()) {
                 throw InvalidTradePlanException::field(field: 'initial_stop_loss', message: 'Stop loss must be greater than zero.');
             }
 
@@ -37,25 +37,25 @@ final readonly class TradePlanValidator
                 throw InvalidTradePlanException::field(field: 'initial_stop_loss', message: 'Stop loss must differ from entry price.');
             }
 
-            if ($direction === Direction::Buy && ! $stopLoss->lessThan($entryPrice)) {
+            if ($direction === Direction::Buy && !$stopLoss->lessThan($entryPrice)) {
                 throw InvalidTradePlanException::field(field: 'initial_stop_loss', message: 'For a buy, the stop loss must be below entry.');
             }
 
-            if ($direction === Direction::Sell && ! $stopLoss->greaterThan($entryPrice)) {
+            if ($direction === Direction::Sell && !$stopLoss->greaterThan($entryPrice)) {
                 throw InvalidTradePlanException::field(field: 'initial_stop_loss', message: 'For a sell, the stop loss must be above entry.');
             }
         }
 
         if ($takeProfit !== null) {
-            if (! $takeProfit->isPositive()) {
+            if (!$takeProfit->isPositive()) {
                 throw InvalidTradePlanException::field(field: 'initial_take_profit', message: 'Take profit must be greater than zero.');
             }
 
-            if ($direction === Direction::Buy && ! $takeProfit->greaterThan($entryPrice)) {
+            if ($direction === Direction::Buy && !$takeProfit->greaterThan($entryPrice)) {
                 throw InvalidTradePlanException::field(field: 'initial_take_profit', message: 'For a buy, the take profit must be above entry.');
             }
 
-            if ($direction === Direction::Sell && ! $takeProfit->lessThan($entryPrice)) {
+            if ($direction === Direction::Sell && !$takeProfit->lessThan($entryPrice)) {
                 throw InvalidTradePlanException::field(field: 'initial_take_profit', message: 'For a sell, the take profit must be below entry.');
             }
         }

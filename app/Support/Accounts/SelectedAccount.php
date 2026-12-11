@@ -29,12 +29,11 @@ final class SelectedAccount
         $id = session(self::SESSION_KEY);
 
         if (is_numeric($id)) {
-            $this->resolved = Account::query()->where('is_archived', false)->find((int) $id);
+            $this->resolved = Account::query()->find((int) $id);
         }
 
         if ($this->resolved === null) {
             $this->resolved = Account::query()
-                ->where('is_archived', false)
                 ->orderedByPriority()
                 ->first();
 

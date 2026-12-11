@@ -19,7 +19,7 @@ final readonly class RecordTradeExitAction
      */
     public function execute(Trade $trade, TradeExitInput $input): Trade
     {
-        if (! $input->price->isPositive() || ! $input->lotSize->isPositive()) {
+        if (!$input->price->isPositive() || !$input->lotSize->isPositive()) {
             throw InvalidTradeException::field(field: 'exit_price', message: 'Exit price and lot must be greater than zero.');
         }
 
@@ -36,15 +36,15 @@ final readonly class RecordTradeExitAction
 
             $remaining = $locked->lot_size->subtract($locked->exited_lots);
 
-            if (! $input->lotSize->lessThanOrEqual($remaining)) {
+            if (!$input->lotSize->lessThanOrEqual($remaining)) {
                 throw InvalidTradeException::field(field: 'lot_size', message: 'The exit lot can not exceed the remaining position.');
             }
 
             $locked->exits()->create([
                 'exited_at' => $input->exitedAt,
-                'price' => $input->price,
-                'lot_size' => $input->lotSize,
-                'note' => $input->note,
+                'price'     => $input->price,
+                'lot_size'  => $input->lotSize,
+                'note'      => $input->note,
             ]);
 
             return $this->recalculateTradeResult->execute(trade: $locked);

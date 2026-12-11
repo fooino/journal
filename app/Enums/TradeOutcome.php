@@ -16,8 +16,8 @@ enum TradeOutcome: string
     public static function fromNetResult(int $comparison): self
     {
         return match ($comparison) {
-            1 => self::Win,
-            -1 => self::Loss,
+            1       => self::Win,
+            -1      => self::Loss,
             default => self::Breakeven,
         };
     }
@@ -28,8 +28,8 @@ enum TradeOutcome: string
     public function label(): string
     {
         return match ($this) {
-            self::Win => 'Win',
-            self::Loss => 'Loss',
+            self::Win       => 'Win',
+            self::Loss      => 'Loss',
             self::Breakeven => 'Breakeven',
         };
     }

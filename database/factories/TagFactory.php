@@ -22,7 +22,7 @@ final class TagFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->unique()->words(nb: 2, asText: true),
+            'name'  => fake()->unique()->words(nb: 2, asText: true),
             'color' => null,
         ];
     }

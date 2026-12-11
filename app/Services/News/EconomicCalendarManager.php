@@ -20,8 +20,8 @@ final readonly class EconomicCalendarManager
 
         return match ($name) {
             'forexfactory' => app(ForexFactoryEconomicCalendarProvider::class),
-            'finnhub' => app(FinnhubEconomicCalendarProvider::class),
-            default => throw new EconomicCalendarUnavailableException(message: sprintf('Unknown economic calendar driver [%s].', $name)),
+            'finnhub'      => app(FinnhubEconomicCalendarProvider::class),
+            default        => throw new EconomicCalendarUnavailableException(message: sprintf('Unknown economic calendar driver [%s].', $name)),
         };
     }
 

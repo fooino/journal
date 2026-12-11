@@ -1,6 +1,6 @@
 # Metrics
 
-All monetary values are in the account currency. R metrics use the **initial** risk, not the current stop.
+All monetary values are in USD (the account currency is fixed). R metrics use the **initial** risk, not the current stop.
 
 ## Risk
 

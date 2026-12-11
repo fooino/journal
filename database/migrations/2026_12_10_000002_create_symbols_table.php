@@ -16,6 +16,7 @@ return new class extends Migration
     {
         Schema::create('symbols', function (Blueprint $table): void {
             $table->id();
+            $table->unsignedInteger('priority')->default(0);
             $table->string('name', 40)->unique();
             $table->string('display_name', 80)->nullable();
             $table->string('type', 20)->default(SymbolType::Other->value);
@@ -26,7 +27,9 @@ return new class extends Migration
             $table->string('logo_path', 255)->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
+            $table->softDeletes();
 
+            $table->index('priority');
             $table->index(['is_active', 'name']);
         });
     }

@@ -19,19 +19,19 @@ function forexFactoryPayload(): array
 {
     return [
         [
-            'title' => 'US CPI',
-            'country' => 'USD',
-            'date' => CarbonImmutable::now()->subDay()->setTimezone('America/New_York')->format('Y-m-d\T12:30:00P'),
-            'impact' => 'High',
-            'actual' => '3.1%',
+            'title'    => 'US CPI',
+            'country'  => 'USD',
+            'date'     => CarbonImmutable::now()->subDay()->setTimezone('America/New_York')->format('Y-m-d\T12:30:00P'),
+            'impact'   => 'High',
+            'actual'   => '3.1%',
             'forecast' => '3.0%',
             'previous' => '2.9%',
         ],
         [
-            'title' => 'Low impact event',
+            'title'   => 'Low impact event',
             'country' => 'EUR',
-            'date' => CarbonImmutable::now()->subDay()->setTimezone('America/New_York')->format('Y-m-d\T09:00:00P'),
-            'impact' => 'Low',
+            'date'    => CarbonImmutable::now()->subDay()->setTimezone('America/New_York')->format('Y-m-d\T09:00:00P'),
+            'impact'  => 'Low',
         ],
     ];
 }
@@ -75,7 +75,7 @@ test('the sync action upserts high impact events idempotently', function (): voi
 
 test('a finnhub key without calendar access produces a clear error', function (): void {
     config([
-        'news.driver' => 'finnhub',
+        'news.driver'              => 'finnhub',
         'news.drivers.finnhub.key' => 'test-key',
     ]);
     Http::fake([
@@ -95,20 +95,20 @@ test('the timeline page renders saved high impact events', function (): void {
 
     Trade::factory()->closedWin()->create([
         'account_id' => $account->id,
-        'symbol_id' => $symbol->id,
-        'opened_at' => '2026-12-07 08:00:00',
-        'closed_at' => '2026-12-07 10:00:00',
+        'symbol_id'  => $symbol->id,
+        'opened_at'  => '2026-12-07 08:00:00',
+        'closed_at'  => '2026-12-07 10:00:00',
     ]);
 
     EconomicEvent::query()->create([
-        'source' => 'forexfactory',
-        'external_id' => 'test-event',
-        'title' => 'US Non-Farm Payrolls',
-        'currency' => 'USD',
-        'impact' => 'high',
+        'source'       => 'forexfactory',
+        'external_id'  => 'test-event',
+        'title'        => 'US Non-Farm Payrolls',
+        'currency'     => 'USD',
+        'impact'       => 'high',
         'scheduled_at' => '2026-12-07 13:30:00',
-        'actual' => '200K',
-        'forecast' => '180K',
+        'actual'       => '200K',
+        'forecast'     => '180K',
     ]);
 
     $this->actingAs($user)

@@ -20,7 +20,7 @@ final readonly class MoveStopLossAction
      */
     public function execute(Trade $trade, CarbonImmutable $occurredAt, Decimal $price, ?string $note = null): Trade
     {
-        if (! $price->isPositive()) {
+        if (!$price->isPositive()) {
             throw InvalidTradeException::field(field: 'stop_loss', message: 'Stop loss must be greater than zero.');
         }
 
@@ -34,11 +34,11 @@ final readonly class MoveStopLossAction
             $from = $locked->current_stop_loss;
 
             $locked->adjustments()->create([
-                'type' => AdjustmentType::StopLossMoved,
+                'type'        => AdjustmentType::StopLossMoved,
                 'occurred_at' => $occurredAt,
-                'from_price' => $from,
-                'to_price' => $price,
-                'note' => $note,
+                'from_price'  => $from,
+                'to_price'    => $price,
+                'note'        => $note,
             ]);
 
             $attributes = ['current_stop_loss' => $price];

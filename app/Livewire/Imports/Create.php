@@ -53,10 +53,10 @@ final class Create extends Component
     public function analyze(): void
     {
         $this->validate([
-            'statement' => ['required', 'file', 'extensions:html,htm', 'max:10240'],
-            'account_id' => ['required', 'integer', Rule::exists(table: 'accounts', column: 'id')],
+            'statement'          => ['required', 'file', 'extensions:html,htm', 'max:10240'],
+            'account_id'         => ['required', 'integer', Rule::exists(table: 'accounts', column: 'id')],
             'statement_timezone' => ['required', 'string', function (string $attribute, mixed $value, \Closure $fail): void {
-                if (! is_string($value) || ! FooinoDate::validateTimezone(timezone: $value)) {
+                if (!is_string($value) || !FooinoDate::validateTimezone(timezone: $value)) {
                     $fail('Choose a valid timezone for the statement timestamps.');
                 }
             }],
@@ -148,12 +148,12 @@ final class Create extends Component
     public function render(): View
     {
         return view(view: 'livewire.imports.create', data: [
-            'accounts' => Account::query()->orderedByPriority()->get(['id', 'name', 'client_id']),
+            'accounts'  => Account::query()->orderedByPriority()->get(['id', 'name', 'client_id']),
             'timezones' => [
-                'UTC' => 'UTC',
-                'Asia/Tehran' => 'Asia/Tehran',
-                'Europe/Athens' => 'Europe/Athens',
-                'Europe/London' => 'Europe/London',
+                'UTC'              => 'UTC',
+                'Asia/Tehran'      => 'Asia/Tehran',
+                'Europe/Athens'    => 'Europe/Athens',
+                'Europe/London'    => 'Europe/London',
                 'America/New_York' => 'America/New_York',
             ],
         ])->title('Import statement');
@@ -170,7 +170,7 @@ final class Create extends Component
 
         $contents = file_get_contents($this->statement->getRealPath());
 
-        if (! is_string($contents) || $contents === '') {
+        if (!is_string($contents) || $contents === '') {
             throw new InvalidStatementException(message: 'The uploaded statement is empty.');
         }
 
@@ -185,12 +185,12 @@ final class Create extends Component
     private function resultArray(ImportResult $result): array
     {
         return [
-            'batch_id' => $result->batchId,
-            'imported' => $result->imported,
-            'duplicates' => $result->duplicates,
+            'batch_id'           => $result->batchId,
+            'imported'           => $result->imported,
+            'duplicates'         => $result->duplicates,
             'skipped_unresolved' => $result->skippedUnresolved,
-            'skipped_invalid' => $result->skippedInvalid,
-            'warnings' => $result->warnings,
+            'skipped_invalid'    => $result->skippedInvalid,
+            'warnings'           => $result->warnings,
         ];
     }
 }

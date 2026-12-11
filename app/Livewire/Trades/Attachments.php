@@ -38,7 +38,7 @@ final class Attachments extends Component
     public function add(): void
     {
         $this->validate([
-            'screenshots' => ['array', 'max:8'],
+            'screenshots'   => ['array', 'max:8'],
             'screenshots.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
