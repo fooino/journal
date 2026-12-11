@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
 
             $table->string(column: 'name', length: 60)->unique();
+            $table->string(column: 'emoji', length: 32)->nullable();
             $table->string(column: 'color', length: 7)->nullable();
             $table->boolean(column: 'is_active')->default(true);
 

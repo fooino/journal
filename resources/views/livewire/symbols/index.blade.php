@@ -40,8 +40,8 @@
                             </td>
                             <td class="px-3 py-3">
                                 <div class="flex items-center gap-2.5">
-                                    @if ($symbol->logoUrl())
-                                        <img src="{{ $symbol->logoUrl() }}" alt="" class="size-7 border border-line bg-canvas object-contain p-0.5" loading="lazy" />
+                                    @if ($symbol->imageUrl())
+                                        <img src="{{ $symbol->imageUrl() }}" alt="" class="size-7 border border-line bg-canvas object-contain p-0.5" loading="lazy" />
                                     @else
                                         <span class="flex size-7 items-center justify-center border border-brand/25 bg-brand/10 text-[9px] font-bold text-brand">{{ Illuminate\Support\Str::upper(Illuminate\Support\Str::substr($symbol->name, 0, 2)) }}</span>
                                     @endif
@@ -52,11 +52,11 @@
                                 </div>
                             </td>
                             <td class="px-3 py-3"><x-ui.badge variant="neutral">{{ $symbol->type->label() }}</x-ui.badge></td>
-                            <td class="tabular px-3 py-3 text-right text-ink">{{ math(precision: 4)->number($symbol->contract_size) }}</td>
-                            <td class="tabular px-3 py-3 text-right text-muted">{{ $symbol->point_size !== null ? math(precision: 6)->number($symbol->point_size) : '—' }}</td>
-                            <td class="tabular px-3 py-3 text-right text-muted">{{ $symbol->trades_count }}</td>
+                            <td class="tabular px-3 py-3 text-right text-ink">{{ $symbol->contract_size_prettified }}</td>
+                            <td class="tabular px-3 py-3 text-right text-muted">{{ $symbol->point_size_prettified }}</td>
+                            <td class="tabular px-3 py-3 text-right text-muted">{{ numberFormat($symbol->trades_count) }}</td>
                             <td class="px-3 py-3">
-                                <x-ui.badge :variant="$symbol->is_active ? 'positive' : 'muted'">{{ $symbol->is_active ? 'Active' : 'Inactive' }}</x-ui.badge>
+                                <x-ui.badge :variant="$symbol->is_active ? 'positive' : 'negative'">{{ $symbol->is_active ? 'Active' : 'Inactive' }}</x-ui.badge>
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-1">
@@ -91,7 +91,7 @@
                         <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">{{ $editingId ? 'Edit symbol' : 'New symbol' }}</p>
                         <h2 class="mt-1 text-xl font-semibold tracking-[-0.03em] text-ink">Instrument specification</h2>
                     </div>
-                    <button type="button" wire:click="cancel" class="p-2 text-muted hover:text-ink" aria-label="Close" title="Close">
+                    <button type="button" wire:click="cancel" class="cursor-pointer p-2 text-muted hover:text-ink" aria-label="Close" title="Close">
                         <x-ui.icon name="x" class="size-5" />
                     </button>
                 </div>
@@ -101,7 +101,7 @@
                     <x-ui.input name="displayName" label="Display name" wire:model="displayName" placeholder="Gold / US Dollar" optional />
 
                     <x-ui.select name="type" label="Type" wire:model="type">
-                        @foreach (App\Enums\SymbolType::cases() as $symbolType)
+                        @foreach ($symbolTypes as $symbolType)
                             <option value="{{ $symbolType->value }}">{{ $symbolType->label() }}</option>
                         @endforeach
                     </x-ui.select>
@@ -130,11 +130,13 @@
                         label="Point size"
                         wire:model="pointSize"
                         inputmode="decimal"
-                        hint="Optional display precision."
-                        optional
+                        hint="Required display precision."
+                        required
                     />
 
-                    <div class="space-y-1.5 sm:col-span-2">
+                    <x-ui.input name="icon" label="Icon key" wire:model="icon" placeholder="xauusd" hint="Optional financial-flag-icons key, e.g. eurusd, btcusd, xauusd." optional />
+
+                    <div class="space-y-1.5">
                         <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Logo</span>
                         <div class="flex items-center gap-3">
                             @if ($logo)

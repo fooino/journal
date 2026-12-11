@@ -250,10 +250,21 @@
 
                 <div class="space-y-5">
                     @foreach ($emotionGroups as $phase => $group)
-                        <div>
-                            <div class="mb-2 flex items-center justify-between">
+                        <div x-data="{ emojiPicker: false }">
+                            <div class="mb-2 flex items-center justify-between gap-2">
                                 <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">{{ $group['label'] }}</p>
-                                <span class="text-[9px] text-muted">{{ count($group['ids']) }} selected</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[9px] text-muted">{{ count($group['ids']) }} selected</span>
+                                    <button
+                                        type="button"
+                                        @click="emojiPicker = !emojiPicker"
+                                        class="cursor-pointer border border-line bg-canvas px-2 py-1 text-[11px] text-muted transition-colors hover:border-brand/50 hover:text-brand"
+                                        aria-label="Open emoji picker for {{ $group['label'] }}"
+                                        title="Open emoji picker"
+                                    >
+                                        😀
+                                    </button>
+                                </div>
                             </div>
                             <div class="flex flex-wrap gap-1.5">
                                 @foreach ($emotions as $emotion)
@@ -264,10 +275,21 @@
                                         class="inline-flex items-center gap-1.5 border px-2 py-1 text-[10px] transition-colors {{ $selected ? 'bg-raised text-ink' : 'border-line bg-canvas text-muted hover:border-line-strong hover:text-ink' }}"
                                         style="{{ $selected && $emotion['color'] ? 'border-color:'.$emotion['color'] : '' }}"
                                     >
-                                        <span class="size-1.5" style="background: {{ $emotion['color'] ?? '#8c8c96' }}"></span>
+                                        @if ($emotion['emoji'])
+                                            <span class="text-[13px] leading-none">{{ $emotion['emoji'] }}</span>
+                                        @else
+                                            <span class="size-1.5" style="background: {{ $emotion['color'] ?? '#8c8c96' }}"></span>
+                                        @endif
                                         {{ ucfirst($emotion['name']) }}
                                     </button>
                                 @endforeach
+                            </div>
+                            <div x-show="emojiPicker" x-cloak class="mt-2 border border-line bg-canvas p-2">
+                                <emoji-picker
+                                    class="dark"
+                                    wire:ignore
+                                    x-on:emoji-click="emojiPicker = false; $wire.toggleEmotionByEmoji($event.detail.unicode, '{{ $phase }}')"
+                                ></emoji-picker>
                             </div>
                         </div>
                     @endforeach

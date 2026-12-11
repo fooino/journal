@@ -298,7 +298,11 @@
                             <div class="mt-2 flex flex-wrap gap-1.5">
                                 @forelse ($group as $emotion)
                                     <span class="inline-flex items-center gap-1.5 border border-line bg-canvas px-2 py-1 text-[10px] text-muted">
-                                        <span class="size-1.5" style="background: {{ $emotion->color ?? '#8c8c96' }}"></span>
+                                        @if ($emotion->emoji)
+                                            <span class="text-[13px] leading-none">{{ $emotion->emoji }}</span>
+                                        @else
+                                            <span class="size-1.5" style="background: {{ $emotion->color ?? '#8c8c96' }}"></span>
+                                        @endif
                                         {{ ucfirst($emotion->name) }}
                                     </span>
                                 @empty

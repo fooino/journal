@@ -2,22 +2,24 @@
 
 namespace App\Livewire\Symbols;
 
+use App\Actions\Symbols\SaveSymbolAction;
+use App\Domain\Data\SymbolData;
 use App\Enums\SymbolType;
+use App\Livewire\Concerns\ReordersByPriority;
 use App\Models\Symbol;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 #[Title('Symbols')]
 final class Index extends Component
 {
-    use WithFileUploads;
+    use ReordersByPriority,
+        WithFileUploads;
 
     public bool $showForm = false;
 
@@ -26,6 +28,8 @@ final class Index extends Component
     public string|null $name = null;
 
     public string|null $displayName = null;
+
+    public string|null $icon = null;
 
     public string $type = 'forex';
 
@@ -61,11 +65,12 @@ final class Index extends Component
         $this->editingId = $symbol->id;
         $this->name = $symbol->name;
         $this->displayName = nullIfBlank(value: $symbol->display_name);
+        $this->icon = nullIfBlank(value: $symbol->icon);
         $this->type = $symbol->type->value;
         $this->baseCurrency = $symbol->base_currency;
         $this->quoteCurrency = $symbol->quote_currency;
         $this->contractSize = $symbol->contract_size;
-        $this->pointSize = nullIfBlank(value: $symbol->point_size);
+        $this->pointSize = $symbol->point_size;
         $this->isActive = $symbol->is_active;
         $this->logo = null;
         $this->showForm = true;
@@ -78,85 +83,36 @@ final class Index extends Component
     public function save(): void
     {
         $validated = $this->doValidation();
+        $wasCreating = $this->editingId === null;
 
-        $attributes = [
-            'name'           => $validated['name'],
-            'display_name'   => $validated['displayName'],
-            'type'           => SymbolType::from($validated['type']),
-            'base_currency'  => $validated['baseCurrency'],
-            'quote_currency' => $validated['quoteCurrency'],
-            'contract_size'  => $validated['contractSize'],
-            'point_size'     => $validated['pointSize'],
-            'is_active'      => $validated['isActive'],
-        ];
+        $symbol = $this->editingId === null ? null : Symbol::query()->findOrFail($this->editingId);
 
-        if ($this->editingId !== null) {
-            $symbol = Symbol::query()->findOrFail($this->editingId);
-
-            if ($this->logo !== null) {
-                if ($symbol->logo_path !== null) {
-                    Storage::disk(name: 'public')->delete(paths: $symbol->logo_path);
-                }
-
-                $attributes['logo_path'] = Storage::disk(name: 'public')->putFileAs(
-                    path: 'symbols',
-                    file: $this->logo,
-                    name: Str::ulid()->toBase32() . '.' . ($this->logo->extension() ?: 'png'),
-                );
-            }
-
-            $symbol->update($attributes);
-            $message = 'Symbol updated.';
-        } else {
-            if ($this->logo !== null) {
-                $attributes['logo_path'] = Storage::disk(name: 'public')->putFileAs(
-                    path: 'symbols',
-                    file: $this->logo,
-                    name: Str::ulid()->toBase32() . '.' . ($this->logo->extension() ?: 'png'),
-                );
-            }
-
-            $attributes['priority'] = (int) Symbol::query()->max('priority') + FOOINO_PRIORITY_STEP;
-            Symbol::query()->create($attributes);
-            $message = 'Symbol added.';
-        }
+        app(SaveSymbolAction::class)->execute(
+            data: new SymbolData(
+                name: $validated['name'],
+                displayName: $validated['displayName'],
+                icon: $validated['icon'],
+                type: SymbolType::from($validated['type']),
+                baseCurrency: $validated['baseCurrency'],
+                quoteCurrency: $validated['quoteCurrency'],
+                contractSize: $validated['contractSize'],
+                pointSize: $validated['pointSize'],
+                isActive: $validated['isActive'],
+            ),
+            symbol: $symbol,
+            logo: $this->logo,
+        );
 
         $this->showForm = false;
+
         $this->resetForm();
-        $this->dispatch('notify', message: $message, variant: 'success');
+
+        $this->dispatch(event: 'notify', message: $wasCreating ? 'Symbol added.' : 'Symbol updated.', variant: 'success');
     }
 
-    public function moveUp(int $symbolId): void
+    protected function priorityModel(): string
     {
-        $this->moveRelative($symbolId, -1);
-    }
-
-    public function moveDown(int $symbolId): void
-    {
-        $this->moveRelative($symbolId, 1);
-    }
-
-    public function moveBefore(int $draggedId, int $targetId): void
-    {
-        if ($draggedId === $targetId) {
-            return;
-        }
-
-        $ids = Symbol::query()->orderedByPriority()->pluck('id')->map(static fn($id): int => (int) $id)->all();
-
-        if (!in_array($draggedId, $ids, true) || !in_array($targetId, $ids, true)) {
-            return;
-        }
-
-        $ids = array_values(array_filter($ids, static fn(int $id): bool => $id !== $draggedId));
-        $targetIndex = array_search($targetId, $ids, true);
-
-        if ($targetIndex === false) {
-            return;
-        }
-
-        array_splice($ids, $targetIndex, 0, [$draggedId]);
-        $this->applyPriorities($ids);
+        return Symbol::class;
     }
 
     /**
@@ -165,6 +121,7 @@ final class Index extends Component
     public function toggleActive(int $symbolId): void
     {
         $symbol = Symbol::query()->findOrFail($symbolId);
+
         $symbol->update(['is_active' => !$symbol->is_active]);
 
         $this->dispatch(
@@ -189,24 +146,31 @@ final class Index extends Component
      */
     private function doValidation(): array
     {
-        $this->name = Str::upper((string) nullIfBlank(value: $this->name));
-        $this->displayName = $this->displayName === null ? null : nullIfBlank(value: $this->displayName);
-        $this->baseCurrency = Str::upper((string) nullIfBlank(value: $this->baseCurrency));
-        $this->quoteCurrency = Str::upper((string) nullIfBlank(value: $this->quoteCurrency));
-        $this->contractSize = sanitizeNumber(value: nullIfBlank(value: $this->contractSize));
-        $this->pointSize = sanitizeNumber(value: nullIfBlank(value: $this->pointSize));
+        $this->name = nullIfBlank(value: Str::upper((string) $this->name));
+        $this->displayName = nullIfBlank(value: $this->displayName);
+        $this->icon = nullIfBlank(value: $this->icon);
+        $this->type = nullIfBlank(value: $this->type);
+        $this->baseCurrency = nullIfBlank(value: Str::upper((string) $this->baseCurrency));
+        $this->quoteCurrency = nullIfBlank(value: Str::upper((string) $this->quoteCurrency));
+        $this->contractSize = sanitizeNumber(value: nullIfBlankOrZero(value: $this->contractSize));
+        $this->pointSize = sanitizeNumber(value: nullIfBlankOrZero(value: $this->pointSize));
 
-        return $this->validate([
+        return $this->validate(rules: [
             'name' => [
                 'required',
                 'string',
                 'max:40',
-                Rule::unique(table: 'symbols', column: 'name')->ignore($this->editingId),
+                Rule::unique(table: 'symbols', column: 'name')->ignore(id: $this->editingId),
             ],
             'displayName' => [
                 'nullable',
                 'string',
                 'max:80',
+            ],
+            'icon' => [
+                'nullable',
+                'string',
+                'max:40',
             ],
             'type' => [
                 'required',
@@ -229,7 +193,7 @@ final class Index extends Component
                 'gt:0',
             ],
             'pointSize' => [
-                'nullable',
+                'required',
                 'numeric',
                 'decimal:0,10',
                 'gt:0',
@@ -251,57 +215,16 @@ final class Index extends Component
      */
     public function render(): View
     {
-        return view(view: 'livewire.symbols.index', data: [
-            'symbols' => Symbol::query()
-                ->withCount('trades')
-                ->orderedByPriority()
-                ->get(),
-        ]);
-    }
-
-    private function moveRelative(int $recordId, int $direction): void
-    {
-        $records = Symbol::query()->orderedByPriority()->get(['id', 'priority']);
-        $index = $records->search(static fn(Symbol $record): bool => $record->id === $recordId);
-
-        if ($index === false) {
-            return;
-        }
-
-        $target = $index + $direction;
-
-        if (!$records->has($target)) {
-            return;
-        }
-
-        $current = $records[$index];
-        $neighbor = $records[$target];
-
-        if ($current->priority === $neighbor->priority) {
-            $this->applyPriorities($records->pluck('id')->map(static fn($id): int => (int) $id)->all());
-
-            return;
-        }
-
-        DB::transaction(function () use ($current, $neighbor): void {
-            Symbol::query()->whereKey(id: $current->id)->update(['priority' => $neighbor->priority]);
-            Symbol::query()->whereKey(id: $neighbor->id)->update(['priority' => $current->priority]);
-        });
-    }
-
-    /**
-     * @param  list<int>  $ids
-     */
-    private function applyPriorities(array $ids): void
-    {
-        $step = max(1, FOOINO_PRIORITY_STEP);
-        $top = max((int) Symbol::query()->max('priority'), count($ids) * $step);
-
-        DB::transaction(function () use ($ids, $step, $top): void {
-            foreach ($ids as $index => $id) {
-                Symbol::query()->whereKey(id: $id)->update(['priority' => $top - ($index * $step)]);
-            }
-        });
+        return view(
+            view: 'livewire.symbols.index',
+            data: [
+                'symbolTypes' => SymbolType::cases(),
+                'symbols'     => Symbol::query()
+                    ->withCount('trades')
+                    ->orderedByPriority()
+                    ->get(),
+            ]
+        );
     }
 
     /**
@@ -312,6 +235,7 @@ final class Index extends Component
         $this->editingId = null;
         $this->name = null;
         $this->displayName = null;
+        $this->icon = null;
         $this->type = SymbolType::Forex->value;
         $this->baseCurrency = null;
         $this->quoteCurrency = 'USD';

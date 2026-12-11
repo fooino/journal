@@ -60,3 +60,15 @@ it('an account can be moved to trash', function (): void {
     expect(Account::query()->find($account->id))->toBeNull()
         ->and(Account::withTrashed()->find($account->id)?->trashed())->toBeTrue();
 });
+
+it('moves an account up and dispatches the order toast', function (): void {
+    $top = Account::factory()->create(['name' => 'Top account', 'priority' => 200]);
+    $bottom = Account::factory()->create(['name' => 'Bottom account', 'priority' => 100]);
+
+    Livewire::test(AccountsIndex::class)
+        ->call('moveUp', $bottom->id)
+        ->assertDispatched('notify');
+
+    expect($bottom->fresh()->priority)->toBe(200)
+        ->and($top->fresh()->priority)->toBe(100);
+});

@@ -82,7 +82,7 @@
                     </div>
                 </header>
 
-                <main class="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8 xl:px-10">
+                <main class="mx-auto w-full max-w-[1800px] flex-1 px-3 pb-24 pt-4 sm:px-4 lg:px-6 lg:pb-8 lg:pt-6 xl:px-8">
                     {{ $slot }}
                 </main>
 

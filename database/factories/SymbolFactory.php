@@ -47,7 +47,7 @@ final class SymbolFactory extends Factory
             'base_currency'  => 'XAU',
             'quote_currency' => 'USD',
             'contract_size'  => '100.0000000000',
-            'point_size'     => '0.0100000000',
+            'point_size'     => '0.0010000000',
         ]);
     }
 

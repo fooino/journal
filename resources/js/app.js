@@ -1,6 +1,7 @@
 import '@fontsource-variable/inter';
 import Chart from 'chart.js/auto';
 import './timeline';
+import 'emoji-picker-element';
 
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
@@ -169,8 +170,8 @@ function formatNumberInputs(root = document) {
     root.querySelectorAll?.('input[data-number]').forEach((el) => formatNumberInputElement(el, true));
 }
 
-document.addEventListener('DOMContentLoaded', () => formatNumberInputs());
-document.addEventListener('livewire:navigated', () => formatNumberInputs());
+document.addEventListener('DOMContentLoaded', () => scheduleNumberFormatting());
+document.addEventListener('livewire:navigated', () => scheduleNumberFormatting());
 
 document.addEventListener('input', (event) => {
     if (!(event.target instanceof HTMLInputElement) || !event.target.matches('input[data-number]')) return;
@@ -184,8 +185,16 @@ document.addEventListener('blur', (event) => {
     formatNumberInputElement(event.target, true);
 }, true);
 
+function scheduleNumberFormatting(root = document) {
+    requestAnimationFrame(() => {
+        formatNumberInputs(root);
+        requestAnimationFrame(() => formatNumberInputs(root));
+    });
+}
+
 document.addEventListener('livewire:init', () => {
-    Livewire.hook('morph.updated', ({ el }) => formatNumberInputs(el));
+    Livewire.hook('morph.updated', ({ el }) => scheduleNumberFormatting(el));
+    Livewire.hook('morphed', ({ el }) => scheduleNumberFormatting(el));
 });
 
 document.addEventListener('alpine:init', () => {

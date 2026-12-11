@@ -82,7 +82,7 @@ final class Form extends Component
     /** @var array<int, int> */
     public array $emotion_ids_after = [];
 
-    /** @var array<int, array{id: int, name: string, color: string|null}> */
+    /** @var array<int, array{id: int, name: string, emoji: string|null, color: string|null}> */
     public array $emotions = [];
 
     /** @var array<int, TemporaryUploadedFile> */
@@ -288,6 +288,31 @@ final class Form extends Component
         }
 
         $this->tag_ids[] = $tagId;
+    }
+
+    /**
+     * Toggle an emotion chosen from the emoji picker.
+     */
+    public function toggleEmotionByEmoji(string $emoji, string $phase): void
+    {
+        $normalizedEmoji = str_replace(search: "\u{FE0F}", replace: '', subject: $emoji);
+
+        $emotion = Emotion::query()
+            ->where(column: (new Emotion)->qualifyColumn(column: 'is_active'), value: true)
+            ->get()
+            ->first(static fn(Emotion $candidate): bool => str_replace(
+                search: "\u{FE0F}",
+                replace: '',
+                subject: (string) $candidate->emoji,
+            ) === $normalizedEmoji);
+
+        if ($emotion === null) {
+            $this->dispatch(event: 'notify', message: 'That emoji is not in your emotion library.', variant: 'warning');
+
+            return;
+        }
+
+        $this->toggleEmotion(phase: $phase, emotionId: $emotion->id);
     }
 
     /**
@@ -608,7 +633,7 @@ final class Form extends Component
     /**
      * Load the active emotion vocabulary.
      *
-     * @return array<int, array{id: int, name: string, color: string|null}>
+     * @return array<int, array{id: int, name: string, emoji: string|null, color: string|null}>
      */
     private function loadEmotions(): array
     {
@@ -618,6 +643,7 @@ final class Form extends Component
             ->map(static fn(Emotion $emotion): array => [
                 'id'    => $emotion->id,
                 'name'  => $emotion->name,
+                'emoji' => $emotion->emoji,
                 'color' => $emotion->color,
             ])
             ->values()

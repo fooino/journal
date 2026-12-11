@@ -65,9 +65,9 @@ final class Symbol extends Model
         return numberFormat(number: $this->contract_size);
     }
 
-    protected function getPointSizePrettifiedAttribute(): string|null
+    protected function getPointSizePrettifiedAttribute(): string
     {
-        return $this->point_size === null ? null : numberFormat(number: $this->point_size);
+        return numberFormat(number: $this->point_size);
     }
 
     /*
@@ -78,5 +78,21 @@ final class Symbol extends Model
     public function logoUrl(): string|null
     {
         return $this->logo_path === null ? null : Storage::disk(name: 'public')->url(path: $this->logo_path);
+    }
+
+    public function iconUrl(): string|null
+    {
+        if ($this->icon === null) {
+            return null;
+        }
+
+        $path = public_path(path: 'symbol-icons/' . $this->icon . '.svg');
+
+        return is_file(filename: $path) ? asset(path: 'symbol-icons/' . $this->icon . '.svg') : null;
+    }
+
+    public function imageUrl(): string|null
+    {
+        return $this->logoUrl() ?? $this->iconUrl();
     }
 }

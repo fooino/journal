@@ -11,6 +11,8 @@
         "@tailwindcss/vite": "^4.1.11",
         "chart.js": "^4.6.3",
         "concurrently": "^10.0.3",
+        "emoji-picker-element": "^1.30.0",
+        "financial-flag-icons": "^1.1.4",
         "laravel-vite-plugin": "^3.1",
         "tailwindcss": "^4.0.7",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",

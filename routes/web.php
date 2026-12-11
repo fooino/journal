@@ -7,18 +7,28 @@ use Illuminate\Support\Facades\Route;
 Route::redirect(uri: '/', destination: '/dashboard')->name(name: 'home');
 
 Route::middleware(['auth'])->group(function (): void {
+
     Route::get(uri: 'dashboard', action: App\Livewire\Dashboard::class)->name(name: 'dashboard');
+
     Route::get(uri: 'calendar', action: App\Livewire\Calendar::class)->name(name: 'calendar.index');
+
     Route::get(uri: 'imports', action: App\Livewire\Imports\Create::class)->name(name: 'imports.create');
+
     Route::get(uri: 'symbols', action: App\Livewire\Symbols\Index::class)->name(name: 'symbols.index');
+
     Route::get(uri: 'tags', action: App\Livewire\Tags\Index::class)->name(name: 'tags.index');
+
     Route::get(uri: 'trash', action: App\Livewire\Trash\Index::class)->name(name: 'trash.index');
 
     Route::prefix('accounts')->name('accounts.')->group(function (): void {
+
         Route::get(uri: '/', action: App\Livewire\Accounts\Index::class)->name(name: 'index');
+
         Route::get(uri: 'create', action: App\Livewire\Accounts\Form::class)->name(name: 'create');
         Route::get(uri: '{account}/edit', action: App\Livewire\Accounts\Form::class)->name(name: 'edit');
+
         Route::get(uri: '{account}/balance', action: App\Livewire\Accounts\Balance::class)->name(name: 'balance');
+
         Route::post(uri: 'select', action: AccountSelectionController::class)->name(name: 'select');
     });
 

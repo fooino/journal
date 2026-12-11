@@ -137,6 +137,11 @@
         border-color: var(--color-brand) !important;
         box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand) 55%, transparent) !important;
     }
+
+    emoji-picker {
+        width: 100%;
+        height: 320px;
+    }
 }
 
 @keyframes taursa-fade-in {
