@@ -32,9 +32,9 @@ final readonly class DefaultRiskCalculator implements RiskCalculator
         $riskPercent = divide(multiply($riskAmount, 100), $input->accountBalance);
 
         return new RiskResult(
-            riskPerUnit: trimTrailingZeros($riskPerUnit),
-            riskAmount: trimTrailingZeros($riskAmount),
-            riskPercent: trimTrailingZeros($riskPercent),
+            riskPerUnit: $riskPerUnit,
+            riskAmount: $riskAmount,
+            riskPercent: $riskPercent,
         );
     }
 

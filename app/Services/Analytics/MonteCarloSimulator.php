@@ -147,6 +147,6 @@ final readonly class MonteCarloSimulator
 
     private function fromMicro(int $value): string
     {
-        return trimTrailingZeros(divide((string) $value, (string) self::SCALE));
+        return divide((string) $value, (string) self::SCALE);
     }
 }

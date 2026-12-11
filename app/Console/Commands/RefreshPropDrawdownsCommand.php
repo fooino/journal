@@ -32,12 +32,12 @@ final class RefreshPropDrawdownsCommand extends Command
             $startBalance = $balanceService->balanceAt(account: $account, at: $today);
             $dailyAmount = $account->daily_max_drawdown_percent === null
                 ? null
-                : trimTrailingZeros(divide(multiply($startBalance, $account->daily_max_drawdown_percent), 100));
+                : divide(multiply($startBalance, $account->daily_max_drawdown_percent), 100);
             $maxAmount = $account->max_drawdown_percent === null
                 ? null
-                : trimTrailingZeros(divide(multiply($account->balance, $account->max_drawdown_percent), 100));
+                : divide(multiply($account->balance, $account->max_drawdown_percent), 100);
             $targetAmount = $account->target_percent !== null
-                ? trimTrailingZeros(divide(multiply($account->balance, $account->target_percent), 100))
+                ? divide(multiply($account->balance, $account->target_percent), 100)
                 : null;
 
             $account->forceFill([

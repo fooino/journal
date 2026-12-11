@@ -25,10 +25,10 @@ final readonly class SaveAccountAction
                 'max_drawdown_percent'       => $data->maxDrawdownPercent,
                 'target_percent'             => $data->targetPercent,
                 'max_drawdown_amount'        => $data->maxDrawdownPercent !== null
-                    ? trimTrailingZeros(divide(multiply($balance, $data->maxDrawdownPercent), 100))
+                    ? divide(multiply($balance, $data->maxDrawdownPercent), 100)
                     : null,
                 'target_amount' => $data->targetPercent !== null
-                    ? trimTrailingZeros(divide(multiply($balance, $data->targetPercent), 100))
+                    ? divide(multiply($balance, $data->targetPercent), 100)
                     : null,
                 'daily_max_drawdown_amount' => null,
                 'daily_start_balance'       => null,
@@ -43,10 +43,10 @@ final readonly class SaveAccountAction
             }
 
             if (!Math::equal($account->balance, $balance)) {
-                $attributes['current_balance'] = trimTrailingZeros(sum(
+                $attributes['current_balance'] = sum(
                     $account->current_balance,
                     subtract($balance, $account->balance),
-                ));
+                );
             }
 
             $account->update($attributes);

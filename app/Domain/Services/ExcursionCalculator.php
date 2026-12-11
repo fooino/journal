@@ -32,6 +32,6 @@ final readonly class ExcursionCalculator
             ? subtract($entryPrice, $price)
             : subtract($price, $entryPrice);
 
-        return trimTrailingZeros(divide($priceMove, $riskPerUnit));
+        return divide($priceMove, $riskPerUnit);
     }
 }

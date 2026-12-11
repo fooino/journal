@@ -52,10 +52,10 @@ final readonly class DefaultPnlCalculator implements PnlCalculator
         $netPnl = sum(subtract($grossPnl, $input->commission), $input->swap);
 
         return new PnlResult(
-            grossPnl: trimTrailingZeros($grossPnl),
-            netPnl: trimTrailingZeros($netPnl),
-            exitedLots: trimTrailingZeros($exitedLots),
-            averageExitPrice: trimTrailingZeros($averageExitPrice),
+            grossPnl: $grossPnl,
+            netPnl: $netPnl,
+            exitedLots: $exitedLots,
+            averageExitPrice: $averageExitPrice,
         );
     }
 

@@ -37,6 +37,6 @@ final readonly class AccountBalanceService
             $balance = subtract($balance, (string) $withdrawals);
         }
 
-        return trimTrailingZeros($balance);
+        return $balance;
     }
 }

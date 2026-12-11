@@ -13,6 +13,6 @@ final readonly class RMultipleCalculator
             return null;
         }
 
-        return trimTrailingZeros(divide($netPnl, $riskAmount));
+        return divide($netPnl, $riskAmount);
     }
 }

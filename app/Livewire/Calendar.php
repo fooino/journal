@@ -283,10 +283,10 @@ final class Calendar extends Component
      */
     private function sumNet(Collection $rows): string
     {
-        return trimTrailingZeros($rows->reduce(
+        return $rows->reduce(
             callback: static fn(string $carry, Trade $trade): string => sum($carry, $trade->net_pnl ?? '0'),
             initial: '0',
-        ));
+        );
     }
 
     /**
@@ -296,10 +296,10 @@ final class Calendar extends Component
      */
     private function sumR(Collection $rows): string
     {
-        return trimTrailingZeros($rows->reduce(
+        return $rows->reduce(
             callback: static fn(string $carry, Trade $trade): string => sum($carry, $trade->r_multiple ?? '0'),
             initial: '0',
-        ));
+        );
     }
 
     /**

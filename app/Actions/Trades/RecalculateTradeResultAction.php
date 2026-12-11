@@ -111,10 +111,10 @@ final readonly class RecalculateTradeResultAction
                 $attributes['r_multiple'] = $result->rMultiple;
 
                 if ($trade->balance_at_entry !== null && Math::greaterThan($trade->balance_at_entry, 0)) {
-                    $attributes['pnl_percent'] = trimTrailingZeros(divide(
+                    $attributes['pnl_percent'] = divide(
                         multiply($result->pnl->netPnl, 100),
                         $trade->balance_at_entry,
-                    ));
+                    );
                 }
                 $attributes['average_exit_price'] = $result->pnl->averageExitPrice;
 

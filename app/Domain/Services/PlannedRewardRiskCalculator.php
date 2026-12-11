@@ -33,6 +33,6 @@ final readonly class PlannedRewardRiskCalculator
             $reward = multiply($reward, '-1');
         }
 
-        return trimTrailingZeros(divide($reward, $risk));
+        return divide($reward, $risk);
     }
 }

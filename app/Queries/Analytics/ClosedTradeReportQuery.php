@@ -102,7 +102,7 @@ final readonly class ClosedTradeReportQuery
         $startingBalance = match (count($balances)) {
             0       => throw new RuntimeException('Cannot build a report without an account.'),
             1       => trimTrailingZeros((string) $balances[0]),
-            default => trimTrailingZeros(sum(...$balances)),
+            default => sum(...$balances),
         };
 
         $currency = 'USD';

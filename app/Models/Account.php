@@ -91,7 +91,7 @@ final class Account extends Model
             return null;
         }
 
-        return trimTrailingZeros(subtract($this->balance, $this->max_drawdown_amount));
+        return subtract($this->balance, $this->max_drawdown_amount);
     }
 
     public function dailyDrawdownFloor(): string|null
@@ -100,7 +100,7 @@ final class Account extends Model
             return null;
         }
 
-        return trimTrailingZeros(subtract($this->daily_start_balance, $this->daily_max_drawdown_amount));
+        return subtract($this->daily_start_balance, $this->daily_max_drawdown_amount);
     }
 
     public function targetLevel(): string|null
@@ -109,6 +109,6 @@ final class Account extends Model
             return null;
         }
 
-        return trimTrailingZeros(sum($this->balance, $this->target_amount));
+        return sum($this->balance, $this->target_amount);
     }
 }

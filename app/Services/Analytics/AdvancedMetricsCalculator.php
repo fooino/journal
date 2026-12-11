@@ -75,9 +75,9 @@ final readonly class AdvancedMetricsCalculator
         $downsideDeviation = is_string($downsideDeviationResult) ? $downsideDeviationResult : '0';
 
         return [
-            trimTrailingZeros($standardDeviation),
-            Math::greaterThan($downsideDeviation, 0) ? trimTrailingZeros(divide($mean, $downsideDeviation)) : null,
-            Math::greaterThan($standardDeviation, 0) ? trimTrailingZeros(divide($mean, $standardDeviation)) : null,
+            $standardDeviation,
+            Math::greaterThan($downsideDeviation, 0) ? divide($mean, $downsideDeviation) : null,
+            Math::greaterThan($standardDeviation, 0) ? divide($mean, $standardDeviation) : null,
         ];
     }
 
@@ -129,8 +129,8 @@ final readonly class AdvancedMetricsCalculator
         }
 
         return [
-            $updrawCount > 0 ? trimTrailingZeros(divide($updrawSum, (string) $updrawCount)) : null,
-            $drawdownCount > 0 ? trimTrailingZeros(divide($drawdownSum, (string) $drawdownCount)) : null,
+            $updrawCount > 0 ? divide($updrawSum, (string) $updrawCount) : null,
+            $drawdownCount > 0 ? divide($drawdownSum, (string) $drawdownCount) : null,
         ];
     }
 
@@ -196,9 +196,9 @@ final readonly class AdvancedMetricsCalculator
             $buckets[] = new RrrBucket(
                 label: $label,
                 count: $count,
-                averagePlannedRr: trimTrailingZeros($averageRr),
-                requiredWinRate: trimTrailingZeros($requiredWinRate),
-                actualWinRate: trimTrailingZeros($actualWinRate),
+                averagePlannedRr: $averageRr,
+                requiredWinRate: $requiredWinRate,
+                actualWinRate: $actualWinRate,
                 status: $status,
             );
         }

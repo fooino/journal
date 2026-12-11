@@ -55,7 +55,7 @@ final readonly class UpdateTradeAction
 
             $exitedLots = $locked->exits->isEmpty()
                 ? '0'
-                : trimTrailingZeros(sum('0', ...$locked->exits->pluck('lot_size')->all()));
+                : sum('0', ...$locked->exits->pluck('lot_size')->all());
 
             if (Math::greaterThan($exitedLots, $data->lotSize)) {
                 throw InvalidTradeException::field(field: 'lot_size', message: 'Lot size can not be smaller than the already exited lots.');

@@ -34,7 +34,7 @@ final readonly class RecordTradeExitAction
                 throw InvalidTradeException::field(field: 'exited_at', message: 'The exit time can not be before the entry time.');
             }
 
-            $remaining = trimTrailingZeros(subtract($locked->lot_size, $locked->exited_lots));
+            $remaining = subtract($locked->lot_size, $locked->exited_lots);
 
             if (!Math::lessThanOrEqual($input->lotSize, $remaining)) {
                 throw InvalidTradeException::field(field: 'lot_size', message: 'The exit lot can not exceed the remaining position.');

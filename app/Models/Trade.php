@@ -229,7 +229,7 @@ final class Trade extends Model
     */
     public function remainingLots(): string
     {
-        $remaining = trimTrailingZeros(subtract($this->lot_size, $this->exited_lots));
+        $remaining = subtract($this->lot_size, $this->exited_lots);
 
         return Math::lessThan($remaining, 0) ? '0' : $remaining;
     }
