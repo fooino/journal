@@ -17,6 +17,8 @@
         'rotate-ccw' => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
         'arrow-up-right' => '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
         'arrow-down-right' => '<path d="m7 7 10 10"/><path d="M17 7v10H7"/>',
+        'chevron-up' => '<path d="m18 15-6-6-6 6"/>',
+        'grip-vertical' => '<circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>',
         'chevron-down' => '<path d="m6 9 6 6 6-6"/>',
         'chevron-right' => '<path d="m9 18 6-6-6-6"/>',
         'chevron-left' => '<path d="m15 18-6-6 6-6"/>',

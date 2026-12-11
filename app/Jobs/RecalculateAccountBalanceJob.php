@@ -14,9 +14,10 @@ final class RecalculateAccountBalanceJob implements ShouldQueue
 {
     use Dispatchable, Queueable, SerializesModels;
 
-    public $afterCommit = true;
-
-    public function __construct(public int $accountId) {}
+    public function __construct(public int $accountId)
+    {
+        $this->afterCommit = true;
+    }
 
     public function handle(RecalculateAccountBalanceAction $action): void
     {

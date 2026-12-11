@@ -38,6 +38,8 @@ return new class extends Migration
             $table->decimal('lot_size', 40, 10);
             $table->decimal('risk_amount', 40, 10)->nullable();
             $table->decimal('risk_percent', 10, 5)->nullable();
+            $table->decimal('balance_at_entry', 40, 10)->nullable();
+            $table->decimal('pnl_percent', 10, 5)->nullable();
             $table->decimal('planned_rr', 40, 10)->nullable();
             $table->decimal('conversion_rate', 40, 10)->default(1);
 

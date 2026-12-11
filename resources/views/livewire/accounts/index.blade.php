@@ -2,7 +2,7 @@
     <x-ui.page-header
         title="Accounts"
         eyebrow="Library"
-        description="Every trade belongs to one account. Select the working account under the Taursa logo; its current balance is maintained from closed trades."
+        description="Every trade belongs to one account. Drag rows or use the arrows to set the order. New accounts start at the top."
     >
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('trash.index')" icon="trash">Trash</x-ui.button>
@@ -17,75 +17,83 @@
             </x-slot:action>
         </x-ui.empty-state>
     @else
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            @foreach ($accounts as $account)
-                <article class="group border border-line bg-surface p-5">
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="min-w-0">
-                            <div class="mb-2 flex flex-wrap items-center gap-2">
-                                <x-ui.badge :variant="$account->type->isProp() ? 'brand' : 'neutral'">{{ $account->type->label() }}</x-ui.badge>
-                                @if ($account->priority > 0)
-                                    <span class="text-[9px] uppercase tracking-[0.12em] text-muted">Priority {{ $account->priority }}</span>
-                                @endif
-                            </div>
-                            <h2 class="truncate text-base font-semibold tracking-[-0.02em] text-ink">{{ $account->name }}</h2>
-                            <p class="mt-1 text-[11px] text-muted">Client ID <span class="tabular text-ink">{{ $account->client_id }}</span></p>
-                            <p class="truncate text-[11px] text-muted">{{ $account->firm_name ?: 'No firm specified' }}</p>
-                        </div>
-
-                        <div class="flex items-center gap-1">
-                            <a href="{{ route('accounts.edit', $account) }}" wire:navigate class="p-2 text-muted transition-colors hover:text-ink" aria-label="Edit account">
-                                <x-ui.icon name="pencil" class="size-4" />
-                            </a>
-                            <button type="button" wire:click="requestDelete({{ $account->id }})" class="p-2 text-muted transition-colors hover:text-negative" aria-label="Delete account">
-                                <x-ui.icon name="trash" class="size-4" />
-                            </button>
-                        </div>
-                    </div>
-
-                    <dl class="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
-                        <div>
-                            <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Initial balance</dt>
-                            <dd class="tabular mt-1 text-sm font-medium text-ink">USD {{ $account->balance->format(precision: 2) }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Current balance</dt>
-                            <dd class="tabular mt-1 text-sm font-medium text-brand">USD {{ $account->current_balance->format(precision: 2) }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Trades</dt>
-                            <dd class="tabular mt-1 text-sm text-muted">{{ $account->trades_count }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Client ID</dt>
-                            <dd class="tabular mt-1 text-sm text-muted">{{ $account->client_id }}</dd>
-                        </div>
-                    </dl>
-
-                    @if ($account->max_drawdown_percent !== null || $account->daily_max_drawdown_percent !== null || $account->target_percent !== null)
-                        <div class="mt-4 border-t border-line pt-4">
-                            <div class="grid grid-cols-3 gap-2 text-[10px]">
-                                <div>
-                                    <p class="text-muted">Max DD</p>
-                                    <p class="tabular mt-0.5 text-negative">{{ $account->max_drawdown_percent?->format(precision: 2) ?? '—' }}%</p>
-                                    <p class="tabular text-[9px] text-muted">USD {{ $account->max_drawdown_amount?->format(precision: 2) ?? '—' }}</p>
-                                </div>
-                                <div>
-                                    <p class="text-muted">Daily DD</p>
-                                    <p class="tabular mt-0.5 text-warning">{{ $account->daily_max_drawdown_percent?->format(precision: 2) ?? '—' }}%</p>
-                                    <p class="tabular text-[9px] text-muted">USD {{ $account->daily_max_drawdown_amount?->format(precision: 2) ?? '—' }}</p>
-                                </div>
-                                <div>
-                                    <p class="text-muted">Target</p>
-                                    <p class="tabular mt-0.5 text-positive">{{ $account->target_percent?->format(precision: 2) ?? '—' }}%</p>
-                                    <p class="tabular text-[9px] text-muted">USD {{ $account->target_amount?->format(precision: 2) ?? '—' }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-                </article>
-            @endforeach
-        </div>
+        <section class="border border-line bg-surface">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[980px] border-collapse text-left">
+                    <thead>
+                        <tr class="border-b border-line text-[9px] uppercase tracking-[0.14em] text-muted">
+                            <th class="w-8 px-3 py-3"></th>
+                            <th class="px-3 py-3 font-medium">Account</th>
+                            <th class="px-3 py-3 font-medium">Client ID</th>
+                            <th class="px-3 py-3 font-medium">Type</th>
+                            <th class="px-3 py-3 text-right font-medium">Balance</th>
+                            <th class="px-3 py-3 text-right font-medium">Current</th>
+                            <th class="px-3 py-3 text-right font-medium">Rules</th>
+                            <th class="px-3 py-3 text-right font-medium">Trades</th>
+                            <th class="px-4 py-3 text-right font-medium">Order</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line" x-data="{ dragging: null }">
+                        @foreach ($accounts as $index => $account)
+                            <tr
+                                wire:key="account-{{ $account->id }}"
+                                class="group text-[12px] transition-colors hover:bg-raised/60"
+                                draggable="true"
+                                @dragstart="dragging = {{ $account->id }}"
+                                @dragend="dragging = null"
+                                @dragover.prevent
+                                @drop.prevent="if (dragging && dragging !== {{ $account->id }}) $wire.moveBefore(dragging, {{ $account->id }})"
+                            >
+                                <td class="cursor-grab px-3 py-3 text-muted active:cursor-grabbing" title="Drag to reorder">
+                                    <x-ui.icon name="grip-vertical" class="size-4" />
+                                </td>
+                                <td class="px-3 py-3">
+                                    <p class="font-semibold text-ink">{{ $account->name }}</p>
+                                    <p class="mt-0.5 text-[10px] text-muted">{{ $account->firm_name ?: 'No firm' }}</p>
+                                </td>
+                                <td class="tabular px-3 py-3 text-muted">{{ $account->client_id }}</td>
+                                <td class="px-3 py-3">
+                                    <x-ui.badge :variant="$account->type->isProp() ? 'brand' : 'neutral'">{{ $account->type->label() }}</x-ui.badge>
+                                </td>
+                                <td class="tabular px-3 py-3 text-right text-ink">USD {{ $account->balance->format(precision: 2) }}</td>
+                                <td class="tabular px-3 py-3 text-right font-medium text-brand">USD {{ $account->current_balance->format(precision: 2) }}</td>
+                                <td class="px-3 py-3 text-right text-[10px] text-muted">
+                                    @if ($account->max_drawdown_percent !== null || $account->daily_max_drawdown_percent !== null || $account->target_percent !== null)
+                                        <span class="text-negative">{{ $account->max_drawdown_percent?->format(precision: 1) ?? '—' }}%</span>
+                                        <span class="mx-1 text-muted">/</span>
+                                        <span class="text-warning">{{ $account->daily_max_drawdown_percent?->format(precision: 1) ?? '—' }}%</span>
+                                        <span class="mx-1 text-muted">/</span>
+                                        <span class="text-positive">{{ $account->target_percent?->format(precision: 1) ?? '—' }}%</span>
+                                    @else
+                                        <span>—</span>
+                                    @endif
+                                </td>
+                                <td class="tabular px-3 py-3 text-right text-muted">{{ $account->trades_count }}</td>
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center justify-end gap-1">
+                                        <button type="button" wire:click="moveUp({{ $account->id }})" @disabled($index === 0) class="p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move up">
+                                            <x-ui.icon name="chevron-up" class="size-4" />
+                                        </button>
+                                        <button type="button" wire:click="moveDown({{ $account->id }})" @disabled($index === $accounts->count() - 1) class="p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move down">
+                                            <x-ui.icon name="chevron-down" class="size-4" />
+                                        </button>
+                                        <a href="{{ route('accounts.balance', $account) }}" wire:navigate class="p-1.5 text-muted hover:text-ink" aria-label="Balance">
+                                            <x-ui.icon name="wallet" class="size-4" />
+                                        </a>
+                                        <a href="{{ route('accounts.edit', $account) }}" wire:navigate class="p-1.5 text-muted hover:text-ink" aria-label="Edit account">
+                                            <x-ui.icon name="pencil" class="size-4" />
+                                        </a>
+                                        <button type="button" wire:click="requestDelete({{ $account->id }})" class="p-1.5 text-muted hover:text-negative" aria-label="Delete account">
+                                            <x-ui.icon name="trash" class="size-4" />
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
     @endif
 
     @if ($deletingId)

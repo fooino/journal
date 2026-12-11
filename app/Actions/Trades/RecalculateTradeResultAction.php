@@ -110,6 +110,12 @@ final readonly class RecalculateTradeResultAction
                 $attributes['gross_pnl'] = $result->pnl->grossPnl;
                 $attributes['net_pnl'] = $result->pnl->netPnl;
                 $attributes['r_multiple'] = $result->rMultiple;
+
+                if ($trade->balance_at_entry !== null && $trade->balance_at_entry->isPositive()) {
+                    $attributes['pnl_percent'] = $result->pnl->netPnl
+                        ->divide($trade->balance_at_entry)
+                        ->multiply(Decimal::from(100));
+                }
                 $attributes['average_exit_price'] = $result->pnl->averageExitPrice;
 
                 $isFullyExited = $result->pnl->exitedLots->greaterThanOrEqual($trade->lot_size);

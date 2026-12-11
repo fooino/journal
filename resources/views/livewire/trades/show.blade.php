@@ -48,7 +48,7 @@
             <p class="mt-2 text-sm text-muted">{{ $trade->symbol->display_name ?: $trade->symbol->type->label() }} · {{ $trade->lot_size->formatTrimmed(precision: 4) }} lots</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4 lg:text-right">
+        <div class="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-5 lg:text-right">
             <div>
                 <p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Net P&amp;L</p>
                 <p class="tabular mt-1 text-2xl font-semibold {{ $pnlTone }}">{{ $pnl?->format(precision: 2) ?? '—' }}</p>
@@ -64,6 +64,13 @@
                 <p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Risk</p>
                 <p class="tabular mt-1 text-2xl font-semibold text-ink">{{ $trade->risk_percent?->format(precision: 2) ?? '—' }}<span class="text-sm text-muted">%</span></p>
                 <p class="text-[10px] text-muted">{{ $trade->risk_amount?->format(precision: 2) ?? '—' }} {{ $trade->account->currency }}</p>
+            </div>
+            <div>
+                <p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">P&amp;L %</p>
+                <p class="tabular mt-1 text-2xl font-semibold {{ $trade->pnl_percent?->isPositive() ? 'text-positive' : ($trade->pnl_percent?->isNegative() ? 'text-negative' : 'text-muted') }}">
+                    {{ $trade->pnl_percent ? ($trade->pnl_percent->isPositive() ? '+' : '').$trade->pnl_percent->format(precision: 2).'%' : '—' }}
+                </p>
+                <p class="text-[10px] text-muted">on entry balance</p>
             </div>
             <div>
                 <p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">Held</p>

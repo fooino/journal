@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AccountSelectionController;
 use App\Http\Controllers\TradeAttachmentController;
+use App\Livewire\Accounts\Balance as AccountBalance;
 use App\Livewire\Accounts\Form as AccountForm;
 use App\Livewire\Accounts\Index as AccountsIndex;
 use App\Livewire\Analytics\Index as AnalyticsIndex;
@@ -25,6 +26,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::post('account/select', AccountSelectionController::class)->name('accounts.select');
     Route::get('accounts/create', AccountForm::class)->name('accounts.create');
     Route::get('accounts/{account}/edit', AccountForm::class)->name('accounts.edit');
+    Route::get('accounts/{account}/balance', AccountBalance::class)->name('accounts.balance');
     Route::get('dashboard', Dashboard::class)->name('dashboard');
     Route::get('calendar', Calendar::class)->name('calendar.index');
     Route::get('accounts', AccountsIndex::class)->name('accounts.index');

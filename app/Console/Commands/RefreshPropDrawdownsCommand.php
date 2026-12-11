@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\ValueObjects\Decimal;
-use App\Enums\TradeStatus;
 use App\Models\Account;
+use App\Services\Accounts\AccountBalanceService;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 
@@ -16,7 +16,7 @@ final class RefreshPropDrawdownsCommand extends Command
 
     protected $description = 'Calculate prop account drawdown amounts once per UTC day';
 
-    public function handle(): int
+    public function handle(AccountBalanceService $balanceService): int
     {
         $today = CarbonImmutable::now()->utc()->startOfDay();
         $accounts = Account::query()
@@ -32,12 +32,7 @@ final class RefreshPropDrawdownsCommand extends Command
             ->get();
 
         foreach ($accounts as $account) {
-            $closedBeforeToday = $account->trades()
-                ->where('status', TradeStatus::Closed->value)
-                ->where('closed_at', '<', $today)
-                ->sum('net_pnl');
-
-            $startBalance = $account->balance->add(Decimal::from((string) ($closedBeforeToday ?? 0)));
+            $startBalance = $balanceService->balanceAt(account: $account, at: $today);
             $dailyAmount = $account->daily_max_drawdown_percent === null
                 ? null
                 : $startBalance->multiply($account->daily_max_drawdown_percent)->divide(Decimal::from(100));

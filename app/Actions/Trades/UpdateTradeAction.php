@@ -13,6 +13,7 @@ use App\Domain\Services\TradePlanValidator;
 use App\Domain\ValueObjects\Decimal;
 use App\Enums\TradeStatus;
 use App\Models\Trade;
+use App\Services\Accounts\AccountBalanceService;
 use Illuminate\Support\Facades\DB;
 
 final readonly class UpdateTradeAction
@@ -23,6 +24,7 @@ final readonly class UpdateTradeAction
         private SyncTradeTags $syncTradeTags,
         private SyncTradeEmotions $syncTradeEmotions,
         private RecalculateTradeResultAction $recalculateTradeResult,
+        private AccountBalanceService $balanceService,
     ) {}
 
     /**
@@ -78,6 +80,10 @@ final readonly class UpdateTradeAction
                 initialTakeProfit: $data->initialTakeProfit,
                 lotSize: $data->lotSize,
             );
+
+            if ($locked->balance_at_entry === null || $locked->opened_at?->ne($data->openedAt)) {
+                $locked->balance_at_entry = $this->balanceService->balanceAt(account: $account, at: $data->openedAt);
+            }
 
             $hasStopAdjustments = $locked->stopLossAdjustments()->exists();
             $hasTakeProfitAdjustments = $locked->takeProfitAdjustments()->exists();

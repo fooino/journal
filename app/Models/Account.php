@@ -91,6 +91,16 @@ final class Account extends Model
      *
      * @return HasMany<Trade, $this>
      */
+    /**
+     * Deposits and withdrawals recorded against this account.
+     *
+     * @return HasMany<AccountTransaction, $this>
+     */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(related: AccountTransaction::class);
+    }
+
     public function closedTrades(): HasMany
     {
         return $this->hasMany(related: Trade::class)->where('status', TradeStatus::Closed->value);

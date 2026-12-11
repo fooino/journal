@@ -32,8 +32,6 @@ final class Form extends Component
 
     public string $balance = '10000';
 
-    public string $priority = '0';
-
     public string $dailyMaxDrawdownPercent = '';
 
     public string $maxDrawdownPercent = '';
@@ -52,7 +50,6 @@ final class Form extends Component
         $this->clientId = $account->client_id ?? '';
         $this->type = $account->type->value;
         $this->balance = $account->balance->value();
-        $this->priority = (string) $account->priority;
         $this->dailyMaxDrawdownPercent = $account->daily_max_drawdown_percent?->value() ?? '';
         $this->maxDrawdownPercent = $account->max_drawdown_percent?->value() ?? '';
         $this->targetPercent = $account->target_percent?->value() ?? '';
@@ -67,7 +64,6 @@ final class Form extends Component
             'clientId'                => ['required', 'string', 'max:40', Rule::unique(table: 'accounts', column: 'client_id')->ignore($this->accountId)],
             'type'                    => ['required', Rule::enum(AccountType::class)],
             'balance'                 => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'priority'                => ['required', 'integer', 'min:0'],
             'dailyMaxDrawdownPercent' => [$accountType->isProp() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
             'maxDrawdownPercent'      => [$accountType->isProp() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
             'targetPercent'           => [$accountType->requiresTarget() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
@@ -97,7 +93,6 @@ final class Form extends Component
                 clientId: trim($validated['clientId']),
                 type: $accountType,
                 balance: $balance,
-                priority: (int) $validated['priority'],
                 dailyMaxDrawdownPercent: $daily,
                 maxDrawdownPercent: $max,
                 targetPercent: $target,

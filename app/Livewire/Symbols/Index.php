@@ -9,6 +9,7 @@ use App\Domain\ValueObjects\Decimal;
 use App\Enums\SymbolType;
 use App\Models\Symbol;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -40,8 +41,6 @@ final class Index extends Component
 
     public string $pointSize = '0.00001';
 
-    public string $priority = '0';
-
     public bool $isActive = true;
 
     /** @var TemporaryUploadedFile|null */
@@ -72,7 +71,6 @@ final class Index extends Component
         $this->contractSize = $symbol->contract_size->value();
         $this->pointSize = $symbol->point_size?->value() ?? '';
         $this->isActive = $symbol->is_active;
-        $this->priority = (string) $symbol->priority;
         $this->logo = null;
         $this->showForm = true;
         $this->resetValidation();
@@ -108,7 +106,6 @@ final class Index extends Component
             'pointSize'     => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
             'logo'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'isActive'      => ['boolean'],
-            'priority'      => ['required', 'integer', 'min:0'],
         ]);
 
         $attributes = [
@@ -120,7 +117,6 @@ final class Index extends Component
             'contract_size'  => $contractSize,
             'point_size'     => $pointSize,
             'is_active'      => $validated['isActive'],
-            'priority'       => (int) $validated['priority'],
         ];
 
         if ($this->editingId !== null) {
@@ -149,6 +145,7 @@ final class Index extends Component
                 );
             }
 
+            $attributes['priority'] = (int) Symbol::query()->max('priority') + (int) config('app.priority_step', 100);
             Symbol::query()->create($attributes);
             $message = 'Symbol added.';
         }
@@ -156,6 +153,39 @@ final class Index extends Component
         $this->showForm = false;
         $this->resetForm();
         $this->dispatch('notify', message: $message, variant: 'success');
+    }
+
+    public function moveUp(int $symbolId): void
+    {
+        $this->moveRelative($symbolId, -1);
+    }
+
+    public function moveDown(int $symbolId): void
+    {
+        $this->moveRelative($symbolId, 1);
+    }
+
+    public function moveBefore(int $draggedId, int $targetId): void
+    {
+        if ($draggedId === $targetId) {
+            return;
+        }
+
+        $ids = Symbol::query()->orderedByPriority()->pluck('id')->map(static fn($id): int => (int) $id)->all();
+
+        if (!in_array($draggedId, $ids, true) || !in_array($targetId, $ids, true)) {
+            return;
+        }
+
+        $ids = array_values(array_filter($ids, static fn(int $id): bool => $id !== $draggedId));
+        $targetIndex = array_search($targetId, $ids, true);
+
+        if ($targetIndex === false) {
+            return;
+        }
+
+        array_splice($ids, $targetIndex, 0, [$draggedId]);
+        $this->applyPriorities($ids);
     }
 
     /**
@@ -196,6 +226,51 @@ final class Index extends Component
         ]);
     }
 
+    private function moveRelative(int $recordId, int $direction): void
+    {
+        $records = Symbol::query()->orderedByPriority()->get(['id', 'priority']);
+        $index = $records->search(static fn(Symbol $record): bool => $record->id === $recordId);
+
+        if ($index === false) {
+            return;
+        }
+
+        $target = $index + $direction;
+
+        if (!$records->has($target)) {
+            return;
+        }
+
+        $current = $records[$index];
+        $neighbor = $records[$target];
+
+        if ($current->priority === $neighbor->priority) {
+            $this->applyPriorities($records->pluck('id')->map(static fn($id): int => (int) $id)->all());
+
+            return;
+        }
+
+        DB::transaction(function () use ($current, $neighbor): void {
+            Symbol::query()->whereKey($current->id)->update(['priority' => $neighbor->priority]);
+            Symbol::query()->whereKey($neighbor->id)->update(['priority' => $current->priority]);
+        });
+    }
+
+    /**
+     * @param  list<int>  $ids
+     */
+    private function applyPriorities(array $ids): void
+    {
+        $step = max(1, (int) config('app.priority_step', 100));
+        $top = max((int) Symbol::query()->max('priority'), count($ids) * $step);
+
+        DB::transaction(function () use ($ids, $step, $top): void {
+            foreach ($ids as $index => $id) {
+                Symbol::query()->whereKey($id)->update(['priority' => $top - ($index * $step)]);
+            }
+        });
+    }
+
     /**
      * Reset the form to its initial state.
      */
@@ -210,7 +285,6 @@ final class Index extends Component
         $this->contractSize = '100000';
         $this->pointSize = '0.00001';
         $this->isActive = true;
-        $this->priority = '0';
         $this->logo = null;
     }
 }

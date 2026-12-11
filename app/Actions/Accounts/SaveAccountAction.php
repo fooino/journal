@@ -22,7 +22,6 @@ final readonly class SaveAccountAction
                 'client_id'                  => $data->clientId,
                 'type'                       => $data->type,
                 'balance'                    => $balance,
-                'priority'                   => $data->priority,
                 'daily_max_drawdown_percent' => $data->dailyMaxDrawdownPercent,
                 'max_drawdown_percent'       => $data->maxDrawdownPercent,
                 'target_percent'             => $data->targetPercent,
@@ -38,6 +37,7 @@ final readonly class SaveAccountAction
             ];
 
             if ($account === null) {
+                $attributes['priority'] = (int) Account::query()->max('priority') + (int) config('app.priority_step', 100);
                 $attributes['current_balance'] = $balance;
 
                 return Account::query()->create($attributes);

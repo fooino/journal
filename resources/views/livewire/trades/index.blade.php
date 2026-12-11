@@ -127,6 +127,7 @@
                                 </td>
                                 <td class="tabular px-3 py-3 text-right font-semibold {{ $r?->isPositive() ? 'text-positive' : ($r?->isNegative() ? 'text-negative' : 'text-muted') }}">
                                     {{ $r ? ($r->isPositive() ? '+' : '').$r->format(precision: 2).'R' : '—' }}
+                                    <p class="text-[9px] font-normal text-muted">{{ $trade->pnl_percent ? $trade->pnl_percent->format(precision: 2).'%' : '—' }}</p>
                                 </td>
                                 <td class="px-3 py-3">
                                     <div class="flex flex-wrap gap-1">

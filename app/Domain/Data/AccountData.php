@@ -15,7 +15,6 @@ final readonly class AccountData
         public string $clientId,
         public AccountType $type,
         public Decimal $balance,
-        public int $priority = 0,
         public ?Decimal $dailyMaxDrawdownPercent = null,
         public ?Decimal $maxDrawdownPercent = null,
         public ?Decimal $targetPercent = null,

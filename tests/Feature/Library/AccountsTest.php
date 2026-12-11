@@ -28,7 +28,6 @@ test('an account can be created from the separate form page', function (): void 
         ->set('clientId', '10001')
         ->set('type', 'real')
         ->set('balance', '10000.50')
-        ->set('priority', '2')
         ->call('save')
         ->assertHasNoErrors()
         ->assertRedirect(route('accounts.index'));
@@ -39,7 +38,7 @@ test('an account can be created from the separate form page', function (): void 
         ->and($account->client_id)->toBe('10001')
         ->and($account->balance->value())->toBe('10000.5')
         ->and($account->type)->toBe(AccountType::Real)
-        ->and($account->priority)->toBe(2);
+        ->and($account->priority)->toBeGreaterThan(0);
 });
 
 test('prop accounts require their drawdown rules', function (): void {

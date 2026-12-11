@@ -16,6 +16,7 @@ use App\Enums\TradeStatus;
 use App\Models\Account;
 use App\Models\Symbol;
 use App\Models\Trade;
+use App\Services\Accounts\AccountBalanceService;
 use Illuminate\Support\Facades\DB;
 
 final readonly class CreateTradeAction
@@ -26,6 +27,7 @@ final readonly class CreateTradeAction
         private SyncTradeTags $syncTradeTags,
         private SyncTradeEmotions $syncTradeEmotions,
         private RecalculateTradeResultAction $recalculateTradeResult,
+        private AccountBalanceService $balanceService,
     ) {}
 
     /**
@@ -57,6 +59,11 @@ final readonly class CreateTradeAction
                 lotSize: $data->lotSize,
             );
 
+            $balanceAtEntry = $this->balanceService->balanceAt(
+                account: $account,
+                at: $data->openedAt,
+            );
+
             $trade = Trade::query()->create([
                 'account_id'          => $account->id,
                 'symbol_id'           => $symbol->id,
@@ -74,6 +81,8 @@ final readonly class CreateTradeAction
                 'lot_size'            => $data->lotSize,
                 'risk_amount'         => $metrics->risk?->riskAmount,
                 'risk_percent'        => $metrics->risk?->riskPercent,
+                'balance_at_entry'    => $balanceAtEntry,
+                'pnl_percent'         => null,
                 'planned_rr'          => $metrics->plannedRewardRisk,
                 'conversion_rate'     => $data->conversionRate,
                 'commission'          => $data->commission,

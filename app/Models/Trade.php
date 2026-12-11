@@ -44,6 +44,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Decimal $lot_size
  * @property Decimal|null $risk_amount
  * @property Decimal|null $risk_percent
+ * @property Decimal|null $balance_at_entry
+ * @property Decimal|null $pnl_percent
  * @property Decimal|null $planned_rr
  * @property Decimal $conversion_rate
  * @property Decimal $commission
@@ -113,6 +115,8 @@ final class Trade extends Model
             'lot_size'            => AsDecimal::class,
             'risk_amount'         => AsDecimal::class,
             'risk_percent'        => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
+            'balance_at_entry'    => AsDecimal::class,
+            'pnl_percent'         => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
             'planned_rr'          => AsDecimal::class,
             'conversion_rate'     => AsDecimal::class,
             'commission'          => AsDecimal::class,

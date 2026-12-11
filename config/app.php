@@ -96,6 +96,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Priority Step
+    |--------------------------------------------------------------------------
+    |
+    | New accounts and symbols are placed above existing records by using
+    | max(priority) + this step. Reordering keeps the same spacing.
+    |
+    */
+
+    'priority_step' => (int) env('FOOINO_PRIORITY_STEP', 100),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

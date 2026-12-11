@@ -38,7 +38,6 @@
                     @endforeach
                 </x-ui.select>
                 <x-ui.input name="balance" label="Initial balance" wire:model="balance" inputmode="decimal" hint="USD. Drawdown percentages use this balance." required />
-                <x-ui.input name="priority" label="Priority" wire:model="priority" inputmode="numeric" hint="Higher numbers sort first." required />
             </div>
         </section>
 
