@@ -9,34 +9,33 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('symbols', function (Blueprint $table): void {
             $table->id();
-            $table->unsignedInteger('priority')->default(0);
-            $table->string('name', 40)->unique();
-            $table->string('display_name', 80)->nullable();
-            $table->string('type', 20)->default(SymbolType::Other->value);
-            $table->string('base_currency', 10);
-            $table->string('quote_currency', 10);
-            $table->decimal('contract_size', 40, 10)->default(1);
-            $table->decimal('point_size', 40, 10)->nullable();
-            $table->string('logo_path', 255)->nullable();
-            $table->boolean('is_active')->default(true);
+
+            $table->unsignedBigInteger(column: 'priority')->default(0);
+            $table->string(column: 'name', length: 40)->unique();
+            $table->string(column: 'display_name', length: 80)->nullable();
+            $table->enum(column: 'type', allowed: SymbolType::cases())->default(SymbolType::Other->value);
+
+            $table->string(column: 'base_currency', length: 10);
+            $table->string(column: 'quote_currency', length: 10);
+
+            $table->amount(column: 'contract_size')->default(1);
+            $table->amount(column: 'point_size')->nullable();
+
+            $table->string(column: 'logo_path', length: 255)->nullable();
+            $table->boolean(column: 'is_active')->default(true);
+
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index('priority');
-            $table->index(['is_active', 'name']);
+            $table->index(columns: 'priority');
+            $table->index(columns: ['is_active', 'name']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('symbols');

@@ -122,14 +122,14 @@ final class Timeline extends Component
 
         $trades = Trade::query()
             ->with(relations: ['symbol', 'account'])
-            ->whereIn('status', [TradeStatus::Open->value, TradeStatus::Closed->value])
-            ->where('opened_at', '<=', $toUtc)
+            ->whereIn((new Trade)->qualifyColumn('status'), [TradeStatus::Open->value, TradeStatus::Closed->value])
+            ->where((new Trade)->qualifyColumn('opened_at'), '<=', $toUtc)
             ->where(function ($query) use ($fromUtc): void {
-                $query->whereNull('closed_at')->orWhere('closed_at', '>=', $fromUtc);
+                $query->whereNull($query->qualifyColumn('closed_at'))->orWhere($query->qualifyColumn('closed_at'), '>=', $fromUtc);
             })
             ->forAccount($accountId)
-            ->when($symbolId !== null, fn($query) => $query->where('symbol_id', $symbolId))
-            ->orderBy('opened_at')
+            ->when($symbolId !== null, fn($query) => $query->where($query->qualifyColumn('symbol_id'), $symbolId))
+            ->orderBy((new Trade)->qualifyColumn('opened_at'))
             ->limit(40)
             ->get();
 
@@ -203,9 +203,9 @@ final class Timeline extends Component
     private function events(CarbonImmutable $from, CarbonImmutable $to): Collection
     {
         return EconomicEvent::query()
-            ->where('impact', 'high')
+            ->where((new EconomicEvent)->qualifyColumn('impact'), 'high')
             ->betweenUtc(from: $from, to: $to)
-            ->orderBy('scheduled_at')
+            ->orderBy((new EconomicEvent)->qualifyColumn('scheduled_at'))
             ->get();
     }
 

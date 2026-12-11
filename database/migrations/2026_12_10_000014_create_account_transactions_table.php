@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Enums\AccountTransactionType;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use App\Models\Account;
 
 return new class extends Migration
 {
@@ -12,15 +14,17 @@ return new class extends Migration
     {
         Schema::create('account_transactions', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('account_id')->constrained('accounts')->cascadeOnDelete();
-            $table->string('type', 20);
-            $table->decimal('amount', 40, 10);
-            $table->dateTime('occurred_at');
-            $table->text('note')->nullable();
+
+            $table->foreignIdFor(model: Account::class)->constrained()->cascadeOnDelete()->restrictOnUpdate();
+            $table->enum(column: 'type', allowed: AccountTransactionType::cases());
+            $table->amount(column: 'amount');
+            $table->dateTime(column: 'occurred_at');
+            $table->text(column: 'note')->nullable();
+
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['account_id', 'occurred_at']);
+            $table->index(columns: ['account_id', 'occurred_at']);
         });
     }
 

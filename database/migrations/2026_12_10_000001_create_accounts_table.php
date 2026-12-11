@@ -12,27 +12,37 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('accounts', function (Blueprint $table): void {
+
             $table->id();
-            $table->string('client_id', 40)->nullable()->unique();
-            $table->unsignedInteger('priority')->default(0);
-            $table->string('name', 120);
-            $table->string('firm_name', 120)->nullable();
-            $table->string('type', 20)->default(AccountType::Demo->value);
-            $table->decimal('balance', 40, 10);
-            $table->decimal('current_balance', 40, 10)->default(0);
-            $table->decimal('daily_max_drawdown_percent', 10, 5)->nullable();
-            $table->decimal('daily_max_drawdown_amount', 40, 10)->nullable();
-            $table->decimal('daily_start_balance', 40, 10)->nullable();
-            $table->decimal('max_drawdown_percent', 10, 5)->nullable();
-            $table->decimal('max_drawdown_amount', 40, 10)->nullable();
-            $table->decimal('target_percent', 10, 5)->nullable();
-            $table->decimal('target_amount', 40, 10)->nullable();
-            $table->date('drawdowns_calculated_on')->nullable();
+
+            $table->string(column: 'client_id')->unique();
+            $table->string(column: 'name');
+            $table->string(column: 'firm_name')->nullable();
+
+            $table->enum(column: 'type', allowed: AccountType::cases())->default(AccountType::Demo->value);
+
+            $table->amount(column: 'balance');
+            $table->amount(column: 'current_balance')->default(0);
+
+            $table->percent(column: 'max_drawdown_percent')->nullable();
+            $table->amount(column: 'max_drawdown_amount')->nullable();
+
+            $table->percent(column: 'daily_max_drawdown_percent')->nullable();
+            $table->amount(column: 'daily_max_drawdown_amount')->nullable();
+
+            $table->percent(column: 'target_percent')->nullable();
+            $table->amount(column: 'target_amount')->nullable();
+
+            $table->amount(column: 'daily_start_balance')->nullable();
+            $table->date(column: 'drawdowns_calculated_on')->nullable();
+
+            $table->unsignedBigInteger(column: 'priority')->default(0);
+
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index('name');
-            $table->index('priority');
+            $table->index(columns: 'name');
+            $table->index(columns: 'priority');
         });
     }
 

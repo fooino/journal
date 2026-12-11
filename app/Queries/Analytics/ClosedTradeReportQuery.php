@@ -21,20 +21,22 @@ final readonly class ClosedTradeReportQuery
      */
     public function fetch(ReportFilter $filter): ReportDataset
     {
-        $trades = Trade::query()
+        $query = Trade::query();
+
+        $trades = $query
             ->with(relations: ['symbol:id,name', 'account:id,name,client_id', 'tags:id,name', 'emotions:id,name'])
             ->withCount([
-                'adjustments as stop_adjustments_count' => fn($query) => $query->where('type', AdjustmentType::StopLossMoved->value),
+                'adjustments as stop_adjustments_count' => fn($query) => $query->where($query->qualifyColumn('type'), AdjustmentType::StopLossMoved->value),
                 'exits as exits_count',
             ])
-            ->where('status', TradeStatus::Closed->value)
-            ->whereNotNull('closed_at')
+            ->where($query->qualifyColumn('status'), TradeStatus::Closed->value)
+            ->whereNotNull($query->qualifyColumn('closed_at'))
             ->forAccount($filter->accountId)
-            ->when($filter->symbolId !== null, fn($query) => $query->where('symbol_id', $filter->symbolId))
+            ->when($filter->symbolId !== null, fn($query) => $query->where($query->qualifyColumn('symbol_id'), $filter->symbolId))
             ->when($filter->tagId !== null, fn($query) => $query->whereHas('tags', fn($tagQuery) => $tagQuery->whereKey($filter->tagId)))
-            ->when($filter->fromUtc !== null, fn($query) => $query->where('closed_at', '>=', $filter->fromUtc))
-            ->when($filter->toUtc !== null, fn($query) => $query->where('closed_at', '<', $filter->toUtc))
-            ->orderBy('closed_at')
+            ->when($filter->fromUtc !== null, fn($query) => $query->where($query->qualifyColumn('closed_at'), '>=', $filter->fromUtc))
+            ->when($filter->toUtc !== null, fn($query) => $query->where($query->qualifyColumn('closed_at'), '<', $filter->toUtc))
+            ->orderBy($query->qualifyColumn('closed_at'))
             ->get();
 
         $rows = [];

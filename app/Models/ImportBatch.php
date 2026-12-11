@@ -6,35 +6,19 @@ namespace App\Models;
 
 use App\Enums\ImportStatus;
 use App\Enums\TradeSource;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * @property int $id
- * @property int|null $account_id
- * @property TradeSource $source
- * @property string $original_filename
- * @property ImportStatus $status
- * @property string|null $statement_timezone
- * @property CarbonImmutable|null $statement_from
- * @property CarbonImmutable|null $statement_to
- * @property int $imported_count
- * @property int $updated_count
- * @property int $skipped_count
- * @property string|null $error_message
- * @property array<string, mixed>|null $meta
- */
 #[Guarded('id')]
 final class ImportBatch extends Model
 {
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Accessors, Mutators & Casts
+    |--------------------------------------------------------------------------
+    */
     protected function casts(): array
     {
         return [
@@ -49,21 +33,16 @@ final class ImportBatch extends Model
         ];
     }
 
-    /**
-     * The account this statement was imported into.
-     *
-     * @return BelongsTo<Account, $this>
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
     public function account(): BelongsTo
     {
         return $this->belongsTo(related: Account::class);
     }
 
-    /**
-     * Trades created or updated by this import.
-     *
-     * @return HasMany<Trade, $this>
-     */
     public function trades(): HasMany
     {
         return $this->hasMany(related: Trade::class);

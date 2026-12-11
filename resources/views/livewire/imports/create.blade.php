@@ -156,7 +156,7 @@
                 <div class="space-y-5">
                     <x-ui.card title="Confirm" description="The import is idempotent and safe to repeat.">
                         <p class="text-[11px] leading-5 text-muted">
-                            Trades will be linked to the {{ $accounts->firstWhere('id', (int) $preview['account_id'])?->label() ?? 'selected' }} account and can be reviewed immediately.
+                            Trades will be linked to the {{ $accounts->firstWhere('id', (int) $preview['account_id'])?->label ?? 'selected' }} account and can be reviewed immediately.
                         </p>
                         <div class="mt-5 flex flex-col gap-2">
                             <x-ui.button type="button" wire:click="import" class="w-full" icon="check">Import {{ $preview['importable_positions'] + ($includeCancelledOrders ? $preview['importable_orders'] : 0) }} rows</x-ui.button>

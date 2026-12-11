@@ -7,7 +7,7 @@
     <x-ui.page-header
         title="Dashboard"
         eyebrow="Overview"
-        description="A control room for {{ $selectedAccount?->label() ?? 'the working account' }}: the decisions behind your results, not just the results themselves."
+        description="A control room for {{ $selectedAccount?->label ?? 'the working account' }}: the decisions behind your results, not just the results themselves."
     >
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('calendar.index')" icon="calendar">Calendar</x-ui.button>

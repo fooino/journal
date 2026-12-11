@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Concerns;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 trait HasPriority
@@ -13,8 +14,9 @@ trait HasPriority
      *
      * @param  Builder<static>  $query
      */
-    public function scopeOrderedByPriority(Builder $query): void
+    #[Scope]
+    public function OrderedByPriority(Builder $query): void
     {
-        $query->orderByDesc('priority')->orderBy('id');
+        $query->orderByDesc($query->qualifyColumn('priority'))->orderBy($query->qualifyColumn('id'));
     }
 }

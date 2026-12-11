@@ -350,8 +350,8 @@ final class Form extends Component
         $search = trim($this->tag_search);
 
         return Tag::query()
-            ->when($search !== '', fn($query) => $query->where('name', 'like', '%' . $search . '%'))
-            ->orderBy('name')
+            ->when($search !== '', fn($query) => $query->where($query->qualifyColumn('name'), 'like', '%' . $search . '%'))
+            ->orderBy((new Tag)->qualifyColumn('name'))
             ->limit(8)
             ->get();
     }
@@ -364,7 +364,7 @@ final class Form extends Component
     #[Computed]
     public function selectedTags(): Collection
     {
-        return Tag::query()->whereIn('id', $this->tag_ids)->orderBy('name')->get();
+        return Tag::query()->whereIn((new Tag)->qualifyColumn('id'), $this->tag_ids)->orderBy((new Tag)->qualifyColumn('name'))->get();
     }
 
     /**
@@ -514,7 +514,7 @@ final class Form extends Component
     private function loadEmotions(): array
     {
         return Emotion::query()
-            ->where('is_active', true)
+            ->where((new Emotion)->qualifyColumn('is_active'), true)
             ->orderedByPriority()
             ->get()
             ->map(static fn(Emotion $emotion): array => [
@@ -536,7 +536,7 @@ final class Form extends Component
             ->get()
             ->map(static fn(Account $account): array => [
                 'id'              => $account->id,
-                'name'            => $account->label(),
+                'name'            => $account->label,
                 'currency'        => $account->currency,
                 'balance'         => $account->balance->value(),
                 'balance_display' => $account->balance->format(precision: 2),
@@ -545,13 +545,13 @@ final class Form extends Component
             ->all();
 
         $this->symbols = Symbol::query()
-            ->where('is_active', true)
+            ->where((new Symbol)->qualifyColumn('is_active'), true)
             ->orderedByPriority()
             ->get()
             ->map(static fn(Symbol $symbol): array => [
                 'id'             => $symbol->id,
                 'name'           => $symbol->name,
-                'display_name'   => $symbol->label(),
+                'display_name'   => $symbol->label,
                 'contract_size'  => $symbol->contract_size->value(),
                 'quote_currency' => $symbol->quote_currency,
             ])

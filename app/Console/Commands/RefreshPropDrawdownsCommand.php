@@ -21,13 +21,13 @@ final class RefreshPropDrawdownsCommand extends Command
         $today = CarbonImmutable::now()->utc()->startOfDay();
         $accounts = Account::query()
             ->where(function ($query): void {
-                $query->whereNotNull('daily_max_drawdown_percent')
-                    ->orWhereNotNull('max_drawdown_percent')
-                    ->orWhereNotNull('target_percent');
+                $query->whereNotNull($query->qualifyColumn('daily_max_drawdown_percent'))
+                    ->orWhereNotNull($query->qualifyColumn('max_drawdown_percent'))
+                    ->orWhereNotNull($query->qualifyColumn('target_percent'));
             })
             ->where(function ($query) use ($today): void {
-                $query->whereNull('drawdowns_calculated_on')
-                    ->orWhereDate('drawdowns_calculated_on', '<', $today->toDateString());
+                $query->whereNull($query->qualifyColumn('drawdowns_calculated_on'))
+                    ->orWhereDate($query->qualifyColumn('drawdowns_calculated_on'), '<', $today->toDateString());
             })
             ->get();
 
