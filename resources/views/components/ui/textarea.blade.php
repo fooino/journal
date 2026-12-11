@@ -23,6 +23,7 @@
         @if ($name) name="{{ $name }}" @endif
         @if ($required) required @endif
         rows="{{ $rows }}"
+        wire:dirty.class="field-dirty"
         {{ $attributes->except(['class', 'id', 'name', 'rows'])->merge([
             'class' => 'w-full resize-y rounded-[4px] border bg-canvas px-3 py-2.5 text-sm leading-6 text-ink placeholder:text-muted transition-colors duration-150 focus:outline-none focus:ring-1 disabled:cursor-not-allowed disabled:opacity-50 '
                 .($hasError

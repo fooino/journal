@@ -60,16 +60,16 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-1">
-                                    <button type="button" wire:click="moveUp({{ $symbol->id }})" @disabled($index === 0) class="p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move up">
+                                    <button type="button" wire:click="moveUp({{ $symbol->id }})" @disabled($index === 0) class="cursor-pointer p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move up" title="Move up">
                                         <x-ui.icon name="chevron-up" class="size-4" />
                                     </button>
-                                    <button type="button" wire:click="moveDown({{ $symbol->id }})" @disabled($index === $symbols->count() - 1) class="p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move down">
+                                    <button type="button" wire:click="moveDown({{ $symbol->id }})" @disabled($index === $symbols->count() - 1) class="cursor-pointer p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move down" title="Move down">
                                         <x-ui.icon name="chevron-down" class="size-4" />
                                     </button>
-                                    <button type="button" wire:click="edit({{ $symbol->id }})" class="p-1.5 text-muted hover:text-ink" aria-label="Edit symbol">
+                                    <button type="button" wire:click="edit({{ $symbol->id }})" class="cursor-pointer p-1.5 text-muted hover:text-ink" aria-label="Edit symbol" title="Edit symbol">
                                         <x-ui.icon name="pencil" class="size-4" />
                                     </button>
-                                    <button type="button" wire:click="toggleActive({{ $symbol->id }})" class="p-1.5 text-muted hover:text-ink" aria-label="Toggle symbol">
+                                    <button type="button" wire:click="toggleActive({{ $symbol->id }})" class="cursor-pointer p-1.5 text-muted hover:text-ink" aria-label="Toggle symbol" title="{{ $symbol->is_active ? 'Deactivate symbol' : 'Activate symbol' }}">
                                         <x-ui.icon :name="$symbol->is_active ? 'x' : 'check'" class="size-4" />
                                     </button>
                                 </div>
@@ -91,7 +91,7 @@
                         <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">{{ $editingId ? 'Edit symbol' : 'New symbol' }}</p>
                         <h2 class="mt-1 text-xl font-semibold tracking-[-0.03em] text-ink">Instrument specification</h2>
                     </div>
-                    <button type="button" wire:click="cancel" class="p-2 text-muted hover:text-ink" aria-label="Close">
+                    <button type="button" wire:click="cancel" class="p-2 text-muted hover:text-ink" aria-label="Close" title="Close">
                         <x-ui.icon name="x" class="size-5" />
                     </button>
                 </div>

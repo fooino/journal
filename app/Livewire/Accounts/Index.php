@@ -67,7 +67,7 @@ final class Index extends Component
             return;
         }
 
-        $account = Account::query()->findOrFail($this->deletingId);
+        $account = Account::findOrFail($this->deletingId);
         $name = $account->name;
         $account->delete();
 

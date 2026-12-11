@@ -7,7 +7,7 @@
 ])
 
 @php
-    $base = 'inline-flex select-none items-center justify-center gap-2 rounded-none border text-sm font-semibold tracking-[-0.01em] transition-all duration-150 disabled:pointer-events-none disabled:opacity-50';
+    $base = 'inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-none border text-sm font-semibold tracking-[-0.01em] transition-all duration-150 disabled:pointer-events-none disabled:opacity-50';
 
     $variants = [
         'primary' => 'border-brand bg-brand text-white hover:border-brand-bright hover:bg-brand-bright active:translate-y-px glow-brand',

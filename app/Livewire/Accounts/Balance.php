@@ -63,7 +63,7 @@ final class Balance extends Component
      */
     private function doValidation(): array
     {
-        $this->amount = nullIfBlank(value: $this->amount);
+        $this->amount = sanitizeNumber(value: nullIfBlank(value: $this->amount));
         $this->note = $this->note === null ? null : nullIfBlank(value: $this->note);
 
         return $this->validate([

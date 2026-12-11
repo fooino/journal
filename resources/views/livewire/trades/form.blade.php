@@ -216,12 +216,12 @@
                 <div class="mt-3 flex gap-1">
                     <input
                         type="text"
-                        wire:model.live.debounce.300ms="tag_search"
+                        wire:model.live.debounce.300ms="tag_search" wire:dirty.class="field-dirty"
                         wire:keydown.enter.prevent="addTagFromSearch"
                         placeholder="Find or create tag…"
                         class="h-9 min-w-0 flex-1 rounded-[4px] border border-line bg-canvas px-3 text-[12px] text-ink placeholder:text-muted focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/20"
                     />
-                    <button type="button" wire:click="addTagFromSearch" class="flex size-9 items-center justify-center border border-line text-muted hover:border-brand/50 hover:text-brand" aria-label="Add tag">
+                    <button type="button" wire:click="addTagFromSearch" class="flex size-9 items-center justify-center border border-line text-muted hover:border-brand/50 hover:text-brand" aria-label="Add tag" title="Add tag">
                         <x-ui.icon name="plus" class="size-4" />
                     </button>
                 </div>
@@ -293,7 +293,7 @@
                         @foreach ($screenshots as $index => $screenshot)
                             <div class="group relative aspect-square overflow-hidden border border-line bg-canvas" wire:key="shot-{{ $index }}">
                                 <img src="{{ $screenshot->temporaryUrl() }}" alt="" class="size-full object-cover" />
-                                <button type="button" wire:click="removeScreenshot({{ $index }})" class="absolute right-1 top-1 flex size-5 items-center justify-center bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100" aria-label="Remove screenshot">
+                                <button type="button" wire:click="removeScreenshot({{ $index }})" class="absolute right-1 top-1 flex size-5 items-center justify-center bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100" aria-label="Remove screenshot" title="Remove screenshot">
                                     <x-ui.icon name="x" class="size-3" />
                                 </button>
                             </div>

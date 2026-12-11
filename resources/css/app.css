@@ -132,6 +132,11 @@
     .tabular {
         font-variant-numeric: tabular-nums;
     }
+
+    .field-dirty {
+        border-color: var(--color-brand) !important;
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand) 55%, transparent) !important;
+    }
 }
 
 @keyframes taursa-fade-in {

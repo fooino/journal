@@ -582,7 +582,7 @@ final class Form extends Component
             'entry_price', 'initial_stop_loss', 'initial_take_profit', 'lot_size', 'conversion_rate',
             'commission', 'swap', 'mae_price', 'mfe_price', 'exit_price', 'exit_lots',
         ] as $field) {
-            $this->{$field} = nullIfBlank(value: $this->{$field});
+            $this->{$field} = sanitizeNumber(value: nullIfBlank(value: $this->{$field}));
         }
 
         $this->notes = $this->notes === null ? null : nullIfBlank(value: $this->notes);

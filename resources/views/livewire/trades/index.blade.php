@@ -140,7 +140,7 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    <a href="{{ route('trades.show', $trade) }}" wire:navigate class="inline-flex size-7 items-center justify-center border border-transparent text-muted transition-colors group-hover:border-line group-hover:text-ink" aria-label="Open trade">
+                                    <a href="{{ route('trades.show', $trade) }}" wire:navigate class="inline-flex size-7 items-center justify-center border border-transparent text-muted transition-colors group-hover:border-line group-hover:text-ink" aria-label="Open trade" title="Open trade">
                                         <x-ui.icon name="chevron-right" class="size-4" />
                                     </a>
                                 </td>

@@ -12,7 +12,11 @@ final readonly class AccountSelectionController
     public function __invoke(Request $request, SelectedAccount $selectedAccount): RedirectResponse
     {
         $validated = $request->validate([
-            'account_id' => ['required', 'integer', Rule::exists(table: 'accounts', column: 'id')],
+            'account_id' => [
+                'required',
+                'integer',
+                Rule::exists(table: 'accounts', column: 'id')
+            ],
         ]);
 
         $selectedAccount->set((int) $validated['account_id']);

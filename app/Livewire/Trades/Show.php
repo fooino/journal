@@ -263,10 +263,10 @@ final class Show extends Component
      */
     private function doValidation(array $rules): array
     {
-        $this->exit_price = nullIfBlank(value: $this->exit_price);
-        $this->exit_lots = nullIfBlank(value: $this->exit_lots);
+        $this->exit_price = sanitizeNumber(value: nullIfBlank(value: $this->exit_price));
+        $this->exit_lots = sanitizeNumber(value: nullIfBlank(value: $this->exit_lots));
         $this->exit_note = $this->exit_note === null ? null : nullIfBlank(value: $this->exit_note);
-        $this->level_price = nullIfBlank(value: $this->level_price);
+        $this->level_price = sanitizeNumber(value: nullIfBlank(value: $this->level_price));
         $this->level_note = $this->level_note === null ? null : nullIfBlank(value: $this->level_note);
 
         return $this->validate($rules);

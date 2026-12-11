@@ -35,8 +35,10 @@
             @if ($id) id="{{ $id }}" @endif
             @if ($name) name="{{ $name }}" @endif
             type="{{ $type }}"
+            @if ($attributes->get('inputmode') === 'decimal') data-number @endif
             @if ($required) required @endif
             @if ($isPassword) x-bind:type="revealed ? 'text' : 'password'" @endif
+            wire:dirty.class="field-dirty"
             {{ $attributes->except(['class', 'id', 'name', 'type'])->merge([
                 'class' => 'h-10 w-full rounded-[4px] border bg-canvas text-sm text-ink placeholder:text-muted transition-colors duration-150 focus:outline-none focus:ring-1 disabled:cursor-not-allowed disabled:opacity-50 '
                     .($prefix ? 'pl-9 ' : 'pl-3 ')

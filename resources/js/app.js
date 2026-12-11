@@ -107,6 +107,87 @@ document.addEventListener('livewire:init', () => {
     });
 });
 
+
+function formatNumberInput(value, trimFraction = false) {
+    let raw = String(value ?? '').replace(/[,\s]/g, '');
+    if (raw === '') return '';
+
+    const negative = raw.startsWith('-');
+    raw = raw.replace(/^[+-]/, '');
+
+    const hasDecimal = raw.includes('.');
+    const [integerPart, ...fractionParts] = raw.split('.');
+    let integer = integerPart.replace(/\D/g, '') || '0';
+    let fraction = fractionParts.join('').replace(/\D/g, '');
+
+    if (trimFraction) {
+        fraction = fraction.replace(/0+$/, '');
+    }
+
+    integer = integer.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+    const decimal = fraction !== '' || (hasDecimal && !trimFraction) ? `.${fraction}` : '';
+
+    return `${negative ? '-' : ''}${integer}${decimal}`;
+}
+
+function formatNumberInputElement(el, trimFraction = false) {
+    const oldValue = el.value;
+    const caret = el.selectionStart ?? oldValue.length;
+    const beforeCaret = oldValue.slice(0, caret);
+    const digitsBefore = (beforeCaret.match(/\d/g) || []).length;
+    const dotBefore = beforeCaret.includes('.');
+    const formatted = formatNumberInput(oldValue, trimFraction);
+
+    if (formatted === oldValue) return;
+
+    el.value = formatted;
+
+    if (document.activeElement === el) {
+        let digits = 0;
+        let position = 0;
+
+        while (position < formatted.length) {
+            if (/\d/.test(formatted[position])) digits++;
+            position++;
+
+            if (digits >= digitsBefore) {
+                if (dotBefore && formatted[position] === '.') position++;
+                break;
+            }
+        }
+
+        el.setSelectionRange(position, position);
+    }
+}
+
+function formatNumberInputs(root = document) {
+    if (root.matches?.('input[data-number]')) {
+        formatNumberInputElement(root, true);
+    }
+
+    root.querySelectorAll?.('input[data-number]').forEach((el) => formatNumberInputElement(el, true));
+}
+
+document.addEventListener('DOMContentLoaded', () => formatNumberInputs());
+document.addEventListener('livewire:navigated', () => formatNumberInputs());
+
+document.addEventListener('input', (event) => {
+    if (!(event.target instanceof HTMLInputElement) || !event.target.matches('input[data-number]')) return;
+
+    formatNumberInputElement(event.target, false);
+}, true);
+
+document.addEventListener('blur', (event) => {
+    if (!(event.target instanceof HTMLInputElement) || !event.target.matches('input[data-number]')) return;
+
+    formatNumberInputElement(event.target, true);
+}, true);
+
+document.addEventListener('livewire:init', () => {
+    Livewire.hook('morph.updated', ({ el }) => formatNumberInputs(el));
+});
+
 document.addEventListener('alpine:init', () => {
     Alpine.data('dropdown', () => ({
         open: false,

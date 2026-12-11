@@ -23,8 +23,8 @@
                             type="button"
                             wire:click="delete({{ $attachment->id }})"
                             wire:confirm="Remove this screenshot?"
-                            class="absolute right-1.5 top-1.5 flex size-6 items-center justify-center bg-black/75 text-white opacity-0 transition-opacity group-hover:opacity-100"
-                            aria-label="Delete screenshot"
+                            class="absolute right-1.5 top-1.5 flex size-6 cursor-pointer items-center justify-center bg-black/75 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                            aria-label="Delete screenshot" title="Delete screenshot"
                         >
                             <x-ui.icon name="trash" class="size-3" />
                         </button>

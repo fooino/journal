@@ -183,10 +183,10 @@ final class Form extends Component
         $this->name = nullIfBlank(value: $this->name);
         $this->firmName = nullIfBlank(value: $this->firmName);
         $this->clientId = nullIfBlank(value: $this->clientId);
-        $this->balance = nullIfBlank(value: $this->balance);
+        $this->balance = sanitizeNumber(value: nullIfBlank(value: $this->balance));
 
-        $this->dailyMaxDrawdownPercent = nullIfBlankOrZero(value: $this->dailyMaxDrawdownPercent);
-        $this->maxDrawdownPercent = nullIfBlankOrZero(value: $this->maxDrawdownPercent);
-        $this->targetPercent = nullIfBlankOrZero(value: $this->targetPercent);
+        $this->dailyMaxDrawdownPercent = sanitizeNumber(value: nullIfBlankOrZero(value: $this->dailyMaxDrawdownPercent));
+        $this->maxDrawdownPercent = sanitizeNumber(value: nullIfBlankOrZero(value: $this->maxDrawdownPercent));
+        $this->targetPercent = sanitizeNumber(value: nullIfBlankOrZero(value: $this->targetPercent));
     }
 }

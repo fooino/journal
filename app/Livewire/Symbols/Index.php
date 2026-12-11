@@ -193,8 +193,8 @@ final class Index extends Component
         $this->displayName = $this->displayName === null ? null : nullIfBlank(value: $this->displayName);
         $this->baseCurrency = Str::upper((string) nullIfBlank(value: $this->baseCurrency));
         $this->quoteCurrency = Str::upper((string) nullIfBlank(value: $this->quoteCurrency));
-        $this->contractSize = nullIfBlank(value: $this->contractSize);
-        $this->pointSize = nullIfBlank(value: $this->pointSize);
+        $this->contractSize = sanitizeNumber(value: nullIfBlank(value: $this->contractSize));
+        $this->pointSize = sanitizeNumber(value: nullIfBlank(value: $this->pointSize));
 
         return $this->validate([
             'name' => [

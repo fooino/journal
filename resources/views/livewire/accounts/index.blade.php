@@ -55,8 +55,8 @@
                                 <td class="px-3 py-3">
                                     <x-ui.badge :variant="$account->type->isProp() ? 'brand' : 'neutral'">{{ $account->type->label() }}</x-ui.badge>
                                 </td>
-                                <td class="tabular px-3 py-3 text-right text-ink">USD {{ $account->balance_prettified }}</td>
-                                <td class="tabular px-3 py-3 text-right font-medium text-brand">USD {{ $account->current_balance_prettified }}</td>
+                                <td class="tabular px-3 py-3 text-right text-ink">{{ $account->currency }} {{ $account->balance_prettified }}</td>
+                                <td class="tabular px-3 py-3 text-right font-medium text-brand">{{ $account->currency }} {{ $account->current_balance_prettified }}</td>
                                 <td class="px-3 py-3 text-right text-[10px] text-muted">
                                     @if ($account->max_drawdown_percent !== null || $account->daily_max_drawdown_percent !== null || $account->target_percent !== null)
                                         <span class="text-negative">{{ $account->max_drawdown_percent_prettified }}</span>
@@ -68,22 +68,22 @@
                                         <span>—</span>
                                     @endif
                                 </td>
-                                <td class="tabular px-3 py-3 text-right text-muted">{{ $account->trades_count }}</td>
+                                <td class="tabular px-3 py-3 text-right text-muted">{{ numberFormat($account->trades_count) }}</td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center justify-end gap-1">
-                                        <button type="button" wire:click="moveUp({{ $account->id }})" @disabled($index === 0) class="p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move up">
+                                        <button type="button" wire:click="moveUp({{ $account->id }})" @disabled($index === 0) class="cursor-pointer p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move up" title="Move up">
                                             <x-ui.icon name="chevron-up" class="size-4" />
                                         </button>
-                                        <button type="button" wire:click="moveDown({{ $account->id }})" @disabled($index === $accounts->count() - 1) class="p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move down">
+                                        <button type="button" wire:click="moveDown({{ $account->id }})" @disabled($index === $accounts->count() - 1) class="cursor-pointer p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move down" title="Move down">
                                             <x-ui.icon name="chevron-down" class="size-4" />
                                         </button>
-                                        <a href="{{ route('accounts.balance', $account) }}" wire:navigate class="p-1.5 text-muted hover:text-ink" aria-label="Balance">
+                                        <a href="{{ route('accounts.balance', $account) }}" wire:navigate class="p-1.5 text-muted hover:text-ink" aria-label="Balance" title="Balance">
                                             <x-ui.icon name="wallet" class="size-4" />
                                         </a>
-                                        <a href="{{ route('accounts.edit', $account) }}" wire:navigate class="p-1.5 text-muted hover:text-ink" aria-label="Edit account">
+                                        <a href="{{ route('accounts.edit', $account) }}" wire:navigate class="p-1.5 text-muted hover:text-ink" aria-label="Edit account" title="Edit account">
                                             <x-ui.icon name="pencil" class="size-4" />
                                         </a>
-                                        <button type="button" wire:click="requestDelete({{ $account->id }})" class="p-1.5 text-muted hover:text-negative" aria-label="Delete account">
+                                        <button type="button" wire:click="requestDelete({{ $account->id }})" class="cursor-pointer p-1.5 text-muted hover:text-negative" aria-label="Delete account" title="Delete account">
                                             <x-ui.icon name="trash" class="size-4" />
                                         </button>
                                     </div>
@@ -107,7 +107,7 @@
                 <p class="mt-2 text-[12px] leading-5 text-muted">The account will be hidden from the app. Its trades stay intact and you can restore it from Trash.</p>
                 <div class="mt-6 flex justify-end gap-2">
                     <x-ui.button type="button" variant="ghost" wire:click="cancelDelete">Cancel</x-ui.button>
-                    <button type="button" wire:click="deleteAccount" class="inline-flex h-10 items-center gap-2 border border-negative bg-negative px-4 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-negative/80">
+                    <button type="button" wire:click="deleteAccount" class="inline-flex h-10 cursor-pointer items-center gap-2 border border-negative bg-negative px-4 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-negative/80">
                         Delete account
                     </button>
                 </div>

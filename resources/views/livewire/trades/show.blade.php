@@ -24,7 +24,8 @@
                 type="button"
                 wire:click="deleteTrade"
                 wire:confirm="Delete this trade? It will be soft-deleted and can be recovered from the database."
-                class="inline-flex h-8 items-center gap-2 border border-transparent px-2 text-[11px] font-semibold text-muted transition-colors hover:text-negative"
+                title="Delete trade"
+                class="inline-flex h-8 cursor-pointer items-center gap-2 border border-transparent px-2 text-[11px] font-semibold text-muted transition-colors hover:text-negative"
             >
                 <x-ui.icon name="trash" class="size-3.5" />
                 Delete
@@ -238,7 +239,7 @@
                                     <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">
                                         {{ match ($activeAction) { 'reduce' => 'Reduce position', 'close' => 'Close position', 'stop' => 'Move stop loss', 'target' => 'Move take profit' } }}
                                     </p>
-                                    <button type="button" wire:click="cancelAction" class="p-1 text-muted hover:text-ink" aria-label="Cancel">
+                                    <button type="button" wire:click="cancelAction" class="p-1 text-muted hover:text-ink" aria-label="Cancel" title="Cancel">
                                         <x-ui.icon name="x" class="size-4" />
                                     </button>
                                 </div>

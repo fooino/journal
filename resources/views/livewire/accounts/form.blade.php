@@ -40,7 +40,7 @@
 
                 <x-ui.input name="clientId" label="Client ID" wire:model="clientId" placeholder="12345678" hint="Unique MetaTrader login number." required />
                 
-                <x-ui.select name="type" label="Type" wire:model.live="type" required>
+                <x-ui.select name="type" label="Type" wire:model="type" required>
                     @foreach ($accountTypes as $accountType)
                         <option value="{{ $accountType->value }}">{{ $accountType->label() }}</option>
                     @endforeach
