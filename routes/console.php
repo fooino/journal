@@ -13,3 +13,6 @@ Artisan::command('inspire', function () {
 Schedule::command('news:sync')->everyThirtyMinutes()->withoutOverlapping();
 Schedule::command('accounts:refresh-prop-drawdowns')->hourly()->withoutOverlapping();
 Schedule::command('accounts:recalculate-balance')->everyFiveMinutes()->withoutOverlapping();
+
+Schedule::command('horizon:snapshot')->everyFiveMinutes();
+Schedule::command('telescope:prune --hours=48')->daily();

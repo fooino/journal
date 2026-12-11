@@ -29,8 +29,8 @@ git pull
 composer install
 npm ci
 npm run build
-./bin/taursa migrate
-./bin/taursa optimize:clear
+php artisan migrate
+php artisan optimize:clear
 ```
 
 `migrate` only applies new migrations. Do not use `--fresh`.
