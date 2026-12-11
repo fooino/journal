@@ -1,14 +1,18 @@
 @php
+    $fmt = static fn (?string $value, int $precision = 2): string => $value === null ? '—' : number_format((float) $value, $precision);
+@endphp
+
+@php
     $advanced = $report->advanced;
     $mc = $report->monteCarlo;
 @endphp
 
 <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-    <x-ui.stat label="Std dev (R)" :value="$advanced->standardDeviationR?->format(precision: 2) ?? '—'" hint="Dispersion of trade R" icon="chart" />
-    <x-ui.stat label="Sortino" :value="$advanced->sortinoRatio?->format(precision: 2) ?? '—'" hint="Return vs downside volatility" icon="shield" />
-    <x-ui.stat label="Sharpe" :value="$advanced->sharpeRatio?->format(precision: 2) ?? '—'" hint="Return vs total volatility" icon="layers" />
-    <x-ui.stat label="Avg Updraw" :value="$advanced->averageUpdrawPercent !== null ? $advanced->averageUpdrawPercent->format(precision: 1).'%' : '—'" hint="How close price came to target" icon="target" />
-    <x-ui.stat label="Avg Drawdown" :value="$advanced->averageDrawdownPercent !== null ? $advanced->averageDrawdownPercent->format(precision: 1).'%' : '—'" hint="How close price came to stop" icon="arrow-down-right" />
+    <x-ui.stat label="Std dev (R)" :value="$fmt($advanced->standardDeviationR)" hint="Dispersion of trade R" icon="chart" />
+    <x-ui.stat label="Sortino" :value="$fmt($advanced->sortinoRatio)" hint="Return vs downside volatility" icon="shield" />
+    <x-ui.stat label="Sharpe" :value="$fmt($advanced->sharpeRatio)" hint="Return vs total volatility" icon="layers" />
+    <x-ui.stat label="Avg Updraw" :value="$advanced->averageUpdrawPercent !== null ? $fmt($advanced->averageUpdrawPercent, 1).'%' : '—'" hint="How close price came to target" icon="target" />
+    <x-ui.stat label="Avg Drawdown" :value="$advanced->averageDrawdownPercent !== null ? $fmt($advanced->averageDrawdownPercent, 1).'%' : '—'" hint="How close price came to stop" icon="arrow-down-right" />
 </div>
 
 <div class="grid gap-5 xl:grid-cols-2">
@@ -32,8 +36,8 @@
                             <tr>
                                 <td class="py-2.5 pr-3 text-ink">{{ $bucket->label }}</td>
                                 <td class="tabular px-3 py-2.5 text-right text-muted">{{ $bucket->count }}</td>
-                                <td class="tabular px-3 py-2.5 text-right text-muted">{{ $bucket->requiredWinRate->format(precision: 1) }}%</td>
-                                <td class="tabular px-3 py-2.5 text-right font-medium text-ink">{{ $bucket->actualWinRate->format(precision: 1) }}%</td>
+                                <td class="tabular px-3 py-2.5 text-right text-muted">{{ $fmt($bucket->requiredWinRate, 1) }}%</td>
+                                <td class="tabular px-3 py-2.5 text-right font-medium text-ink">{{ $fmt($bucket->actualWinRate, 1) }}%</td>
                                 <td class="py-2.5 pl-3 text-right">
                                     <x-ui.badge :variant="$bucket->status === 'green' ? 'positive' : ($bucket->status === 'amber' ? 'warning' : 'negative')">
                                         {{ $bucket->status === 'green' ? 'Above' : ($bucket->status === 'amber' ? 'Borderline' : 'Below') }}
@@ -53,11 +57,11 @@
             <div class="grid grid-cols-3 gap-2 border-b border-line pb-4">
                 <div>
                     <p class="text-[9px] uppercase tracking-[0.1em] text-muted">Median final</p>
-                    <p class="tabular mt-1 text-sm font-semibold text-brand">{{ $mc->medianFinalR?->format(precision: 1) }}R</p>
+                    <p class="tabular mt-1 text-sm font-semibold text-brand">{{ $fmt($mc->medianFinalR, 1) }}R</p>
                 </div>
                 <div>
                     <p class="text-[9px] uppercase tracking-[0.1em] text-muted">95th DD</p>
-                    <p class="tabular mt-1 text-sm font-semibold text-negative">{{ $mc->p95Drawdown?->format(precision: 1) }}R</p>
+                    <p class="tabular mt-1 text-sm font-semibold text-negative">{{ $fmt($mc->p95Drawdown, 1) }}R</p>
                 </div>
                 <div>
                     <p class="text-[9px] uppercase tracking-[0.1em] text-muted">Paths</p>

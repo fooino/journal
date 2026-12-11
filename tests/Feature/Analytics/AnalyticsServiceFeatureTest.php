@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Domain\Data\ReportFilter;
 use App\Enums\AdjustmentType;
 use App\Enums\Direction;
@@ -98,15 +96,15 @@ it('it aggregates the performance summary from closed trades', function (): void
         ->and($summary->wins)->toBe(1)
         ->and($summary->losses)->toBe(1)
         ->and($summary->breakevens)->toBe(1)
-        ->and($summary->netPnl->value())->toBe('50')
-        ->and($summary->grossProfit->value())->toBe('100')
-        ->and($summary->grossLoss->value())->toBe('50')
-        ->and($summary->profitFactor?->value())->toBe('2')
-        ->and($summary->winRate->format(precision: 2))->toBe('33.33')
-        ->and($summary->avgR?->toStorage(scale: 4))->toBe('0.3333')
-        ->and($summary->startingBalance->value())->toBe('10000')
-        ->and($summary->endingBalance->value())->toBe('10050')
-        ->and($summary->maxDrawdown->value())->toBe('50')
+        ->and($summary->netPnl)->toBe('50')
+        ->and($summary->grossProfit)->toBe('100')
+        ->and($summary->grossLoss)->toBe('50')
+        ->and($summary->profitFactor)->toBe('2')
+        ->and(numberFormat(roundClose($summary->winRate, 2)))->toBe('33.33')
+        ->and(number(roundClose((string) $summary->avgR, 4)))->toBe('0.3333')
+        ->and($summary->startingBalance)->toBe('10000')
+        ->and($summary->endingBalance)->toBe('10050')
+        ->and($summary->maxDrawdown)->toBe('50')
         ->and($summary->movedStopCount)->toBe(1)
         ->and($summary->partialExitCount)->toBe(1)
         ->and($summary->maxWinStreak)->toBe(1)
@@ -114,11 +112,11 @@ it('it aggregates the performance summary from closed trades', function (): void
 
     expect($report->equityCurve)->toHaveCount(4)
         ->and($report->equityCurve[0]->label)->toBe('Start')
-        ->and($report->equityCurve[3]->equity->value())->toBe('10050');
+        ->and($report->equityCurve[3]->equity)->toBe('10050');
 
     $tagBreakdown = collect($report->breakdowns['tag'])->firstWhere('key', 'A+ setup');
     expect($tagBreakdown?->count)->toBe(1)
-        ->and($tagBreakdown?->netPnl->value())->toBe('100');
+        ->and($tagBreakdown?->netPnl)->toBe('100');
 
     $symbolBreakdown = collect($report->breakdowns['symbol'])->firstWhere('key', 'XAUUSD');
     expect($symbolBreakdown)->not->toBeNull();
@@ -139,7 +137,7 @@ it('it filters reports by account, tag and closed date', function (): void {
 
     $emptyReport = app(AnalyticsService::class)->build(filter: new ReportFilter(accountId: $otherAccount->id, timezone: 'UTC'));
     expect($emptyReport->summary->totalTrades)->toBe(0)
-        ->and($emptyReport->summary->startingBalance->value())->toBe('5000');
+        ->and($emptyReport->summary->startingBalance)->toBe('5000');
 
     $dateReport = app(AnalyticsService::class)->build(filter: new ReportFilter(
         fromUtc: CarbonImmutable::parse('2026-12-02 00:00:00', 'UTC'),
@@ -147,7 +145,7 @@ it('it filters reports by account, tag and closed date', function (): void {
         timezone: 'UTC',
     ));
     expect($dateReport->summary->totalTrades)->toBe(1)
-        ->and($dateReport->summary->netPnl->value())->toBe('-50');
+        ->and($dateReport->summary->netPnl)->toBe('-50');
 });
 
 it('the analytics page renders a filtered report', function (): void {
@@ -200,7 +198,7 @@ it('it exposes risk bands, emotions, exit efficiency, concentration and advanced
 
     expect($report->exitEfficiency->total)->toBe(6)
         ->and($report->exitEfficiency->points)->toHaveCount(6)
-        ->and($report->concentration->netWithoutTop1->value())->toBe('50')
+        ->and($report->concentration->netWithoutTop1)->toBe('50')
         ->and($report->advanced->standardDeviationR)->not->toBeNull()
         ->and($report->advanced->rrrBuckets)->not->toBeEmpty()
         ->and($report->monteCarlo->hasData())->toBeTrue()

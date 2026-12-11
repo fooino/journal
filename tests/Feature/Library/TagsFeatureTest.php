@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Livewire\Tags\Index as TagsIndex;
 use App\Models\Tag;
 use App\Models\User;

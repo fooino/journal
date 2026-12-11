@@ -10,8 +10,8 @@
     </x-ui.page-header>
 
     <div class="grid gap-3 sm:grid-cols-3">
-        <x-ui.stat label="Initial balance" :value="'USD '.$account->balance->format(precision: 2)" hint="Reference balance for risk rules" icon="wallet" />
-        <x-ui.stat label="Current balance" :value="'USD '.$account->current_balance->format(precision: 2)" hint="Includes deposits, withdrawals and realized trades" tone="brand" icon="chart" />
+        <x-ui.stat label="Initial balance" :value="'USD '.number_format((float) $account->balance, 2)" hint="Reference balance for risk rules" icon="wallet" />
+        <x-ui.stat label="Current balance" :value="'USD '.number_format((float) $account->current_balance, 2)" hint="Includes deposits, withdrawals and realized trades" tone="brand" icon="chart" />
         <x-ui.stat label="Client ID" :value="$account->client_id" :hint="$account->firm_name ?: 'No firm'" icon="database" />
     </div>
 
@@ -52,7 +52,7 @@
                                 <p class="mt-0.5 text-[10px] text-muted">{{ $transaction->occurred_at->format('M j, Y H:i') }}@if ($transaction->note) · {{ $transaction->note }}@endif</p>
                             </div>
                             <p class="tabular text-[12px] font-semibold {{ $transaction->type === App\Enums\AccountTransactionType::Deposit ? 'text-positive' : 'text-negative' }}">
-                                {{ $transaction->type === App\Enums\AccountTransactionType::Deposit ? '+' : '−' }} USD {{ $transaction->amount->format(precision: 2) }}
+                                {{ $transaction->type === App\Enums\AccountTransactionType::Deposit ? '+' : '−' }} USD {{ number_format((float) $transaction->amount, 2) }}
                             </p>
                         </div>
                     @endforeach

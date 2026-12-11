@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\Imports\Mt5;
 
 use App\Domain\Contracts\StatementParser;
@@ -10,7 +8,6 @@ use App\Domain\Data\Import\ParsedPosition;
 use App\Domain\Data\Import\ParsedStatement;
 use App\Domain\Data\Import\StatementHeader;
 use App\Domain\Exceptions\InvalidStatementException;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\Direction;
 use App\Enums\OrderType;
 use DOMDocument;
@@ -256,9 +253,9 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
             exitPrice: $exitPrice,
             stopLoss: $stopLossIndex === null ? null : $this->decimal(value: $this->cell(cells: $cells, index: $stopLossIndex)),
             takeProfit: $takeProfitIndex === null ? null : $this->decimal(value: $this->cell(cells: $cells, index: $takeProfitIndex)),
-            commission: ($commissionIndex === null ? null : $this->decimal(value: $this->cell(cells: $cells, index: $commissionIndex))) ?? Decimal::zero(),
-            swap: ($swapIndex === null ? null : $this->decimal(value: $this->cell(cells: $cells, index: $swapIndex))) ?? Decimal::zero(),
-            profit: ($profitIndex === null ? null : $this->decimal(value: $this->cell(cells: $cells, index: $profitIndex))) ?? Decimal::zero(),
+            commission: ($commissionIndex === null ? null : $this->decimal(value: $this->cell(cells: $cells, index: $commissionIndex))) ?? '0',
+            swap: ($swapIndex === null ? null : $this->decimal(value: $this->cell(cells: $cells, index: $swapIndex))) ?? '0',
+            profit: ($profitIndex === null ? null : $this->decimal(value: $this->cell(cells: $cells, index: $profitIndex))) ?? '0',
             openedAtLocal: $openedAt,
             closedAtLocal: $closedAt,
         );
@@ -453,16 +450,16 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
     /**
      * Parse a decimal from an optional cell value.
      */
-    private function decimal(string $value): ?Decimal
+    private function decimal(string $value): ?string
     {
-        $value = trim($value);
+        $value = removeWhitespace(value: removeComma(value: trim($value)));
 
-        if ($value === '' || $value === '-') {
+        if (!is_string($value) || $value === '' || $value === '-') {
             return null;
         }
 
         try {
-            return Decimal::from(value: $value);
+            return trimTrailingZeros($value);
         } catch (\Throwable) {
             return null;
         }
@@ -471,7 +468,7 @@ final readonly class Mt5HtmlStatementParser implements StatementParser
     /**
      * Extract the first volume from a value like "0.08 / 0.08".
      */
-    private function parseVolume(string $value): ?Decimal
+    private function parseVolume(string $value): ?string
     {
         $parts = preg_split('/\s+/', trim($value));
 

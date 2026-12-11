@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Actions\Trades\CreateTradeAction;
 use App\Actions\Trades\MoveStopLossAction;
 use App\Actions\Trades\RecordTradeExitAction;
@@ -10,7 +8,6 @@ use App\Domain\Data\TradeData;
 use App\Domain\Data\TradeExitInput;
 use App\Domain\Exceptions\InvalidTradeException;
 use App\Domain\Exceptions\InvalidTradePlanException;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\Direction;
 use App\Enums\OrderType;
 use App\Enums\TradeStatus;
@@ -29,15 +26,15 @@ function tradeData(Account $account, Symbol $symbol, array $overrides = []): Tra
         orderType: $overrides['orderType'] ?? OrderType::Market,
         status: $overrides['status'] ?? TradeStatus::Open,
         openedAt: $overrides['openedAt'] ?? CarbonImmutable::parse('2026-11-29 10:37:00', 'UTC'),
-        entryPrice: Decimal::from(value: $overrides['entryPrice'] ?? '4020'),
-        initialStopLoss: Decimal::from(value: $overrides['initialStopLoss'] ?? '4010'),
+        entryPrice: $overrides['entryPrice'] ?? '4020',
+        initialStopLoss: $overrides['initialStopLoss'] ?? '4010',
         initialTakeProfit: array_key_exists('initialTakeProfit', $overrides)
-            ? ($overrides['initialTakeProfit'] === null ? null : Decimal::from(value: $overrides['initialTakeProfit']))
-            : Decimal::from(value: '4040'),
-        lotSize: Decimal::from(value: $overrides['lotSize'] ?? '0.05'),
-        conversionRate: Decimal::from(value: '1'),
-        commission: Decimal::from(value: $overrides['commission'] ?? '0'),
-        swap: Decimal::from(value: $overrides['swap'] ?? '0'),
+            ? ($overrides['initialTakeProfit'] === null ? null : $overrides['initialTakeProfit'])
+            : '4040',
+        lotSize: $overrides['lotSize'] ?? '0.05',
+        conversionRate: '1',
+        commission: $overrides['commission'] ?? '0',
+        swap: $overrides['swap'] ?? '0',
         maePrice: null,
         mfePrice: null,
         notes: $overrides['notes'] ?? null,
@@ -76,12 +73,12 @@ it('it creates an open trade with risk and planned rr', function (): void {
     );
 
     expect($trade->status)->toBe(TradeStatus::Open)
-        ->and($trade->risk_amount?->value())->toBe('50')
-        ->and($trade->risk_percent?->value())->toBe('0.5')
-        ->and($trade->planned_rr?->value())->toBe('2')
-        ->and($trade->current_stop_loss?->value())->toBe('4010')
+        ->and(number((string) $trade->risk_amount))->toBe('50')
+        ->and(number((string) $trade->risk_percent))->toBe('0.5')
+        ->and(number((string) $trade->planned_rr))->toBe('2')
+        ->and(number((string) $trade->current_stop_loss))->toBe('4010')
         ->and($trade->tags)->toHaveCount(1)
-        ->and($trade->exited_lots->isZero())->toBeTrue();
+        ->and(isZero($trade->exited_lots))->toBeTrue();
 });
 
 it('it creates a closed trade with one full exit and calculates the result', function (): void {
@@ -92,16 +89,16 @@ it('it creates a closed trade with one full exit and calculates the result', fun
         data: tradeData(account: $account, symbol: $symbol, overrides: ['status' => TradeStatus::Closed]),
         exit: new TradeExitInput(
             exitedAt: CarbonImmutable::parse('2026-11-29 12:07:00', 'UTC'),
-            price: Decimal::from(value: '4040'),
-            lotSize: Decimal::from(value: '0.05'),
+            price: '4040',
+            lotSize: '0.05',
         ),
     );
 
     expect($trade->status)->toBe(TradeStatus::Closed)
-        ->and($trade->gross_pnl?->value())->toBe('100')
-        ->and($trade->net_pnl?->value())->toBe('100')
-        ->and($trade->r_multiple?->value())->toBe('2')
-        ->and($trade->average_exit_price?->value())->toBe('4040')
+        ->and(number((string) $trade->gross_pnl))->toBe('100')
+        ->and(number((string) $trade->net_pnl))->toBe('100')
+        ->and(number((string) $trade->r_multiple))->toBe('2')
+        ->and(number((string) $trade->average_exit_price))->toBe('4040')
         ->and($trade->closed_at?->format('Y-m-d H:i:s'))->toBe('2026-11-29 12:07:00');
 });
 
@@ -114,32 +111,32 @@ it('it records partial exits and closes the trade on the final lot', function ()
         trade: $trade,
         input: new TradeExitInput(
             exitedAt: CarbonImmutable::parse('2026-11-29 12:00:00', 'UTC'),
-            price: Decimal::from(value: '4030'),
-            lotSize: Decimal::from(value: '0.02'),
+            price: '4030',
+            lotSize: '0.02',
             note: 'TP1',
         ),
     );
 
     expect($trade->status)->toBe(TradeStatus::Open)
-        ->and($trade->exited_lots->value())->toBe('0.02')
-        ->and($trade->gross_pnl?->value())->toBe('20')
-        ->and($trade->r_multiple?->value())->toBe('0.4');
+        ->and(number($trade->exited_lots))->toBe('0.02')
+        ->and(number((string) $trade->gross_pnl))->toBe('20')
+        ->and(number((string) $trade->r_multiple))->toBe('0.4');
 
     $trade = app(RecordTradeExitAction::class)->execute(
         trade: $trade,
         input: new TradeExitInput(
             exitedAt: CarbonImmutable::parse('2026-11-29 13:00:00', 'UTC'),
-            price: Decimal::from(value: '4040'),
-            lotSize: Decimal::from(value: '0.03'),
+            price: '4040',
+            lotSize: '0.03',
             note: 'TP2',
         ),
     );
 
     expect($trade->status)->toBe(TradeStatus::Closed)
-        ->and($trade->exited_lots->value())->toBe('0.05')
-        ->and($trade->gross_pnl?->value())->toBe('80')
-        ->and($trade->r_multiple?->value())->toBe('1.6')
-        ->and($trade->average_exit_price?->value())->toBe('4036');
+        ->and(number($trade->exited_lots))->toBe('0.05')
+        ->and(number((string) $trade->gross_pnl))->toBe('80')
+        ->and(number((string) $trade->r_multiple))->toBe('1.6')
+        ->and(number((string) $trade->average_exit_price))->toBe('4036');
 });
 
 it('it marks a stop at entry as risk free', function (): void {
@@ -150,11 +147,11 @@ it('it marks a stop at entry as risk free', function (): void {
     $trade = app(MoveStopLossAction::class)->execute(
         trade: $trade,
         occurredAt: CarbonImmutable::parse('2026-11-29 12:00:00', 'UTC'),
-        price: Decimal::from(value: '4020'),
+        price: '4020',
         note: 'Risk free',
     );
 
-    expect($trade->current_stop_loss?->value())->toBe('4020')
+    expect(number((string) $trade->current_stop_loss))->toBe('4020')
         ->and($trade->became_risk_free_at?->format('Y-m-d H:i:s'))->toBe('2026-11-29 12:00:00')
         ->and($trade->adjustments)->toHaveCount(1);
 });
@@ -177,8 +174,8 @@ it('it rejects an exit larger than the remaining position', function (): void {
         trade: $trade,
         input: new TradeExitInput(
             exitedAt: CarbonImmutable::parse('2026-11-29 12:00:00', 'UTC'),
-            price: Decimal::from(value: '4040'),
-            lotSize: Decimal::from(value: '0.06'),
+            price: '4040',
+            lotSize: '0.06',
         ),
     );
 })->throws(InvalidTradeException::class);
@@ -192,8 +189,8 @@ it('it refuses to shrink the plan below already exited lots', function (): void 
         trade: $trade,
         input: new TradeExitInput(
             exitedAt: CarbonImmutable::parse('2026-11-29 12:00:00', 'UTC'),
-            price: Decimal::from(value: '4040'),
-            lotSize: Decimal::from(value: '0.04'),
+            price: '4040',
+            lotSize: '0.04',
         ),
     );
 

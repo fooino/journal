@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Imports;
 
 use App\Domain\Data\Import\ImportResult;

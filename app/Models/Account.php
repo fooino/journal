@@ -1,13 +1,9 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Models;
 
-use App\Casts\AsDecimal;
 use App\Enums\AccountType;
 use App\Enums\TradeStatus;
-use App\Domain\ValueObjects\Decimal;
 use App\Models\Concerns\HasPriority;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -51,17 +47,17 @@ final class Account extends Model
     {
         return [
             'type'                       => AccountType::class,
-            'balance'                    => AsDecimal::class,
-            'current_balance'            => AsDecimal::class,
             'priority'                   => 'integer',
-            'daily_max_drawdown_percent' => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
-            'daily_max_drawdown_amount'  => AsDecimal::class,
-            'daily_start_balance'        => AsDecimal::class,
-            'max_drawdown_percent'       => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
-            'max_drawdown_amount'        => AsDecimal::class,
-            'target_percent'             => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
-            'target_amount'              => AsDecimal::class,
             'drawdowns_calculated_on'    => 'date',
+            'balance'                    => 'string',
+            'current_balance'            => 'string',
+            'daily_max_drawdown_percent' => 'string',
+            'daily_max_drawdown_amount'  => 'string',
+            'daily_start_balance'        => 'string',
+            'max_drawdown_percent'       => 'string',
+            'max_drawdown_amount'        => 'string',
+            'target_percent'             => 'string',
+            'target_amount'              => 'string',
         ];
     }
 
@@ -86,30 +82,30 @@ final class Account extends Model
     | Custom Functions
     |--------------------------------------------------------------------------
     */
-    public function maxDrawdownFloor(): Decimal|null
+    public function maxDrawdownFloor(): string|null
     {
         if ($this->max_drawdown_amount === null) {
             return null;
         }
 
-        return $this->balance->subtract($this->max_drawdown_amount);
+        return trimTrailingZeros(subtract($this->balance, $this->max_drawdown_amount));
     }
 
-    public function dailyDrawdownFloor(): Decimal|null
+    public function dailyDrawdownFloor(): string|null
     {
         if ($this->daily_start_balance === null || $this->daily_max_drawdown_amount === null) {
             return null;
         }
 
-        return $this->daily_start_balance->subtract($this->daily_max_drawdown_amount);
+        return trimTrailingZeros(subtract($this->daily_start_balance, $this->daily_max_drawdown_amount));
     }
 
-    public function targetLevel(): Decimal|null
+    public function targetLevel(): string|null
     {
         if ($this->target_amount === null) {
             return null;
         }
 
-        return $this->balance->add($this->target_amount);
+        return trimTrailingZeros(sum($this->balance, $this->target_amount));
     }
 }

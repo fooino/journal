@@ -1,10 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Console\Commands;
 
-use App\Domain\ValueObjects\Decimal;
 use App\Models\Account;
 use App\Services\Accounts\AccountBalanceService;
 use Carbon\CarbonImmutable;
@@ -35,12 +32,12 @@ final class RefreshPropDrawdownsCommand extends Command
             $startBalance = $balanceService->balanceAt(account: $account, at: $today);
             $dailyAmount = $account->daily_max_drawdown_percent === null
                 ? null
-                : $startBalance->multiply($account->daily_max_drawdown_percent)->divide(Decimal::from(100));
+                : trimTrailingZeros(divide(multiply($startBalance, $account->daily_max_drawdown_percent), 100));
             $maxAmount = $account->max_drawdown_percent === null
                 ? null
-                : $account->balance->multiply($account->max_drawdown_percent)->divide(Decimal::from(100));
+                : trimTrailingZeros(divide(multiply($account->balance, $account->max_drawdown_percent), 100));
             $targetAmount = $account->target_percent !== null
-                ? $account->balance->multiply($account->target_percent)->divide(Decimal::from(100))
+                ? trimTrailingZeros(divide(multiply($account->balance, $account->target_percent), 100))
                 : null;
 
             $account->forceFill([

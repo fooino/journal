@@ -1,22 +1,20 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Symbols;
 
-use App\Domain\Exceptions\InvalidDecimalException;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\SymbolType;
 use App\Models\Symbol;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
+use Throwable;
 
 #[Title('Symbols')]
 final class Index extends Component
@@ -68,8 +66,8 @@ final class Index extends Component
         $this->type = $symbol->type->value;
         $this->baseCurrency = $symbol->base_currency;
         $this->quoteCurrency = $symbol->quote_currency;
-        $this->contractSize = $symbol->contract_size->value();
-        $this->pointSize = $symbol->point_size?->value() ?? '';
+        $this->contractSize = $symbol->contract_size;
+        $this->pointSize = $symbol->point_size ?? '';
         $this->isActive = $symbol->is_active;
         $this->logo = null;
         $this->showForm = true;
@@ -86,11 +84,11 @@ final class Index extends Component
         $this->quoteCurrency = Str::upper(trim($this->quoteCurrency));
 
         try {
-            $contractSize = Decimal::from(value: $this->contractSize);
-            $pointSize = $this->pointSize === '' ? null : Decimal::from(value: $this->pointSize);
-            $this->contractSize = $contractSize->value();
-            $this->pointSize = $pointSize?->value() ?? '';
-        } catch (InvalidDecimalException) {
+            $contractSize = $this->normalizeNumber($this->contractSize);
+            $pointSize = $this->pointSize === '' ? null : $this->normalizeNumber($this->pointSize);
+            $this->contractSize = $contractSize;
+            $this->pointSize = $pointSize ?? '';
+        } catch (Throwable) {
             $this->addError(name: 'contractSize', message: 'Enter valid numeric contract and point sizes.');
 
             return;
@@ -269,6 +267,20 @@ final class Index extends Component
                 Symbol::query()->whereKey($id)->update(['priority' => $top - ($index * $step)]);
             }
         });
+    }
+
+    /**
+     * Normalize a numeric form input to a plain decimal string.
+     */
+    private function normalizeNumber(string $value): string
+    {
+        $sanitized = sanitizeNumber(value: $value);
+
+        if (!is_string($sanitized) && !is_int($sanitized) && !is_float($sanitized)) {
+            throw new InvalidArgumentException(message: 'The value is not a number.');
+        }
+
+        return trimTrailingZeros($sanitized);
     }
 
     /**

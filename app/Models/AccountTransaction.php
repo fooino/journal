@@ -1,10 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Models;
 
-use App\Casts\AsDecimal;
 use App\Enums\AccountTransactionType;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Model;
@@ -25,8 +22,8 @@ final class AccountTransaction extends Model
     {
         return [
             'type'        => AccountTransactionType::class,
-            'amount'      => AsDecimal::class,
             'occurred_at' => 'datetime',
+            'amount'      => 'string',
         ];
     }
 

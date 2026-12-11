@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Trades;
 
 use App\Actions\Trades\CreateTradeAction;
@@ -9,11 +7,9 @@ use App\Actions\Trades\StoreTradeAttachmentsAction;
 use App\Actions\Trades\UpdateTradeAction;
 use App\Domain\Data\TradeData;
 use App\Domain\Data\TradeExitInput;
-use App\Domain\Exceptions\InvalidDecimalException;
 use App\Domain\Exceptions\InvalidTradeException;
 use App\Domain\Exceptions\InvalidTradePlanException;
 use App\Domain\Services\TradePlanningService;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\Direction;
 use App\Enums\OrderType;
 use App\Enums\TradeStatus;
@@ -28,6 +24,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -128,15 +125,15 @@ final class Form extends Component
             $this->opened_at_local = $trade->opened_at === null
                 ? app(LocalDateTime::class)->nowForInput()
                 : app(LocalDateTime::class)->toInput(value: $trade->opened_at);
-            $this->entry_price = $trade->entry_price->value();
-            $this->initial_stop_loss = $trade->initial_stop_loss?->value() ?? '';
-            $this->initial_take_profit = $trade->initial_take_profit?->value() ?? '';
-            $this->lot_size = $trade->lot_size->value();
-            $this->conversion_rate = $trade->conversion_rate->value();
-            $this->commission = $trade->commission->value();
-            $this->swap = $trade->swap->value();
-            $this->mae_price = $trade->mae_price?->value() ?? '';
-            $this->mfe_price = $trade->mfe_price?->value() ?? '';
+            $this->entry_price = $trade->entry_price;
+            $this->initial_stop_loss = $trade->initial_stop_loss ?? '';
+            $this->initial_take_profit = $trade->initial_take_profit ?? '';
+            $this->lot_size = $trade->lot_size;
+            $this->conversion_rate = $trade->conversion_rate;
+            $this->commission = $trade->commission;
+            $this->swap = $trade->swap;
+            $this->mae_price = $trade->mae_price ?? '';
+            $this->mfe_price = $trade->mfe_price ?? '';
             $this->notes = $trade->notes ?? '';
             $this->tag_ids = $trade->tags()->pluck('tags.id')->map(static fn($id): int => (int) $id)->all();
 
@@ -192,10 +189,10 @@ final class Form extends Component
             try {
                 $exit = new TradeExitInput(
                     exitedAt: app(LocalDateTime::class)->toUtc(value: $this->exit_at_local !== '' ? $this->exit_at_local : $this->opened_at_local),
-                    price: Decimal::from(value: $this->exit_price),
+                    price: $this->normalizeNumber($this->exit_price),
                     lotSize: $this->blank($this->exit_lots)
-                        ? Decimal::from(value: $this->lot_size)
-                        : Decimal::from(value: $this->exit_lots),
+                        ? $this->lot_size
+                        : $this->normalizeNumber($this->exit_lots),
                     note: $this->blank($this->exit_note) ? null : trim($this->exit_note),
                 );
             } catch (Throwable) {
@@ -212,15 +209,15 @@ final class Form extends Component
             orderType: OrderType::from($validated['order_type']),
             status: TradeStatus::from($validated['status']),
             openedAt: $openedAt,
-            entryPrice: Decimal::from(value: $this->entry_price),
-            initialStopLoss: $this->blank($this->initial_stop_loss) ? null : Decimal::from(value: $this->initial_stop_loss),
-            initialTakeProfit: $this->blank($this->initial_take_profit) ? null : Decimal::from(value: $this->initial_take_profit),
-            lotSize: Decimal::from(value: $this->lot_size),
-            conversionRate: Decimal::from(value: $this->conversion_rate),
-            commission: Decimal::from(value: $this->commission),
-            swap: Decimal::from(value: $this->swap),
-            maePrice: $this->blank($this->mae_price) ? null : Decimal::from(value: $this->mae_price),
-            mfePrice: $this->blank($this->mfe_price) ? null : Decimal::from(value: $this->mfe_price),
+            entryPrice: $this->entry_price,
+            initialStopLoss: $this->blank($this->initial_stop_loss) ? null : $this->initial_stop_loss,
+            initialTakeProfit: $this->blank($this->initial_take_profit) ? null : $this->initial_take_profit,
+            lotSize: $this->lot_size,
+            conversionRate: $this->conversion_rate,
+            commission: $this->commission,
+            swap: $this->swap,
+            maePrice: $this->blank($this->mae_price) ? null : $this->mae_price,
+            mfePrice: $this->blank($this->mfe_price) ? null : $this->mfe_price,
             notes: $this->blank($this->notes) ? null : trim($this->notes),
             tagIds: array_values(array_map(static fn($id): int => (int) $id, $this->tag_ids)),
             emotionIdsBefore: array_values(array_map(static fn($id): int => (int) $id, $this->emotion_ids_before)),
@@ -444,22 +441,22 @@ final class Form extends Component
 
         try {
             $metrics = app(TradePlanningService::class)->calculate(
-                accountBalance: Decimal::from(value: $account['balance']),
-                contractSize: Decimal::from(value: $symbol['contract_size']),
-                conversionRate: Decimal::from(value: $this->conversion_rate),
-                entryPrice: Decimal::from(value: $this->entry_price),
-                initialStopLoss: Decimal::from(value: $this->initial_stop_loss),
-                initialTakeProfit: $this->blank($this->initial_take_profit) ? null : Decimal::from(value: $this->initial_take_profit),
-                lotSize: Decimal::from(value: $this->lot_size),
+                accountBalance: $account['balance'],
+                contractSize: $symbol['contract_size'],
+                conversionRate: $this->conversion_rate,
+                entryPrice: $this->entry_price,
+                initialStopLoss: $this->initial_stop_loss,
+                initialTakeProfit: $this->blank($this->initial_take_profit) ? null : $this->initial_take_profit,
+                lotSize: $this->lot_size,
             );
         } catch (Throwable) {
             return $empty;
         }
 
         return [
-            'risk_amount'  => $metrics->risk?->riskAmount->format(precision: 2),
-            'risk_percent' => $metrics->risk?->riskPercent->format(precision: 2),
-            'planned_rr'   => $metrics->plannedRewardRisk?->format(precision: 2),
+            'risk_amount'  => $this->format($metrics->risk?->riskAmount),
+            'risk_percent' => $this->format($metrics->risk?->riskPercent),
+            'planned_rr'   => $this->format($metrics->plannedRewardRisk),
         ];
     }
 
@@ -487,8 +484,8 @@ final class Form extends Component
             }
 
             try {
-                $this->{$field} = Decimal::from(value: $this->{$field})->value();
-            } catch (InvalidDecimalException) {
+                $this->{$field} = $this->normalizeNumber($this->{$field});
+            } catch (Throwable) {
                 $this->addError(name: $field, message: 'Enter a valid number without malformed separators.');
 
                 return false;
@@ -504,6 +501,28 @@ final class Form extends Component
     private function blank(string $value): bool
     {
         return trim($value) === '';
+    }
+
+    /**
+     * Normalize a numeric form input to a plain decimal string.
+     */
+    private function normalizeNumber(string $value): string
+    {
+        $sanitized = sanitizeNumber(value: $value);
+
+        if (!is_string($sanitized) && !is_int($sanitized) && !is_float($sanitized)) {
+            throw new InvalidArgumentException(message: 'The value is not a number.');
+        }
+
+        return trimTrailingZeros($sanitized);
+    }
+
+    /**
+     * Format a numeric string with two decimals for the live preview.
+     */
+    private function format(?string $value): ?string
+    {
+        return $value === null ? null : number_format((float) $value, 2);
     }
 
     /**
@@ -537,8 +556,8 @@ final class Form extends Component
                 'id'              => $account->id,
                 'name'            => $account->label,
                 'currency'        => $account->currency,
-                'balance'         => $account->balance->value(),
-                'balance_display' => $account->balance->format(precision: 2),
+                'balance'         => $account->balance,
+                'balance_display' => number_format((float) $account->balance, 2),
             ])
             ->values()
             ->all();
@@ -551,7 +570,7 @@ final class Form extends Component
                 'id'             => $symbol->id,
                 'name'           => $symbol->name,
                 'display_name'   => $symbol->label,
-                'contract_size'  => $symbol->contract_size->value(),
+                'contract_size'  => $symbol->contract_size,
                 'quote_currency' => $symbol->quote_currency,
             ])
             ->values()

@@ -1,10 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Models;
 
-use App\Casts\AsDecimal;
 use App\Support\Timezone\HasLocalizedTimestamps;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -27,8 +24,8 @@ final class TradeExit extends Model
     {
         return [
             'exited_at' => 'datetime',
-            'price'     => AsDecimal::class,
-            'lot_size'  => AsDecimal::class,
+            'price'     => 'string',
+            'lot_size'  => 'string',
         ];
     }
 

@@ -52,8 +52,8 @@
                                 </div>
                             </td>
                             <td class="px-3 py-3"><x-ui.badge variant="neutral">{{ $symbol->type->label() }}</x-ui.badge></td>
-                            <td class="tabular px-3 py-3 text-right text-ink">{{ $symbol->contract_size->formatTrimmed(precision: 4) }}</td>
-                            <td class="tabular px-3 py-3 text-right text-muted">{{ $symbol->point_size?->formatTrimmed(precision: 6) ?? '—' }}</td>
+                            <td class="tabular px-3 py-3 text-right text-ink">{{ math(precision: 4)->number($symbol->contract_size) }}</td>
+                            <td class="tabular px-3 py-3 text-right text-muted">{{ $symbol->point_size !== null ? math(precision: 6)->number($symbol->point_size) : '—' }}</td>
                             <td class="tabular px-3 py-3 text-right text-muted">{{ $symbol->trades_count }}</td>
                             <td class="px-3 py-3">
                                 <x-ui.badge :variant="$symbol->is_active ? 'positive' : 'muted'">{{ $symbol->is_active ? 'Active' : 'Inactive' }}</x-ui.badge>

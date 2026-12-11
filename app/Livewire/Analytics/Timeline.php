@@ -1,8 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Analytics;
+
+use Fooino\Core\Facades\Math;
 
 use App\Actions\News\SyncEconomicEventsAction;
 use App\Enums\TradeStatus;
@@ -149,8 +149,8 @@ final class Timeline extends Component
 
             $end = $trade->closed_at ?? CarbonImmutable::now();
             $pnl = $trade->net_pnl;
-            $pnlValue = $pnl?->toFloat();
-            $color = $pnl?->isPositive() ? '#30d158' : ($pnl?->isNegative() ? '#ff453a' : '#ff6b00');
+            $pnlValue = $pnl === null ? null : (float) $pnl;
+            $color = $pnl !== null && Math::greaterThan($pnl, 0) ? '#30d158' : ($pnl !== null && Math::lessThan($pnl, 0) ? '#ff453a' : '#ff6b00');
 
             $positions[] = [
                 'label'    => $symbol->name . ' #' . $trade->id,
@@ -162,9 +162,9 @@ final class Timeline extends Component
                 'end'      => $end->getTimestampMs(),
                 'open'     => $trade->closed_at === null,
                 'pnl'      => $pnlValue,
-                'pnlLabel' => $pnl?->format(precision: 2) ?? '—',
+                'pnlLabel' => $pnl !== null ? number_format((float) $pnl, 2) : '—',
                 'currency' => $account->currency,
-                'rLabel'   => $trade->r_multiple?->format(precision: 2),
+                'rLabel'   => $trade->r_multiple !== null ? number_format((float) $trade->r_multiple, 2) : null,
                 'color'    => $color,
             ];
         }

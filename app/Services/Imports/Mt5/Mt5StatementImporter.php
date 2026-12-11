@@ -1,8 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\Imports\Mt5;
+
+use Fooino\Core\Facades\Math;
 
 use App\Actions\Trades\CreateTradeAction;
 use App\Domain\Contracts\StatementParser;
@@ -15,7 +15,6 @@ use App\Domain\Data\Import\PreparedTrade;
 use App\Domain\Data\TradeData;
 use App\Domain\Data\TradeExitInput;
 use App\Domain\Exceptions\InvalidStatementException;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\ImportStatus;
 use App\Enums\OrderType;
 use App\Enums\TradeSource;
@@ -373,8 +372,8 @@ final readonly class Mt5StatementImporter
                 initialStopLoss: $initialStopLoss,
                 initialTakeProfit: $initialTakeProfit,
                 lotSize: $position->volume,
-                conversionRate: Decimal::from(1),
-                commission: $position->commission->absolute(),
+                conversionRate: '1',
+                commission: Math::lessThan($position->commission, 0) ? multiply($position->commission, '-1') : $position->commission,
                 swap: $position->swap,
                 maePrice: null,
                 mfePrice: null,
@@ -444,9 +443,9 @@ final readonly class Mt5StatementImporter
                 initialStopLoss: $order->stopLoss,
                 initialTakeProfit: $order->takeProfit,
                 lotSize: $order->volume,
-                conversionRate: Decimal::from(1),
-                commission: Decimal::zero(),
-                swap: Decimal::zero(),
+                conversionRate: '1',
+                commission: '0',
+                swap: '0',
                 maePrice: null,
                 mfePrice: null,
                 notes: null,

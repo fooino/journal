@@ -1,10 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\Data\Import;
 
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\Direction;
 use App\Enums\OrderType;
 
@@ -19,10 +16,10 @@ final readonly class ParsedOrder
         public Direction $direction,
         public OrderType $orderType,
         public string $state,
-        public Decimal $volume,
-        public ?Decimal $price,
-        public ?Decimal $stopLoss,
-        public ?Decimal $takeProfit,
+        public string $volume,
+        public ?string $price,
+        public ?string $stopLoss,
+        public ?string $takeProfit,
         public string $openedAtLocal,
         public ?string $changedAtLocal,
         public ?string $comment,

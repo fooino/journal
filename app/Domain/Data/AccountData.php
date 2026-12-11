@@ -1,10 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\Data;
 
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\AccountType;
 
 final readonly class AccountData
@@ -14,9 +11,9 @@ final readonly class AccountData
         public ?string $firmName,
         public string $clientId,
         public AccountType $type,
-        public Decimal $balance,
-        public ?Decimal $dailyMaxDrawdownPercent = null,
-        public ?Decimal $maxDrawdownPercent = null,
-        public ?Decimal $targetPercent = null,
+        public string $balance,
+        public ?string $dailyMaxDrawdownPercent = null,
+        public ?string $maxDrawdownPercent = null,
+        public ?string $targetPercent = null,
     ) {}
 }

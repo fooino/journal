@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Trades;
 
 use App\Actions\Trades\DeleteTradeAction;
@@ -11,13 +9,13 @@ use App\Actions\Trades\RecordTradeExitAction;
 use App\Domain\Data\TradeExitInput;
 use App\Domain\Exceptions\InvalidTradeException;
 use App\Domain\Services\ExcursionCalculator;
-use App\Domain\ValueObjects\Decimal;
 use App\Models\Trade;
 use App\Services\Trades\TradeTimeline;
 use App\Support\Timezone\LocalDateTime;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use InvalidArgumentException;
 use Throwable;
 
 final class Show extends Component
@@ -69,15 +67,15 @@ final class Show extends Component
         $this->level_at_local = app(LocalDateTime::class)->nowForInput();
 
         if (in_array($action, ['reduce', 'close'], true)) {
-            $this->exit_lots = $trade->remainingLots()->value();
+            $this->exit_lots = $trade->remainingLots();
         }
 
         if ($action === 'stop') {
-            $this->level_price = $trade->current_stop_loss?->value() ?? '';
+            $this->level_price = $trade->current_stop_loss ?? '';
         }
 
         if ($action === 'target') {
-            $this->level_price = $trade->current_take_profit?->value() ?? '';
+            $this->level_price = $trade->current_take_profit ?? '';
         }
     }
 
@@ -97,7 +95,7 @@ final class Show extends Component
     {
         $trade = $this->trade();
         $this->openAction(action: 'stop');
-        $this->level_price = $trade->entry_price->value();
+        $this->level_price = $trade->entry_price;
         $this->level_note = 'Risk free';
     }
 
@@ -109,10 +107,10 @@ final class Show extends Component
         $trade = $this->trade();
 
         try {
-            $price = Decimal::from(value: $this->exit_price);
+            $price = $this->normalizeNumber($this->exit_price);
             $lots = $this->activeAction === 'close'
                 ? $trade->remainingLots()
-                : Decimal::from(value: $this->exit_lots);
+                : $this->normalizeNumber($this->exit_lots);
             $exitedAt = app(LocalDateTime::class)->toUtc(value: $this->exit_at_local);
         } catch (Throwable) {
             $this->addError(name: 'exit_price', message: 'Enter a valid exit price, lot size and time.');
@@ -146,7 +144,7 @@ final class Show extends Component
     public function moveStop(): void
     {
         try {
-            $price = Decimal::from(value: $this->level_price);
+            $price = $this->normalizeNumber($this->level_price);
             $occurredAt = app(LocalDateTime::class)->toUtc(value: $this->level_at_local);
         } catch (Throwable) {
             $this->addError(name: 'level_price', message: 'Enter a valid price and time.');
@@ -177,7 +175,7 @@ final class Show extends Component
     public function moveTarget(): void
     {
         try {
-            $price = Decimal::from(value: $this->level_price);
+            $price = $this->normalizeNumber($this->level_price);
             $occurredAt = app(LocalDateTime::class)->toUtc(value: $this->level_at_local);
         } catch (Throwable) {
             $this->addError(name: 'level_price', message: 'Enter a valid price and time.');
@@ -244,21 +242,35 @@ final class Show extends Component
     }
 
     /**
+     * Normalize a numeric form input to a plain decimal string.
+     */
+    private function normalizeNumber(string $value): string
+    {
+        $sanitized = sanitizeNumber(value: $value);
+
+        if (!is_string($sanitized) && !is_int($sanitized) && !is_float($sanitized)) {
+            throw new InvalidArgumentException(message: 'The value is not a number.');
+        }
+
+        return trimTrailingZeros($sanitized);
+    }
+
+    /**
      * Express an excursion price as a signed R value.
      */
-    private function excursionR(?Decimal $price, Trade $trade): ?string
+    private function excursionR(?string $price, Trade $trade): ?string
     {
         if ($price === null || $trade->initial_stop_loss === null) {
             return null;
         }
 
         try {
-            return app(ExcursionCalculator::class)->calculate(
+            return number_format((float) app(ExcursionCalculator::class)->calculate(
                 direction: $trade->direction,
                 entryPrice: $trade->entry_price,
                 initialStopLoss: $trade->initial_stop_loss,
                 price: $price,
-            )->format(precision: 2);
+            ), 2);
         } catch (Throwable) {
             return null;
         }

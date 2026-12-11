@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Domain\Contracts\StatementParser;
 use App\Enums\TradeStatus;
 use App\Models\Account;
@@ -25,7 +23,7 @@ it('it parses positions and orders from an mt5 html statement', function (): voi
         ->and($statement->orders)->toHaveCount(3)
         ->and($statement->positions[0]->ticket)->toBe('1111')
         ->and($statement->positions[0]->symbol)->toBe('XAUUSD')
-        ->and($statement->positions[0]->profit->value())->toBe('100');
+        ->and($statement->positions[0]->profit)->toBe('100');
 });
 
 it('it parses a utf-16 statement as well as utf-8', function (): void {
@@ -72,22 +70,22 @@ it('it previews and imports a statement into a chosen account', function (): voi
     $gold = Trade::query()->where('external_id', 'position:1111')->firstOrFail();
 
     expect($gold->status)->toBe(TradeStatus::Closed)
-        ->and($gold->initial_stop_loss?->value())->toBe('1990')
-        ->and($gold->current_stop_loss?->value())->toBe('1995')
-        ->and($gold->net_pnl?->value())->toBe('99')
-        ->and($gold->r_multiple?->toStorage(scale: 4))->toBe('0.9900')
+        ->and(number((string) $gold->initial_stop_loss))->toBe('1990')
+        ->and(number((string) $gold->current_stop_loss))->toBe('1995')
+        ->and(number((string) $gold->net_pnl))->toBe('99')
+        ->and(number(roundClose((string) $gold->r_multiple, 4)))->toBe('0.99')
         ->and($gold->opened_at?->format('Y-m-d H:i:s'))->toBe('2026-11-29 10:37:06')
         ->and($gold->closed_at?->format('Y-m-d H:i:s'))->toBe('2026-11-29 12:37:06');
 
     $eur = Trade::query()->where('external_id', 'position:2222')->firstOrFail();
-    expect($eur->initial_stop_loss?->value())->toBe('1.105')
-        ->and($eur->current_stop_loss?->value())->toBe('1.102')
-        ->and($eur->net_pnl?->value())->toBe('97');
+    expect(number((string) $eur->initial_stop_loss))->toBe('1.105')
+        ->and(number((string) $eur->current_stop_loss))->toBe('1.102')
+        ->and(number((string) $eur->net_pnl))->toBe('97');
 
     $cancelled = Trade::query()->where('external_id', 'order:3333')->firstOrFail();
     expect($cancelled->status)->toBe(TradeStatus::Cancelled)
         ->and($cancelled->closed_at?->format('Y-m-d H:i:s'))->toBe('2026-12-01 06:30:00')
-        ->and($cancelled->risk_percent?->value())->toBe('0.5');
+        ->and(number((string) $cancelled->risk_percent))->toBe('0.5');
 });
 
 it('re-importing the same statement is idempotent', function (): void {

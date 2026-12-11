@@ -1,13 +1,10 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Queries\Analytics;
 
 use App\Domain\Data\ClosedTradeRow;
 use App\Domain\Data\ReportDataset;
 use App\Domain\Data\ReportFilter;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\AdjustmentType;
 use App\Enums\TradeStatus;
 use App\Models\Account;
@@ -79,8 +76,8 @@ final readonly class ClosedTradeReportQuery
                 entryPrice: $trade->entry_price,
                 initialStopLoss: $trade->initial_stop_loss,
                 initialTakeProfit: $trade->initial_take_profit,
-                grossPnl: $trade->gross_pnl ?? Decimal::zero(),
-                netPnl: $trade->net_pnl ?? Decimal::zero(),
+                grossPnl: $trade->gross_pnl ?? '0',
+                netPnl: $trade->net_pnl ?? '0',
                 commission: $trade->commission,
                 swap: $trade->swap,
                 riskPercent: $trade->risk_percent,
@@ -101,10 +98,8 @@ final readonly class ClosedTradeReportQuery
             ->when($filter->accountId !== null, fn($query) => $query->whereKey($filter->accountId))
             ->get(columns: ['id', 'name', 'balance']);
 
-        $startingBalance = $accounts->reduce(
-            callback: static fn(Decimal $carry, Account $account): Decimal => $carry->add($account->balance),
-            initial: Decimal::zero(),
-        );
+        $balances = $accounts->pluck('balance')->all();
+        $startingBalance = trimTrailingZeros(sum('0', ...$balances));
 
         $currency = 'USD';
         $accountName = $accounts->count() === 1 ? $accounts->first()?->name : null;

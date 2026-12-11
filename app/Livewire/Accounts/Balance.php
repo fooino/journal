@@ -1,11 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Accounts;
 
 use App\Actions\Accounts\RecordAccountTransactionAction;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\AccountTransactionType;
 use App\Models\Account;
 use App\Support\Timezone\LocalDateTime;
@@ -44,7 +41,7 @@ final class Balance extends Component
         ]);
 
         try {
-            $amount = Decimal::from($validated['amount']);
+            $amount = trimTrailingZeros($this->amount);
             $occurredAt = app(LocalDateTime::class)->toUtc($validated['occurredAtLocal']);
         } catch (Throwable) {
             $this->addError(name: 'amount', message: 'Enter a valid amount and date.');

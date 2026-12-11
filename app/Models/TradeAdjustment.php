@@ -1,10 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Models;
 
-use App\Casts\AsDecimal;
 use App\Enums\AdjustmentType;
 use App\Support\Timezone\HasLocalizedTimestamps;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
@@ -29,8 +26,8 @@ final class TradeAdjustment extends Model
         return [
             'type'        => AdjustmentType::class,
             'occurred_at' => 'datetime',
-            'from_price'  => AsDecimal::class,
-            'to_price'    => AsDecimal::class,
+            'from_price'  => 'string',
+            'to_price'    => 'string',
         ];
     }
 

@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Livewire\Imports\Create as ImportCreate;
 use App\Models\Account;
 use App\Models\Symbol;

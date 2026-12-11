@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Actions\Trades;
 
 use App\Domain\Exceptions\InvalidTradeException;

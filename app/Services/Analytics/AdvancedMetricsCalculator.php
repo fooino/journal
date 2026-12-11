@@ -1,14 +1,12 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\Analytics;
 
 use App\Domain\Data\AdvancedMetrics;
 use App\Domain\Data\ClosedTradeRow;
 use App\Domain\Data\RrrBucket;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\Direction;
+use Fooino\Core\Facades\Math;
 
 final readonly class AdvancedMetricsCalculator
 {
@@ -41,8 +39,8 @@ final readonly class AdvancedMetricsCalculator
     }
 
     /**
-     * @param  list<Decimal>  $values
-     * @return array{0: ?Decimal, 1: ?Decimal, 2: ?Decimal}
+     * @param  list<string>  $values
+     * @return array{0: ?string, 1: ?string, 2: ?string}
      */
     private function rStatistics(array $values): array
     {
@@ -52,89 +50,87 @@ final readonly class AdvancedMetricsCalculator
             return [null, null, null];
         }
 
-        $sum = Decimal::zero();
+        $sum = '0';
 
         foreach ($values as $value) {
-            $sum = $sum->add($value);
+            $sum = sum($sum, $value);
         }
 
-        $mean = $sum->divide(Decimal::from($count));
-        $varianceSum = Decimal::zero();
-        $downsideSum = Decimal::zero();
+        $mean = divide($sum, (string) $count);
+        $varianceSum = '0';
+        $downsideSum = '0';
 
         foreach ($values as $value) {
-            $deviation = $value->subtract($mean);
-            $varianceSum = $varianceSum->add($deviation->multiply($deviation));
+            $deviation = subtract($value, $mean);
+            $varianceSum = sum($varianceSum, multiply($deviation, $deviation));
 
-            if ($value->isNegative()) {
-                $downsideSum = $downsideSum->add($value->multiply($value));
+            if (Math::lessThan($value, 0)) {
+                $downsideSum = sum($downsideSum, multiply($value, $value));
             }
         }
 
-        $standardDeviation = $varianceSum->divide(Decimal::from($count))->squareRoot();
-        $downsideDeviation = $downsideSum->divide(Decimal::from($count))->squareRoot();
+        $standardDeviationResult = Math::sqrt(divide($varianceSum, (string) $count));
+        $downsideDeviationResult = Math::sqrt(divide($downsideSum, (string) $count));
+        $standardDeviation = is_string($standardDeviationResult) ? $standardDeviationResult : '0';
+        $downsideDeviation = is_string($downsideDeviationResult) ? $downsideDeviationResult : '0';
 
         return [
-            $standardDeviation,
-            $downsideDeviation->isPositive() ? $mean->divide($downsideDeviation) : null,
-            $standardDeviation->isPositive() ? $mean->divide($standardDeviation) : null,
+            trimTrailingZeros($standardDeviation),
+            Math::greaterThan($downsideDeviation, 0) ? trimTrailingZeros(divide($mean, $downsideDeviation)) : null,
+            Math::greaterThan($standardDeviation, 0) ? trimTrailingZeros(divide($mean, $standardDeviation)) : null,
         ];
     }
 
     /**
      * @param  list<ClosedTradeRow>  $rows
-     * @return array{0: ?Decimal, 1: ?Decimal}
+     * @return array{0: ?string, 1: ?string}
      */
     private function excursionPercentages(array $rows): array
     {
-        $updrawSum = Decimal::zero();
+        $updrawSum = '0';
         $updrawCount = 0;
-        $drawdownSum = Decimal::zero();
+        $drawdownSum = '0';
         $drawdownCount = 0;
 
         foreach ($rows as $row) {
             $riskDistance = $row->initialStopLoss === null
                 ? null
-                : $row->entryPrice->subtract($row->initialStopLoss)->absolute();
+                : $this->absolute(subtract($row->entryPrice, $row->initialStopLoss));
 
-            if ($riskDistance !== null && !$riskDistance->isZero() && $row->maePrice !== null) {
+            if ($riskDistance !== null && !isZero($riskDistance) && $row->maePrice !== null) {
                 $adverseMove = $row->direction === Direction::Sell
-                    ? $row->maePrice->subtract($row->entryPrice)
-                    : $row->entryPrice->subtract($row->maePrice);
+                    ? subtract($row->maePrice, $row->entryPrice)
+                    : subtract($row->entryPrice, $row->maePrice);
 
-                if ($adverseMove->isNegative()) {
-                    $adverseMove = Decimal::zero();
+                if (Math::lessThan($adverseMove, 0)) {
+                    $adverseMove = '0';
                 }
 
-                $drawdownSum = $drawdownSum->add(
-                    $adverseMove->divide($riskDistance)->multiply(Decimal::from(100)),
-                );
+                $drawdownSum = sum($drawdownSum, divide(multiply($adverseMove, 100), $riskDistance));
                 $drawdownCount++;
             }
 
             $targetDistance = $row->initialTakeProfit === null
                 ? null
-                : $row->initialTakeProfit->subtract($row->entryPrice)->absolute();
+                : $this->absolute(subtract($row->initialTakeProfit, $row->entryPrice));
 
-            if ($targetDistance !== null && !$targetDistance->isZero() && $row->mfePrice !== null) {
+            if ($targetDistance !== null && !isZero($targetDistance) && $row->mfePrice !== null) {
                 $favorableMove = $row->direction === Direction::Sell
-                    ? $row->entryPrice->subtract($row->mfePrice)
-                    : $row->mfePrice->subtract($row->entryPrice);
+                    ? subtract($row->entryPrice, $row->mfePrice)
+                    : subtract($row->mfePrice, $row->entryPrice);
 
-                if ($favorableMove->isNegative()) {
-                    $favorableMove = Decimal::zero();
+                if (Math::lessThan($favorableMove, 0)) {
+                    $favorableMove = '0';
                 }
 
-                $updrawSum = $updrawSum->add(
-                    $favorableMove->divide($targetDistance)->multiply(Decimal::from(100)),
-                );
+                $updrawSum = sum($updrawSum, divide(multiply($favorableMove, 100), $targetDistance));
                 $updrawCount++;
             }
         }
 
         return [
-            $updrawCount > 0 ? $updrawSum->divide(Decimal::from($updrawCount)) : null,
-            $drawdownCount > 0 ? $drawdownSum->divide(Decimal::from($drawdownCount)) : null,
+            $updrawCount > 0 ? trimTrailingZeros(divide($updrawSum, (string) $updrawCount)) : null,
+            $drawdownCount > 0 ? trimTrailingZeros(divide($drawdownSum, (string) $drawdownCount)) : null,
         ];
     }
 
@@ -145,23 +141,23 @@ final readonly class AdvancedMetricsCalculator
     private function rrrBuckets(array $rows): array
     {
         $definitions = [
-            '< 1R'   => [null, Decimal::from('1')],
-            '1–1.5R' => [Decimal::from('1'), Decimal::from('1.5')],
-            '1.5–2R' => [Decimal::from('1.5'), Decimal::from('2')],
-            '2–3R'   => [Decimal::from('2'), Decimal::from('3')],
-            '3R+'    => [Decimal::from('3'), null],
+            '< 1R'   => [null, '1'],
+            '1–1.5R' => ['1', '1.5'],
+            '1.5–2R' => ['1.5', '2'],
+            '2–3R'   => ['2', '3'],
+            '3R+'    => ['3', null],
         ];
 
         $groups = array_fill_keys(array_keys($definitions), []);
 
         foreach ($rows as $row) {
-            if ($row->plannedRr === null || !$row->plannedRr->isPositive()) {
+            if ($row->plannedRr === null || !Math::greaterThan($row->plannedRr, 0)) {
                 continue;
             }
 
             foreach ($definitions as $label => [$minimum, $maximum]) {
-                if (($minimum === null || $row->plannedRr->greaterThanOrEqual($minimum))
-                    && ($maximum === null || $row->plannedRr->lessThan($maximum))) {
+                if (($minimum === null || Math::greaterThanOrEqual($row->plannedRr, $minimum))
+                    && ($maximum === null || Math::lessThan($row->plannedRr, $maximum))) {
                     $groups[$label][] = $row;
                     break;
                 }
@@ -177,36 +173,44 @@ final readonly class AdvancedMetricsCalculator
 
             $count = count($group);
             $wins = 0;
-            $rrSum = Decimal::zero();
+            $rrSum = '0';
 
             foreach ($group as $row) {
-                $rrSum = $rrSum->add($row->plannedRr ?? Decimal::zero());
+                $rrSum = sum($rrSum, $row->plannedRr ?? '0');
 
                 if ($row->isWin()) {
                     $wins++;
                 }
             }
 
-            $averageRr = $rrSum->divide(Decimal::from($count));
-            $requiredWinRate = Decimal::from(100)->divide(Decimal::from('1')->add($averageRr));
-            $actualWinRate = Decimal::from($wins)->divide(Decimal::from($count))->multiply(Decimal::from(100));
+            $averageRr = divide($rrSum, (string) $count);
+            $requiredWinRate = divide(100, sum('1', $averageRr));
+            $actualWinRate = divide(multiply((string) $wins, 100), (string) $count);
 
             $status = match (true) {
-                $actualWinRate->greaterThanOrEqual($requiredWinRate->add(Decimal::from(5)))      => 'green',
-                $actualWinRate->greaterThanOrEqual($requiredWinRate->subtract(Decimal::from(5))) => 'amber',
-                default                                                                          => 'red',
+                Math::greaterThanOrEqual($actualWinRate, sum($requiredWinRate, 5))      => 'green',
+                Math::greaterThanOrEqual($actualWinRate, subtract($requiredWinRate, 5)) => 'amber',
+                default                                                                 => 'red',
             };
 
             $buckets[] = new RrrBucket(
                 label: $label,
                 count: $count,
-                averagePlannedRr: $averageRr,
-                requiredWinRate: $requiredWinRate,
-                actualWinRate: $actualWinRate,
+                averagePlannedRr: trimTrailingZeros($averageRr),
+                requiredWinRate: trimTrailingZeros($requiredWinRate),
+                actualWinRate: trimTrailingZeros($actualWinRate),
                 status: $status,
             );
         }
 
         return $buckets;
+    }
+
+    /**
+     * Return the absolute value of a numeric string.
+     */
+    private function absolute(string $value): string
+    {
+        return Math::lessThan($value, 0) ? multiply($value, '-1') : $value;
     }
 }

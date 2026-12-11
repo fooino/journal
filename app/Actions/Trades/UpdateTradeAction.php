@@ -1,8 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Actions\Trades;
+
+use Fooino\Core\Facades\Math;
 
 use App\Domain\Data\TradeData;
 use App\Domain\Exceptions\InvalidTradeException;
@@ -10,7 +10,6 @@ use App\Domain\Services\SyncTradeEmotions;
 use App\Domain\Services\SyncTradeTags;
 use App\Domain\Services\TradePlanningService;
 use App\Domain\Services\TradePlanValidator;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\TradeStatus;
 use App\Models\Trade;
 use App\Services\Accounts\AccountBalanceService;
@@ -54,20 +53,19 @@ final readonly class UpdateTradeAction
                 return $locked;
             }
 
-            $exitedLots = $locked->exits->reduce(
-                callback: static fn(Decimal $carry, $exit): Decimal => $carry->add($exit->lot_size),
-                initial: Decimal::zero(),
-            );
+            $exitedLots = $locked->exits->isEmpty()
+                ? '0'
+                : trimTrailingZeros(sum('0', ...$locked->exits->pluck('lot_size')->all()));
 
-            if ($exitedLots->greaterThan($data->lotSize)) {
+            if (Math::greaterThan($exitedLots, $data->lotSize)) {
                 throw InvalidTradeException::field(field: 'lot_size', message: 'Lot size can not be smaller than the already exited lots.');
             }
 
-            if ($data->status->isUnfilled() && !$exitedLots->isZero()) {
+            if ($data->status->isUnfilled() && !isZero($exitedLots)) {
                 throw InvalidTradeException::field(field: 'status', message: 'A trade with exits can not be marked unfilled.');
             }
 
-            if ($data->status === TradeStatus::Closed && !$exitedLots->equals($data->lotSize)) {
+            if ($data->status === TradeStatus::Closed && !Math::equal($exitedLots, $data->lotSize)) {
                 throw InvalidTradeException::field(field: 'status', message: 'A closed trade must be fully exited.');
             }
 

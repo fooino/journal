@@ -1,10 +1,9 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Actions\Accounts;
 
-use App\Domain\ValueObjects\Decimal;
+use Fooino\Core\Facades\Math;
+
 use App\Enums\AccountTransactionType;
 use App\Models\Account;
 use App\Models\AccountTransaction;
@@ -18,14 +17,14 @@ final readonly class RecordAccountTransactionAction
     public function execute(
         Account $account,
         AccountTransactionType $type,
-        Decimal $amount,
+        string $amount,
         CarbonImmutable $occurredAt,
         ?string $note = null,
     ): AccountTransaction {
         $transaction = DB::transaction(function () use ($account, $type, $amount, $occurredAt, $note): AccountTransaction {
             $transaction = $account->transactions()->create([
                 'type'        => $type,
-                'amount'      => $amount->absolute(),
+                'amount'      => Math::lessThan($amount, 0) ? multiply($amount, '-1') : $amount,
                 'occurred_at' => $occurredAt,
                 'note'        => $note,
             ]);

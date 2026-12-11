@@ -1,10 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Models;
 
-use App\Casts\AsDecimal;
 use App\Enums\SymbolType;
 use App\Models\Concerns\HasPriority;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
@@ -31,9 +28,9 @@ final class Symbol extends Model
         return [
             'type'          => SymbolType::class,
             'priority'      => 'integer',
-            'contract_size' => AsDecimal::class,
-            'point_size'    => AsDecimal::class,
             'is_active'     => 'boolean',
+            'contract_size' => 'string',
+            'point_size'    => 'string',
         ];
     }
 

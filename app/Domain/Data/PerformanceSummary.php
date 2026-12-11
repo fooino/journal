@@ -1,10 +1,6 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\Data;
-
-use App\Domain\ValueObjects\Decimal;
 
 /**
  * Headline performance statistics for a filtered set of closed trades.
@@ -16,26 +12,26 @@ final readonly class PerformanceSummary
         public int $wins,
         public int $losses,
         public int $breakevens,
-        public Decimal $netPnl,
-        public Decimal $grossProfit,
-        public Decimal $grossLoss,
-        public ?Decimal $profitFactor,
-        public Decimal $winRate,
-        public ?Decimal $avgR,
-        public Decimal $expectancy,
-        public ?Decimal $avgWin,
-        public ?Decimal $avgLoss,
-        public ?Decimal $payoffRatio,
-        public Decimal $startingBalance,
-        public Decimal $endingBalance,
-        public Decimal $maxDrawdown,
-        public Decimal $maxDrawdownPercent,
+        public string $netPnl,
+        public string $grossProfit,
+        public string $grossLoss,
+        public ?string $profitFactor,
+        public string $winRate,
+        public ?string $avgR,
+        public string $expectancy,
+        public ?string $avgWin,
+        public ?string $avgLoss,
+        public ?string $payoffRatio,
+        public string $startingBalance,
+        public string $endingBalance,
+        public string $maxDrawdown,
+        public string $maxDrawdownPercent,
         public int $maxWinStreak,
         public int $maxLossStreak,
         public int $currentStreak,
-        public ?Decimal $avgMaeR,
-        public ?Decimal $avgMfeR,
-        public ?Decimal $avgPlannedRr,
+        public ?string $avgMaeR,
+        public ?string $avgMfeR,
+        public ?string $avgPlannedRr,
         public ?int $avgHoldSeconds,
         public int $movedStopCount,
         public int $riskFreeCount,

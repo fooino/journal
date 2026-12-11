@@ -1,10 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\Accounts;
 
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\AccountTransactionType;
 use App\Enums\TradeStatus;
 use App\Models\Account;
@@ -17,27 +14,29 @@ final readonly class AccountBalanceService
     /**
      * Calculate the account balance at a point in time, or now when null.
      */
-    public function balanceAt(Account $account, ?CarbonImmutable $at = null): Decimal
+    public function balanceAt(Account $account, ?CarbonImmutable $at = null): string
     {
         $trades = $account->trades()
             ->where((new Trade)->qualifyColumn('status'), TradeStatus::Closed->value)
             ->when($at !== null, fn($query) => $query->where($query->qualifyColumn('closed_at'), '<', $at));
 
-        $realized = Decimal::from((string) (($trades->sum('net_pnl')) ?? 0));
+        $realized = (string) (($trades->sum('net_pnl')) ?? 0);
 
         $transactions = $account->transactions()
             ->when($at !== null, fn($query) => $query->where($query->qualifyColumn('occurred_at'), '<=', $at));
 
-        $deposits = (string) $transactions->clone()
+        $deposits = $transactions->clone()
             ->where((new AccountTransaction)->qualifyColumn('type'), AccountTransactionType::Deposit->value)
             ->sum('amount');
-        $withdrawals = (string) $transactions->clone()
+        $withdrawals = $transactions->clone()
             ->where((new AccountTransaction)->qualifyColumn('type'), AccountTransactionType::Withdrawal->value)
             ->sum('amount');
 
-        return $account->balance
-            ->add($realized)
-            ->add(Decimal::from((string) ($deposits ?: 0)))
-            ->subtract(Decimal::from((string) ($withdrawals ?: 0)));
+        return trimTrailingZeros(sum(
+            $account->balance,
+            $realized,
+            (string) $deposits,
+            subtract('0', (string) $withdrawals),
+        ));
     }
 }

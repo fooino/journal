@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Enums\SymbolType;
 use App\Livewire\Symbols\Index as SymbolsIndex;
 use App\Models\Symbol;
@@ -32,7 +30,7 @@ it('a symbol can be created with a contract size', function (): void {
     $symbol = Symbol::query()->firstOrFail();
 
     expect($symbol->name)->toBe('XAUUSD')
-        ->and($symbol->contract_size->value())->toBe('100')
+        ->and(number($symbol->contract_size))->toBe('100')
         ->and($symbol->type)->toBe(SymbolType::Metal);
 });
 

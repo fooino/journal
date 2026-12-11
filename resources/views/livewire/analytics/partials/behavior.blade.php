@@ -1,4 +1,8 @@
 @php
+    $fmt = static fn (?string $value, int $precision = 2): string => $value === null ? '—' : number_format((float) $value, $precision);
+@endphp
+
+@php
     $exit = $report->exitEfficiency;
     $concentration = $report->concentration;
 @endphp
@@ -17,8 +21,8 @@
                         @foreach ([$with, $without] as $behavior)
                             <div>
                                 <p class="truncate text-[10px] text-muted">{{ $behavior->label }}</p>
-                                <p class="tabular mt-0.5 text-sm font-semibold {{ $behavior->netPnl->isPositive() ? 'text-positive' : ($behavior->netPnl->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $behavior->netPnl->format(precision: 2) }}</p>
-                                <p class="text-[9px] text-muted">{{ $behavior->count }} trades · {{ $behavior->avgR ? $behavior->avgR->format(precision: 2).'R avg' : '—' }}</p>
+                                <p class="tabular mt-0.5 text-sm font-semibold {{ greaterThan($behavior->netPnl, 0) ? 'text-positive' : (lessThan($behavior->netPnl, 0) ? 'text-negative' : 'text-muted') }}">{{ $fmt($behavior->netPnl) }}</p>
+                                <p class="text-[9px] text-muted">{{ $behavior->count }} trades · {{ $behavior->avgR !== null ? $fmt($behavior->avgR).'R avg' : '—' }}</p>
                             </div>
                         @endforeach
                     </div>
@@ -32,7 +36,7 @@
             <div class="grid grid-cols-3 gap-2 border-b border-line pb-4">
                 <div>
                     <p class="text-[9px] uppercase tracking-[0.1em] text-muted">Average capture</p>
-                    <p class="tabular mt-1 text-sm font-semibold text-brand">{{ $exit->averageCapturePercent?->format(precision: 1) ?? '—' }}%</p>
+                    <p class="tabular mt-1 text-sm font-semibold text-brand">{{ $fmt($exit->averageCapturePercent, 1) }}%</p>
                 </div>
                 <div>
                     <p class="text-[9px] uppercase tracking-[0.1em] text-muted">Early exits</p>
@@ -40,7 +44,7 @@
                 </div>
                 <div>
                     <p class="text-[9px] uppercase tracking-[0.1em] text-muted">Left on table</p>
-                    <p class="tabular mt-1 text-sm font-semibold text-muted">{{ $exit->totalLeftR?->format(precision: 2) ?? '—' }}R</p>
+                    <p class="tabular mt-1 text-sm font-semibold text-muted">{{ $fmt($exit->totalLeftR) }}R</p>
                 </div>
             </div>
             <div class="mt-3 h-[260px]">
@@ -68,9 +72,9 @@
 
 <x-ui.card title="Profit concentration" description="Am I profitable, or is one lucky trade carrying the result?">
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <x-ui.stat label="Net without top 1" :value="$summary->currency.' '.$concentration->netWithoutTop1->format(precision: 2)" :hint="'Total '.$concentration->netPnl->format(precision: 2)" :tone="$concentration->netWithoutTop1->isNegative() ? 'negative' : 'positive'" icon="chart" />
-        <x-ui.stat label="Net without top 3" :value="$summary->currency.' '.$concentration->netWithoutTop3->format(precision: 2)" :hint="'Top 5% share '.($concentration->topFivePercentShare?->format(precision: 1) ?? '—').'%'" icon="layers" />
-        <x-ui.stat label="Largest winner share" :value="$concentration->largestWinnerShare !== null ? $concentration->largestWinnerShare->format(precision: 1).'%' : '—'" :hint="$concentration->largestWinner->format(precision: 2).' '.$summary->currency" icon="target" />
+        <x-ui.stat label="Net without top 1" :value="$summary->currency.' '.$fmt($concentration->netWithoutTop1)" :hint="'Total '.$fmt($concentration->netPnl)" :tone="lessThan($concentration->netWithoutTop1, 0) ? 'negative' : 'positive'" icon="chart" />
+        <x-ui.stat label="Net without top 3" :value="$summary->currency.' '.$fmt($concentration->netWithoutTop3)" :hint="'Top 5% share '.($fmt($concentration->topFivePercentShare, 1)).'%'" icon="layers" />
+        <x-ui.stat label="Largest winner share" :value="$concentration->largestWinnerShare !== null ? $fmt($concentration->largestWinnerShare, 1).'%' : '—'" :hint="$fmt($concentration->largestWinner).' '.$summary->currency" icon="target" />
         <x-ui.stat label="Trades for 50% / 80%" :value="($concentration->tradesFor50Percent ?? '—').' / '.($concentration->tradesFor80Percent ?? '—')" hint="Of gross profit" icon="more" />
     </div>
 

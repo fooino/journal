@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Enums\AccountType;
 use App\Livewire\Accounts\Form as AccountForm;
 use App\Livewire\Accounts\Index as AccountsIndex;
@@ -36,7 +34,7 @@ it('an account can be created from the separate form page', function (): void {
 
     expect($account->name)->toBe('Main account')
         ->and($account->client_id)->toBe('10001')
-        ->and($account->balance->value())->toBe('10000.5')
+        ->and(number($account->balance))->toBe('10000.5')
         ->and($account->type)->toBe(AccountType::Real)
         ->and($account->priority)->toBeGreaterThan(0);
 });

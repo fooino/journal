@@ -1,14 +1,13 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\Services;
+
+use Fooino\Core\Facades\Math;
 
 use App\Domain\Contracts\PnlCalculator;
 use App\Domain\Data\PnlInput;
 use App\Domain\Data\PnlResult;
 use App\Domain\Exceptions\InvalidPnlException;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\Direction;
 
 final readonly class DefaultPnlCalculator implements PnlCalculator
@@ -22,40 +21,41 @@ final readonly class DefaultPnlCalculator implements PnlCalculator
 
         if ($input->exits === []) {
             return new PnlResult(
-                grossPnl: Decimal::zero(),
-                netPnl: Decimal::zero(),
-                exitedLots: Decimal::zero(),
+                grossPnl: '0',
+                netPnl: '0',
+                exitedLots: '0',
                 averageExitPrice: null,
             );
         }
 
-        $grossPnl = Decimal::zero();
-        $exitedLots = Decimal::zero();
-        $weightedExitValue = Decimal::zero();
+        $grossPnl = '0';
+        $exitedLots = '0';
+        $weightedExitValue = '0';
 
         foreach ($input->exits as $exit) {
-            $priceMove = $exit->price->subtract($input->entryPrice);
+            $priceMove = subtract($exit->price, $input->entryPrice);
 
             if ($input->direction === Direction::Sell) {
-                $priceMove = $priceMove->negated();
+                $priceMove = multiply($priceMove, '-1');
             }
 
-            $grossPnl = $grossPnl->add(
-                $priceMove->multiply($input->contractSize, $input->conversionRate, $exit->lotSize),
+            $grossPnl = sum(
+                $grossPnl,
+                multiply($priceMove, $input->contractSize, $input->conversionRate, $exit->lotSize),
             );
 
-            $exitedLots = $exitedLots->add($exit->lotSize);
-            $weightedExitValue = $weightedExitValue->add($exit->price->multiply($exit->lotSize));
+            $exitedLots = sum($exitedLots, $exit->lotSize);
+            $weightedExitValue = sum($weightedExitValue, multiply($exit->price, $exit->lotSize));
         }
 
-        $averageExitPrice = $weightedExitValue->divide($exitedLots);
-        $netPnl = $grossPnl->subtract($input->commission)->add($input->swap);
+        $averageExitPrice = divide($weightedExitValue, $exitedLots);
+        $netPnl = sum(subtract($grossPnl, $input->commission), $input->swap);
 
         return new PnlResult(
-            grossPnl: $grossPnl,
-            netPnl: $netPnl,
-            exitedLots: $exitedLots,
-            averageExitPrice: $averageExitPrice,
+            grossPnl: trimTrailingZeros($grossPnl),
+            netPnl: trimTrailingZeros($netPnl),
+            exitedLots: trimTrailingZeros($exitedLots),
+            averageExitPrice: trimTrailingZeros($averageExitPrice),
         );
     }
 
@@ -64,28 +64,28 @@ final readonly class DefaultPnlCalculator implements PnlCalculator
      */
     private function validate(PnlInput $input): void
     {
-        if (!$input->entryPrice->isPositive()) {
+        if (!Math::greaterThan($input->entryPrice, 0)) {
             throw InvalidPnlException::field(field: 'entry_price', reason: 'The entry price must be greater than zero.');
         }
 
-        if (!$input->contractSize->isPositive()) {
+        if (!Math::greaterThan($input->contractSize, 0)) {
             throw InvalidPnlException::field(field: 'contract_size', reason: 'The contract size must be greater than zero.');
         }
 
-        if (!$input->conversionRate->isPositive()) {
+        if (!Math::greaterThan($input->conversionRate, 0)) {
             throw InvalidPnlException::field(field: 'conversion_rate', reason: 'The conversion rate must be greater than zero.');
         }
 
-        if ($input->commission->isNegative()) {
+        if (Math::lessThan($input->commission, 0)) {
             throw InvalidPnlException::field(field: 'commission', reason: 'Commission is a cost and may not be negative.');
         }
 
         foreach ($input->exits as $exit) {
-            if (!$exit->price->isPositive()) {
+            if (!Math::greaterThan($exit->price, 0)) {
                 throw InvalidPnlException::field(field: 'exit_price', reason: 'Every exit price must be greater than zero.');
             }
 
-            if (!$exit->lotSize->isPositive()) {
+            if (!Math::greaterThan($exit->lotSize, 0)) {
                 throw InvalidPnlException::field(field: 'exit_lot_size', reason: 'Every exit lot size must be greater than zero.');
             }
         }

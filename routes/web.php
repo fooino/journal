@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Http\Controllers\AccountSelectionController;
 use App\Http\Controllers\TradeAttachmentController;
 use App\Livewire\Accounts\Balance as AccountBalance;

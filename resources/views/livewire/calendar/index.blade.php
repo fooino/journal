@@ -3,7 +3,7 @@
 
     foreach ($days as $day) {
         if ($day['in_month']) {
-            $maxAbsNet = max($maxAbsNet, abs($day['net']->toFloat()));
+            $maxAbsNet = max($maxAbsNet, abs((float) $day['net']));
         }
     }
 @endphp
@@ -24,16 +24,16 @@
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <x-ui.stat
             label="Monthly net"
-            :value="$currency.' '.$monthlyNet->format(precision: 2)"
-            :hint="$monthlyR->format(precision: 2).'R · '.$greenDays.' green days · '.$redDays.' red days'"
-            :tone="$monthlyNet->isPositive() ? 'positive' : ($monthlyNet->isNegative() ? 'negative' : 'neutral')"
+            :value="$currency.' '.number_format((float) $monthlyNet, 2)"
+            :hint="number_format((float) $monthlyR, 2).'R · '.$greenDays.' green days · '.$redDays.' red days'"
+            :tone="greaterThan($monthlyNet, 0) ? 'positive' : (lessThan($monthlyNet, 0) ? 'negative' : 'neutral')"
             icon="chart"
         />
         <x-ui.stat label="Positions opened" :value="$monthlyPositions" :hint="$monthlyCloses.' closed trades'" icon="trades" />
         <x-ui.stat label="Days noted" :value="$notedDays" hint="Daily notes present" icon="book" />
         <x-ui.stat
             label="Best / worst day"
-            :value="$bestDay ? $currency.' '.$bestDay['net']->format(precision: 2) : '—'"
+            :value="$bestDay ? $currency.' '.number_format((float) $bestDay['net'], 2) : '—'"
             :hint="$bestDay ? Illuminate\Support\Carbon::parse($bestDay['date'])->format('M j') : 'No green day yet'"
             tone="brand"
             icon="target"
@@ -67,9 +67,9 @@
                             @php
                                 $isSelected = $selectedDate === $day['date'];
                                 $net = $day['net'];
-                                $hasNet = $net->isPositive() || $net->isNegative();
-                                $intensity = $maxAbsNet > 0 ? min(0.24, 0.055 + (abs($net->toFloat()) / $maxAbsNet) * 0.18) : 0;
-                                $cellStyle = ! $hasNet ? '' : 'background-color: rgba('.($net->isPositive() ? '48,209,88' : '255,69,58').','.$intensity.')';
+                                $hasNet = !isZero($net);
+                                $intensity = $maxAbsNet > 0 ? min(0.24, 0.055 + (abs((float) $net) / $maxAbsNet) * 0.18) : 0;
+                                $cellStyle = ! $hasNet ? '' : 'background-color: rgba('.(greaterThan($net, 0) ? '48,209,88' : '255,69,58').','.$intensity.')';
                             @endphp
                             <button
                                 type="button"
@@ -89,10 +89,10 @@
                                 </div>
 
                                 @if ($hasNet)
-                                    <p class="tabular mt-4 text-[11px] font-semibold {{ $net->isPositive() ? 'text-positive' : 'text-negative' }}">{{ $net->format(precision: 2) }}</p>
+                                    <p class="tabular mt-4 text-[11px] font-semibold {{ greaterThan($net, 0) ? 'text-positive' : 'text-negative' }}">{{ number_format((float) $net, 2) }}</p>
                                 @endif
-                                @if ($day['r']->isPositive() || $day['r']->isNegative())
-                                    <p class="tabular text-[9px] {{ $day['r']->isPositive() ? 'text-positive/80' : 'text-negative/80' }}">{{ $day['r']->format(precision: 2) }}R</p>
+                                @if (!isZero($day['r']))
+                                    <p class="tabular text-[9px] {{ greaterThan($day['r'], 0) ? 'text-positive/80' : 'text-negative/80' }}">{{ number_format((float) $day['r'], 2) }}R</p>
                                 @endif
 
                                 <div class="absolute bottom-2 left-2 flex items-center gap-2 text-[9px] text-muted">
@@ -147,8 +147,8 @@
                                         <p class="text-[12px] font-medium text-ink">{{ $trade->symbol->name }} <span class="text-muted">·</span> {{ $trade->account->name }} · {{ $trade->account->client_id }}</p>
                                         <p class="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-muted">{{ $trade->direction->label() }} · {{ $trade->status->label() }}</p>
                                     </div>
-                                    <span class="tabular text-[11px] {{ $trade->net_pnl?->isPositive() ? 'text-positive' : ($trade->net_pnl?->isNegative() ? 'text-negative' : 'text-muted') }}">
-                                        {{ $trade->net_pnl?->format(precision: 2) ?? '—' }}
+                                    <span class="tabular text-[11px] {{ $trade->net_pnl !== null && greaterThan($trade->net_pnl, 0) ? 'text-positive' : ($trade->net_pnl !== null && lessThan($trade->net_pnl, 0) ? 'text-negative' : 'text-muted') }}">
+                                        {{ $trade->net_pnl !== null ? number_format((float) $trade->net_pnl, 2) : '—' }}
                                     </span>
                                 </a>
                             @endforeach
@@ -167,11 +167,11 @@
                     <dl class="space-y-3 text-[11px]">
                         <div class="flex items-center justify-between gap-3">
                             <dt class="text-muted">Best day</dt>
-                            <dd class="tabular text-positive">{{ $bestDay ? Illuminate\Support\Carbon::parse($bestDay['date'])->format('M j').' · '.$currency.' '.$bestDay['net']->format(precision: 2) : '—' }}</dd>
+                            <dd class="tabular text-positive">{{ $bestDay ? Illuminate\Support\Carbon::parse($bestDay['date'])->format('M j').' · '.$currency.' '.number_format((float) $bestDay['net'], 2) : '—' }}</dd>
                         </div>
                         <div class="flex items-center justify-between gap-3">
                             <dt class="text-muted">Worst day</dt>
-                            <dd class="tabular text-negative">{{ $worstDay ? Illuminate\Support\Carbon::parse($worstDay['date'])->format('M j').' · '.$currency.' '.$worstDay['net']->format(precision: 2) : '—' }}</dd>
+                            <dd class="tabular text-negative">{{ $worstDay ? Illuminate\Support\Carbon::parse($worstDay['date'])->format('M j').' · '.$currency.' '.number_format((float) $worstDay['net'], 2) : '—' }}</dd>
                         </div>
                         <div class="flex items-center justify-between gap-3">
                             <dt class="text-muted">Closed trades</dt>

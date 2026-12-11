@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\View\Components\Ui;
 
 use App\Support\Timezone\TimezoneContext;

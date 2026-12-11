@@ -1,8 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Actions\Trades;
+
+use Fooino\Core\Facades\Math;
 
 use App\Domain\Contracts\RiskCalculator;
 use App\Domain\Data\ExitInput;
@@ -11,7 +11,6 @@ use App\Domain\Data\RiskInput;
 use App\Domain\Exceptions\InvalidRiskException;
 use App\Domain\Services\PlannedRewardRiskCalculator;
 use App\Domain\Services\TradeResultCalculator;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\TradeStatus;
 use App\Models\Trade;
 use Carbon\CarbonImmutable;
@@ -82,7 +81,7 @@ final readonly class RecalculateTradeResultAction
                 'risk_amount'        => $risk?->riskAmount,
                 'risk_percent'       => $risk?->riskPercent,
                 'planned_rr'         => $plannedRewardRisk,
-                'exited_lots'        => Decimal::zero(),
+                'exited_lots'        => '0',
                 'gross_pnl'          => null,
                 'net_pnl'            => null,
                 'r_multiple'         => null,
@@ -100,7 +99,7 @@ final readonly class RecalculateTradeResultAction
                         commission: $trade->commission,
                         swap: $trade->swap,
                     ),
-                    initialRiskAmount: $risk === null ? Decimal::zero() : $risk->riskAmount,
+                    initialRiskAmount: $risk === null ? '0' : $risk->riskAmount,
                     initialStopLoss: $trade->initial_stop_loss ?? $trade->entry_price,
                     maePrice: $trade->mae_price,
                     mfePrice: $trade->mfe_price,
@@ -111,14 +110,15 @@ final readonly class RecalculateTradeResultAction
                 $attributes['net_pnl'] = $result->pnl->netPnl;
                 $attributes['r_multiple'] = $result->rMultiple;
 
-                if ($trade->balance_at_entry !== null && $trade->balance_at_entry->isPositive()) {
-                    $attributes['pnl_percent'] = $result->pnl->netPnl
-                        ->divide($trade->balance_at_entry)
-                        ->multiply(Decimal::from(100));
+                if ($trade->balance_at_entry !== null && Math::greaterThan($trade->balance_at_entry, 0)) {
+                    $attributes['pnl_percent'] = trimTrailingZeros(divide(
+                        multiply($result->pnl->netPnl, 100),
+                        $trade->balance_at_entry,
+                    ));
                 }
                 $attributes['average_exit_price'] = $result->pnl->averageExitPrice;
 
-                $isFullyExited = $result->pnl->exitedLots->greaterThanOrEqual($trade->lot_size);
+                $isFullyExited = Math::greaterThanOrEqual($result->pnl->exitedLots, $trade->lot_size);
                 $closedAt = $trade->exits->max(static fn($exit): CarbonImmutable => $exit->exited_at);
 
                 if ($isFullyExited && !$trade->status->isUnfilled()) {

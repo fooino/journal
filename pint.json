@@ -21,6 +21,6 @@
         "ordered_imports": false,
         "single_line_empty_body": true,
         "trailing_comma_in_multiline": false,
-        "declare_strict_types": true
+        "declare_strict_types": false
     }
 }

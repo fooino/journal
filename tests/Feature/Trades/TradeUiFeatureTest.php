@@ -1,10 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Actions\Trades\CreateTradeAction;
 use App\Domain\Data\TradeData;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\Direction;
 use App\Enums\OrderType;
 use App\Enums\TradeStatus;
@@ -64,9 +61,9 @@ it('the form logs an open trade with a live risk calculation', function (): void
 
     $trade = Trade::query()->firstOrFail();
 
-    expect($trade->entry_price->value())->toBe('4020')
-        ->and($trade->risk_amount?->value())->toBe('50')
-        ->and($trade->risk_percent?->value())->toBe('0.5')
+    expect(number($trade->entry_price))->toBe('4020')
+        ->and(number((string) $trade->risk_amount))->toBe('50')
+        ->and(number((string) $trade->risk_percent))->toBe('0.5')
         ->and($trade->opened_at?->format('Y-m-d H:i:s'))->toBe('2026-11-29 10:37:00');
 });
 
@@ -92,8 +89,8 @@ it('the form logs a closed backfill with its first exit', function (): void {
     $trade = Trade::query()->firstOrFail();
 
     expect($trade->isClosed())->toBeTrue()
-        ->and($trade->net_pnl?->value())->toBe('100')
-        ->and($trade->r_multiple?->value())->toBe('2')
+        ->and(number((string) $trade->net_pnl))->toBe('100')
+        ->and(number((string) $trade->r_multiple))->toBe('2')
         ->and($trade->exits)->toHaveCount(1);
 });
 
@@ -127,13 +124,13 @@ it('the trade page records a partial exit and a stop move', function (): void {
             orderType: OrderType::Market,
             status: TradeStatus::Open,
             openedAt: CarbonImmutable::parse('2026-11-29 10:37:00', 'UTC'),
-            entryPrice: Decimal::from('4020'),
-            initialStopLoss: Decimal::from('4010'),
-            initialTakeProfit: Decimal::from('4040'),
-            lotSize: Decimal::from('0.05'),
-            conversionRate: Decimal::from('1'),
-            commission: Decimal::from('0'),
-            swap: Decimal::from('0'),
+            entryPrice: '4020',
+            initialStopLoss: '4010',
+            initialTakeProfit: '4040',
+            lotSize: '0.05',
+            conversionRate: '1',
+            commission: '0',
+            swap: '0',
             maePrice: null,
             mfePrice: null,
             notes: null,
@@ -159,7 +156,7 @@ it('the trade page records a partial exit and a stop move', function (): void {
     $trade = $trade->fresh();
 
     expect($trade->exits)->toHaveCount(1)
-        ->and($trade->current_stop_loss?->value())->toBe('4020')
+        ->and(number((string) $trade->current_stop_loss))->toBe('4020')
         ->and($trade->became_risk_free_at)->not->toBeNull();
 });
 

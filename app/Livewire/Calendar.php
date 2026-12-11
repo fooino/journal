@@ -1,10 +1,9 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire;
 
-use App\Domain\ValueObjects\Decimal;
+use Fooino\Core\Facades\Math;
+
 use App\Enums\TradeStatus;
 use App\Models\DailyNote;
 use App\Models\Trade;
@@ -185,8 +184,8 @@ final class Calendar extends Component
             ->keyBy(static fn(DailyNote $note): string => $note->note_date->toDateString());
 
         $days = [];
-        $monthlyNet = Decimal::zero();
-        $monthlyR = Decimal::zero();
+        $monthlyNet = '0';
+        $monthlyR = '0';
         $monthlyPositions = 0;
         $monthlyCloses = 0;
         $greenDays = 0;
@@ -203,21 +202,21 @@ final class Calendar extends Component
             $isInMonth = $date->month === $monthStart->month && $date->year === $monthStart->year;
 
             if ($isInMonth) {
-                $monthlyNet = $monthlyNet->add($net);
-                $monthlyR = $monthlyR->add($r);
+                $monthlyNet = sum($monthlyNet, $net);
+                $monthlyR = sum($monthlyR, $r);
                 $monthlyPositions += $openGroup->count();
                 $monthlyCloses += $closedGroup->count();
 
-                if ($net->isPositive()) {
+                if (Math::greaterThan($net, 0)) {
                     $greenDays++;
 
-                    if ($bestDay === null || $net->greaterThan($bestDay['net'])) {
+                    if ($bestDay === null || Math::greaterThan($net, $bestDay['net'])) {
                         $bestDay = ['date' => $key, 'net' => $net];
                     }
-                } elseif ($net->isNegative()) {
+                } elseif (Math::lessThan($net, 0)) {
                     $redDays++;
 
-                    if ($worstDay === null || $net->lessThan($worstDay['net'])) {
+                    if ($worstDay === null || Math::lessThan($net, $worstDay['net'])) {
                         $worstDay = ['date' => $key, 'net' => $net];
                     }
                 }
@@ -282,12 +281,12 @@ final class Calendar extends Component
      *
      * @param  Collection<int, Trade>  $rows
      */
-    private function sumNet(Collection $rows): Decimal
+    private function sumNet(Collection $rows): string
     {
-        return $rows->reduce(
-            callback: static fn(Decimal $carry, Trade $trade): Decimal => $carry->add($trade->net_pnl ?? Decimal::zero()),
-            initial: Decimal::zero(),
-        );
+        return trimTrailingZeros($rows->reduce(
+            callback: static fn(string $carry, Trade $trade): string => sum($carry, $trade->net_pnl ?? '0'),
+            initial: '0',
+        ));
     }
 
     /**
@@ -295,12 +294,12 @@ final class Calendar extends Component
      *
      * @param  Collection<int, Trade>  $rows
      */
-    private function sumR(Collection $rows): Decimal
+    private function sumR(Collection $rows): string
     {
-        return $rows->reduce(
-            callback: static fn(Decimal $carry, Trade $trade): Decimal => $carry->add($trade->r_multiple ?? Decimal::zero()),
-            initial: Decimal::zero(),
-        );
+        return trimTrailingZeros($rows->reduce(
+            callback: static fn(string $carry, Trade $trade): string => sum($carry, $trade->r_multiple ?? '0'),
+            initial: '0',
+        ));
     }
 
     /**

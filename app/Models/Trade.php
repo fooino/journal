@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Models;
 
-use App\Casts\AsDecimal;
-use App\Domain\ValueObjects\Decimal;
+use Fooino\Core\Facades\Math;
+
 use App\Enums\AdjustmentType;
 use App\Enums\Direction;
 use App\Enums\OrderType;
@@ -68,27 +66,27 @@ final class Trade extends Model
             'opened_at'           => 'datetime',
             'closed_at'           => 'datetime',
             'became_risk_free_at' => 'datetime',
-            'entry_price'         => AsDecimal::class,
-            'initial_stop_loss'   => AsDecimal::class,
-            'initial_take_profit' => AsDecimal::class,
-            'current_stop_loss'   => AsDecimal::class,
-            'current_take_profit' => AsDecimal::class,
-            'lot_size'            => AsDecimal::class,
-            'risk_amount'         => AsDecimal::class,
-            'risk_percent'        => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
-            'balance_at_entry'    => AsDecimal::class,
-            'pnl_percent'         => AsDecimal::class . ':' . Decimal::PERCENT_SCALE,
-            'planned_rr'          => AsDecimal::class,
-            'conversion_rate'     => AsDecimal::class,
-            'commission'          => AsDecimal::class,
-            'swap'                => AsDecimal::class,
-            'gross_pnl'           => AsDecimal::class,
-            'net_pnl'             => AsDecimal::class,
-            'r_multiple'          => AsDecimal::class,
-            'average_exit_price'  => AsDecimal::class,
-            'exited_lots'         => AsDecimal::class,
-            'mae_price'           => AsDecimal::class,
-            'mfe_price'           => AsDecimal::class,
+            'entry_price'         => 'string',
+            'initial_stop_loss'   => 'string',
+            'initial_take_profit' => 'string',
+            'current_stop_loss'   => 'string',
+            'current_take_profit' => 'string',
+            'lot_size'            => 'string',
+            'risk_amount'         => 'string',
+            'risk_percent'        => 'string',
+            'balance_at_entry'    => 'string',
+            'pnl_percent'         => 'string',
+            'planned_rr'          => 'string',
+            'conversion_rate'     => 'string',
+            'commission'          => 'string',
+            'swap'                => 'string',
+            'gross_pnl'           => 'string',
+            'net_pnl'             => 'string',
+            'r_multiple'          => 'string',
+            'average_exit_price'  => 'string',
+            'exited_lots'         => 'string',
+            'mae_price'           => 'string',
+            'mfe_price'           => 'string',
         ];
     }
 
@@ -239,11 +237,11 @@ final class Trade extends Model
     | Custom Functions
     |--------------------------------------------------------------------------
     */
-    public function remainingLots(): Decimal
+    public function remainingLots(): string
     {
-        $remaining = $this->lot_size->subtract($this->exited_lots);
+        $remaining = trimTrailingZeros(subtract($this->lot_size, $this->exited_lots));
 
-        return $remaining->isNegative() ? Decimal::zero() : $remaining;
+        return Math::lessThan($remaining, 0) ? '0' : $remaining;
     }
 
     public function isOpen(): bool
@@ -262,7 +260,11 @@ final class Trade extends Model
             return null;
         }
 
-        return TradeOutcome::fromNetResult(comparison: $this->net_pnl->compare(Decimal::zero()));
+        return TradeOutcome::fromNetResult(comparison: match (true) {
+            Math::greaterThan($this->net_pnl, 0) => 1,
+            Math::lessThan($this->net_pnl, 0)    => -1,
+            default                              => 0,
+        });
     }
 
     protected function openedAtLocal(): Attribute

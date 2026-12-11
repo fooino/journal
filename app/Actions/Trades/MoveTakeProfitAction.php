@@ -1,11 +1,10 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Actions\Trades;
 
+use Fooino\Core\Facades\Math;
+
 use App\Domain\Exceptions\InvalidTradeException;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\AdjustmentType;
 use App\Enums\TradeStatus;
 use App\Models\Trade;
@@ -17,9 +16,9 @@ final readonly class MoveTakeProfitAction
     /**
      * Record a take-profit change while the position is open.
      */
-    public function execute(Trade $trade, CarbonImmutable $occurredAt, Decimal $price, ?string $note = null): Trade
+    public function execute(Trade $trade, CarbonImmutable $occurredAt, string $price, ?string $note = null): Trade
     {
-        if (!$price->isPositive()) {
+        if (!Math::greaterThan($price, 0)) {
             throw InvalidTradeException::field(field: 'take_profit', message: 'Take profit must be greater than zero.');
         }
 

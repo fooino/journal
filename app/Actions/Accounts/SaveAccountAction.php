@@ -1,11 +1,10 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Actions\Accounts;
 
+use Fooino\Core\Facades\Math;
+
 use App\Domain\Data\AccountData;
-use App\Domain\ValueObjects\Decimal;
 use App\Models\Account;
 use Illuminate\Support\Facades\DB;
 
@@ -26,10 +25,10 @@ final readonly class SaveAccountAction
                 'max_drawdown_percent'       => $data->maxDrawdownPercent,
                 'target_percent'             => $data->targetPercent,
                 'max_drawdown_amount'        => $data->maxDrawdownPercent !== null
-                    ? $balance->multiply($data->maxDrawdownPercent)->divide(Decimal::from(100))
+                    ? trimTrailingZeros(divide(multiply($balance, $data->maxDrawdownPercent), 100))
                     : null,
                 'target_amount' => $data->targetPercent !== null
-                    ? $balance->multiply($data->targetPercent)->divide(Decimal::from(100))
+                    ? trimTrailingZeros(divide(multiply($balance, $data->targetPercent), 100))
                     : null,
                 'daily_max_drawdown_amount' => null,
                 'daily_start_balance'       => null,
@@ -43,8 +42,11 @@ final readonly class SaveAccountAction
                 return Account::query()->create($attributes);
             }
 
-            if (!$account->balance->equals($balance)) {
-                $attributes['current_balance'] = $account->current_balance->add($balance->subtract($account->balance));
+            if (!Math::equal($account->balance, $balance)) {
+                $attributes['current_balance'] = trimTrailingZeros(sum(
+                    $account->current_balance,
+                    subtract($balance, $account->balance),
+                ));
             }
 
             $account->update($attributes);

@@ -1,3 +1,7 @@
+@php
+    $fmt = static fn (?string $value, int $precision = 2): string => $value === null ? '—' : number_format((float) $value, $precision);
+@endphp
+
 @if ($summary->totalTrades < 20)
     <x-ui.alert variant="warning">
         This view is based on {{ $summary->totalTrades }} closed {{ Illuminate\Support\Str::plural('trade', $summary->totalTrades) }}. Treat the percentages as a hypothesis until the sample grows to roughly 20–30 trades.
@@ -5,14 +9,14 @@
 @endif
 
 <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-    <x-ui.stat label="Net P&L" :value="$summary->currency.' '.$summary->netPnl->format(precision: 2)" :hint="$summary->wins.'W · '.$summary->losses.'L · '.$summary->breakevens.'BE'" :tone="$pnlTone" icon="chart" />
-    <x-ui.stat label="Win rate" :value="$summary->winRate->format(precision: 2).'%'" :hint="$summary->totalTrades.' closed trades'" icon="target" />
-    <x-ui.stat label="Average R" :value="$summary->avgR ? ($summary->avgR->isPositive() ? '+' : '').$summary->avgR->format(precision: 2).'R' : '—'" :hint="'Expectancy '.$summary->expectancy->format(precision: 2)" :tone="$summary->avgR?->isPositive() ? 'positive' : ($summary->avgR?->isNegative() ? 'negative' : 'neutral')" icon="layers" />
-    <x-ui.stat label="Profit factor" :value="$summary->profitFactor?->format(precision: 2) ?? '∞'" :hint="'Payoff '.($summary->payoffRatio?->format(precision: 2) ?? '—')" icon="shield" />
-    <x-ui.stat label="Max drawdown" :value="$summary->maxDrawdown->format(precision: 2)" :hint="$summary->maxDrawdownPercent->format(precision: 2).'% of peak'" tone="negative" icon="arrow-down-right" />
-    <x-ui.stat label="Ending balance" :value="$summary->currency.' '.$summary->endingBalance->format(precision: 2)" :hint="'From '.$summary->startingBalance->format(precision: 2)" icon="wallet" />
+    <x-ui.stat label="Net P&L" :value="$summary->currency.' '.$fmt($summary->netPnl)" :hint="$summary->wins.'W · '.$summary->losses.'L · '.$summary->breakevens.'BE'" :tone="$pnlTone" icon="chart" />
+    <x-ui.stat label="Win rate" :value="$fmt($summary->winRate).'%'" :hint="$summary->totalTrades.' closed trades'" icon="target" />
+    <x-ui.stat label="Average R" :value="$summary->avgR !== null ? (greaterThan($summary->avgR, 0) ? '+' : '').$fmt($summary->avgR).'R' : '—'" :hint="'Expectancy '.$fmt($summary->expectancy)" :tone="$summary->avgR !== null && greaterThan($summary->avgR, 0) ? 'positive' : ($summary->avgR !== null && lessThan($summary->avgR, 0) ? 'negative' : 'neutral')" icon="layers" />
+    <x-ui.stat label="Profit factor" :value="$summary->profitFactor !== null ? $fmt($summary->profitFactor) : '∞'" :hint="'Payoff '.($fmt($summary->payoffRatio))" icon="shield" />
+    <x-ui.stat label="Max drawdown" :value="$fmt($summary->maxDrawdown)" :hint="$fmt($summary->maxDrawdownPercent).'% of peak'" tone="negative" icon="arrow-down-right" />
+    <x-ui.stat label="Ending balance" :value="$summary->currency.' '.$fmt($summary->endingBalance)" :hint="'From '.$fmt($summary->startingBalance)" icon="wallet" />
     <x-ui.stat label="Average hold" :value="$summary->avgHoldSeconds ? intdiv($summary->avgHoldSeconds, 3600).'h '.intdiv($summary->avgHoldSeconds % 3600, 60).'m' : '—'" hint="Across closed trades" icon="clock" />
-    <x-ui.stat label="Avg MAE / MFE" :value="($summary->avgMaeR?->format(precision: 2) ?? '—').' / '.($summary->avgMfeR?->format(precision: 2) ?? '—').'R'" hint="Chart excursion in risk" icon="camera" />
+    <x-ui.stat label="Avg MAE / MFE" :value="($fmt($summary->avgMaeR)).' / '.($fmt($summary->avgMfeR)).'R'" hint="Chart excursion in risk" icon="camera" />
 </div>
 
 <section class="border border-line bg-surface">
@@ -42,8 +46,8 @@
                 @foreach ($baseline->metrics as $metric)
                     @php
                         $delta = $metric->deltaPercent;
-                        $isImprovement = $delta !== null && ($metric->higherIsBetter ? $delta->isPositive() : $delta->isNegative());
-                        $isRegression = $delta !== null && ($metric->higherIsBetter ? $delta->isNegative() : $delta->isPositive());
+                        $isImprovement = $delta !== null && ($metric->higherIsBetter ? greaterThan($delta, 0) : lessThan($delta, 0));
+                        $isRegression = $delta !== null && ($metric->higherIsBetter ? lessThan($delta, 0) : greaterThan($delta, 0));
                     @endphp
                     <tr>
                         <td class="px-5 py-2.5 text-muted">{{ $metric->label }}</td>
@@ -53,7 +57,7 @@
                             @if ($delta === null)
                                 —
                             @else
-                                {{ $delta->isPositive() ? '+' : '' }}{{ $delta->format(precision: 1) }}%
+                                {{ greaterThan($delta, 0) ? '+' : '' }}{{ $fmt($delta, 1) }}%
                             @endif
                         </td>
                     </tr>
@@ -71,10 +75,10 @@
                 <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">{{ $selectedAccount->name }} · current balance vs limits</h2>
             </div>
             <div class="flex flex-wrap gap-3 text-right text-[10px]">
-                <div><p class="text-muted">Current</p><p class="tabular text-ink">USD {{ $selectedAccount->current_balance->format(precision: 2) }}</p></div>
-                <div><p class="text-muted">Max floor</p><p class="tabular text-negative">{{ $selectedAccount->maxDrawdownFloor()?->format(precision: 2) ?? '—' }}</p></div>
-                <div><p class="text-muted">Daily floor</p><p class="tabular text-warning">{{ $selectedAccount->dailyDrawdownFloor()?->format(precision: 2) ?? '—' }}</p></div>
-                <div><p class="text-muted">Target</p><p class="tabular text-positive">{{ $selectedAccount->targetLevel()?->format(precision: 2) ?? '—' }}</p></div>
+                <div><p class="text-muted">Current</p><p class="tabular text-ink">USD {{ $fmt($selectedAccount->current_balance) }}</p></div>
+                <div><p class="text-muted">Max floor</p><p class="tabular text-negative">{{ $fmt($selectedAccount->maxDrawdownFloor()) }}</p></div>
+                <div><p class="text-muted">Daily floor</p><p class="tabular text-warning">{{ $fmt($selectedAccount->dailyDrawdownFloor()) }}</p></div>
+                <div><p class="text-muted">Target</p><p class="tabular text-positive">{{ $fmt($selectedAccount->targetLevel()) }}</p></div>
             </div>
         </div>
         <div class="h-[300px] p-4">

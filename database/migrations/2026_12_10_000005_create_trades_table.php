@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Enums\Direction;
 use App\Enums\OrderType;
 use App\Enums\TradeSource;

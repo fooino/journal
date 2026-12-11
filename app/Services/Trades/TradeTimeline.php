@@ -1,11 +1,10 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\Trades;
 
+use Fooino\Core\Facades\Math;
+
 use App\Domain\Data\TimelineEvent;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\TradeStatus;
 use App\Models\Trade;
 
@@ -26,8 +25,8 @@ final readonly class TradeTimeline
                 title: 'Position opened',
                 occurredAt: $trade->opened_at,
                 detail: sprintf('%s · %s', $trade->direction->label(), $trade->order_type->label()),
-                price: $trade->entry_price->value(),
-                lots: $trade->lot_size->value(),
+                price: $trade->entry_price,
+                lots: $trade->lot_size,
             );
         }
 
@@ -38,8 +37,8 @@ final readonly class TradeTimeline
                 occurredAt: $adjustment->occurred_at,
                 detail: $adjustment->from_price === null
                     ? null
-                    : $adjustment->from_price->formatTrimmed(precision: 6) . ' → ' . $adjustment->to_price->formatTrimmed(precision: 6),
-                price: $adjustment->to_price->value(),
+                    : trimTrailingZeros($adjustment->from_price) . ' → ' . trimTrailingZeros($adjustment->to_price),
+                price: $adjustment->to_price,
                 note: $adjustment->note,
             );
         }
@@ -54,19 +53,19 @@ final readonly class TradeTimeline
             );
         }
 
-        $cumulativeLots = Decimal::zero();
+        $cumulativeLots = '0';
 
         foreach ($trade->exits as $exit) {
-            $cumulativeLots = $cumulativeLots->add($exit->lot_size);
-            $isFullExit = $cumulativeLots->greaterThanOrEqual($trade->lot_size);
+            $cumulativeLots = sum($cumulativeLots, $exit->lot_size);
+            $isFullExit = Math::greaterThanOrEqual($cumulativeLots, $trade->lot_size);
 
             $events[] = new TimelineEvent(
                 type: 'exit',
                 title: $isFullExit ? 'Position closed' : 'Partial exit',
                 occurredAt: $exit->exited_at,
-                detail: sprintf('%s lots%s', $exit->lot_size->formatTrimmed(precision: 4), $isFullExit ? '' : ' · partial'),
-                price: $exit->price->value(),
-                lots: $exit->lot_size->value(),
+                detail: sprintf('%s lots%s', trimTrailingZeros(number_format((float) $exit->lot_size, 4, '.', '')), $isFullExit ? '' : ' · partial'),
+                price: $exit->price,
+                lots: $exit->lot_size,
                 note: $exit->note,
                 marker: $isFullExit,
             );

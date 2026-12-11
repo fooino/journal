@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Http\Middleware\ResolveTimezone;
 use App\Support\Timezone\LocalDateTime;
 use App\Support\Timezone\TimezoneContext;

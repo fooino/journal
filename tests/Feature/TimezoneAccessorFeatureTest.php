@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 use App\Models\Trade;
 use App\Support\Timezone\TimezoneContext;
 

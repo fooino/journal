@@ -1,13 +1,9 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Accounts;
 
 use App\Actions\Accounts\SaveAccountAction;
 use App\Domain\Data\AccountData;
-use App\Domain\Exceptions\InvalidDecimalException;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\AccountType;
 use App\Models\Account;
 use App\Support\Accounts\SelectedAccount;
@@ -49,10 +45,10 @@ final class Form extends Component
         $this->firmName = $account->firm_name ?? '';
         $this->clientId = $account->client_id ?? '';
         $this->type = $account->type->value;
-        $this->balance = $account->balance->value();
-        $this->dailyMaxDrawdownPercent = $account->daily_max_drawdown_percent?->value() ?? '';
-        $this->maxDrawdownPercent = $account->max_drawdown_percent?->value() ?? '';
-        $this->targetPercent = $account->target_percent?->value() ?? '';
+        $this->balance = $account->balance;
+        $this->dailyMaxDrawdownPercent = $account->daily_max_drawdown_percent ?? '';
+        $this->maxDrawdownPercent = $account->max_drawdown_percent ?? '';
+        $this->targetPercent = $account->target_percent ?? '';
     }
 
     public function save(SaveAccountAction $saveAccount): void
@@ -72,11 +68,11 @@ final class Form extends Component
         $validated = $this->validate($rules);
 
         try {
-            $balance = Decimal::from($validated['balance']);
+            $balance = trimTrailingZeros($this->balance);
             $daily = $this->decimalOrNull($this->dailyMaxDrawdownPercent);
             $max = $this->decimalOrNull($this->maxDrawdownPercent);
             $target = $this->decimalOrNull($this->targetPercent);
-        } catch (InvalidDecimalException) {
+        } catch (Throwable) {
             $this->addError(name: 'balance', message: 'Enter valid numeric values.');
 
             return;
@@ -120,10 +116,10 @@ final class Form extends Component
         ])->title($this->accountId === null ? 'New account' : 'Edit account');
     }
 
-    private function decimalOrNull(string $value): ?Decimal
+    private function decimalOrNull(string $value): ?string
     {
         try {
-            return $value === '' ? null : Decimal::from($value);
+            return $value === '' ? null : trimTrailingZeros($value);
         } catch (Throwable) {
             return null;
         }

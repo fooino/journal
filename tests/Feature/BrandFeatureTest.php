@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 it('the login page carries the Taursa brand and slogan', function (): void {
     $this->get('/login')
         ->assertOk()

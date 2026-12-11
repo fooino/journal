@@ -1,8 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\Analytics;
+
+use Fooino\Core\Facades\Math;
 
 use App\Domain\Data\BreakdownRow;
 use App\Domain\Data\ClosedTradeRow;
@@ -13,7 +13,6 @@ use App\Domain\Data\ExitEfficiencyReport;
 use App\Domain\Data\MonteCarloBand;
 use App\Domain\Data\MonteCarloReport;
 use App\Domain\Data\PerformanceReport;
-use App\Domain\ValueObjects\Decimal;
 
 final readonly class ChartData
 {
@@ -30,7 +29,7 @@ final readonly class ChartData
                 'labels'   => array_map(static fn(EquityPoint $point): string => $point->label, $report->equityCurve),
                 'datasets' => [[
                     'label'                => 'Equity',
-                    'data'                 => array_map(static fn(EquityPoint $point): float => $point->equity->toFloat(), $report->equityCurve),
+                    'data'                 => array_map(static fn(EquityPoint $point): float => (float) $point->equity, $report->equityCurve),
                     'borderColor'          => '#ff6b00',
                     'backgroundColor'      => 'rgba(255, 107, 0, 0.10)',
                     'pointBackgroundColor' => '#ff6b00',
@@ -54,9 +53,9 @@ final readonly class ChartData
     public function accountGuardrails(PerformanceReport $report, \App\Models\Account $account): array
     {
         $labels = array_map(static fn(EquityPoint $point): string => $point->label, $report->equityCurve);
-        $equity = array_map(static fn(EquityPoint $point): float => $point->equity->toFloat(), $report->equityCurve);
+        $equity = array_map(static fn(EquityPoint $point): float => (float) $point->equity, $report->equityCurve);
         $labels[] = 'Current';
-        $equity[] = $account->current_balance->toFloat();
+        $equity[] = (float) $account->current_balance;
 
         $datasets = [[
             'label'           => 'Current balance',
@@ -82,7 +81,7 @@ final readonly class ChartData
 
             $datasets[] = [
                 'label'       => $line['label'],
-                'data'        => array_fill(0, count($labels), $line['value']->toFloat()),
+                'data'        => array_fill(0, count($labels), (float) $line['value']),
                 'borderColor' => $line['color'],
                 'borderDash'  => [5, 4],
                 'borderWidth' => 1,
@@ -138,7 +137,7 @@ final readonly class ChartData
     {
         $rows = array_slice($rows, 0, $limit);
         $colors = array_map(
-            static fn(BreakdownRow $row): string => $row->netPnl->isNegative() ? '#ff453a' : '#30d158',
+            static fn(BreakdownRow $row): string => Math::lessThan($row->netPnl, 0) ? '#ff453a' : '#30d158',
             $rows,
         );
 
@@ -148,7 +147,7 @@ final readonly class ChartData
                 'labels'   => array_map(static fn(BreakdownRow $row): string => $row->label, $rows),
                 'datasets' => [[
                     'label'           => 'Net P&L',
-                    'data'            => array_map(static fn(BreakdownRow $row): float => $row->netPnl->toFloat(), $rows),
+                    'data'            => array_map(static fn(BreakdownRow $row): float => (float) $row->netPnl, $rows),
                     'backgroundColor' => $colors,
                     'borderWidth'     => 0,
                     'borderRadius'    => 0,
@@ -168,8 +167,8 @@ final readonly class ChartData
     {
         $points = array_map(
             static fn(ExitEfficiencyPoint $point): array => [
-                'x' => $point->mfeR->toFloat(),
-                'y' => $point->realizedR->toFloat(),
+                'x' => (float) $point->mfeR,
+                'y' => (float) $point->realizedR,
             ],
             $report->points,
         );
@@ -177,7 +176,7 @@ final readonly class ChartData
         $max = 0.0;
 
         foreach ($report->points as $point) {
-            $max = max($max, $point->mfeR->toFloat(), $point->realizedR->toFloat());
+            $max = max($max, (float) $point->mfeR, (float) $point->realizedR);
         }
 
         $max = max(1.0, ceil($max));
@@ -240,16 +239,16 @@ final readonly class ChartData
         $sorted = $rows;
         usort(
             array: $sorted,
-            callback: static fn(ClosedTradeRow $left, ClosedTradeRow $right): int => $right->netPnl->compare($left->netPnl),
+            callback: static fn(ClosedTradeRow $left, ClosedTradeRow $right): int => $right->netPnl <=> $left->netPnl,
         );
         $sorted = array_slice($sorted, 0, 30);
 
-        $net = Decimal::zero();
+        $net = '0';
         $cumulative = [];
 
         foreach ($sorted as $row) {
-            $net = $net->add($row->netPnl);
-            $cumulative[] = $net->toFloat();
+            $net = sum($net, $row->netPnl);
+            $cumulative[] = (float) $net;
         }
 
         return [
@@ -259,8 +258,8 @@ final readonly class ChartData
                 'datasets' => [
                     [
                         'label'           => 'Trade P&L',
-                        'data'            => array_map(static fn(ClosedTradeRow $row): float => $row->netPnl->toFloat(), $sorted),
-                        'backgroundColor' => array_map(static fn(ClosedTradeRow $row): string => $row->netPnl->isNegative() ? '#ff453a' : '#30d158', $sorted),
+                        'data'            => array_map(static fn(ClosedTradeRow $row): float => (float) $row->netPnl, $sorted),
+                        'backgroundColor' => array_map(static fn(ClosedTradeRow $row): string => Math::lessThan($row->netPnl, 0) ? '#ff453a' : '#30d158', $sorted),
                         'borderWidth'     => 0,
                         'borderRadius'    => 0,
                     ],
@@ -306,7 +305,7 @@ final readonly class ChartData
                 'datasets' => [
                     [
                         'label'           => '95th percentile',
-                        'data'            => array_map(static fn(MonteCarloBand $band): float => $band->p95->toFloat(), $report->bands),
+                        'data'            => array_map(static fn(MonteCarloBand $band): float => (float) $band->p95, $report->bands),
                         'borderColor'     => 'rgba(48, 209, 88, 0.7)',
                         'backgroundColor' => 'rgba(48, 209, 88, 0.05)',
                         'borderWidth'     => 1,
@@ -315,7 +314,7 @@ final readonly class ChartData
                     ],
                     [
                         'label'           => 'Median',
-                        'data'            => array_map(static fn(MonteCarloBand $band): float => $band->p50->toFloat(), $report->bands),
+                        'data'            => array_map(static fn(MonteCarloBand $band): float => (float) $band->p50, $report->bands),
                         'borderColor'     => '#ff6b00',
                         'backgroundColor' => 'transparent',
                         'borderWidth'     => 2,
@@ -323,7 +322,7 @@ final readonly class ChartData
                     ],
                     [
                         'label'           => '5th percentile',
-                        'data'            => array_map(static fn(MonteCarloBand $band): float => $band->p5->toFloat(), $report->bands),
+                        'data'            => array_map(static fn(MonteCarloBand $band): float => (float) $band->p5, $report->bands),
                         'borderColor'     => 'rgba(255, 69, 58, 0.7)',
                         'backgroundColor' => 'rgba(255, 69, 58, 0.05)',
                         'borderWidth'     => 1,

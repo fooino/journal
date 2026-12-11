@@ -1,14 +1,11 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\Analytics;
 
 use App\Domain\Data\ClosedTradeRow;
 use App\Domain\Data\DistributionBucket;
 use App\Domain\Data\MonteCarloBand;
 use App\Domain\Data\MonteCarloReport;
-use App\Domain\ValueObjects\Decimal;
 
 final readonly class MonteCarloSimulator
 {
@@ -25,9 +22,10 @@ final readonly class MonteCarloSimulator
 
         foreach ($rows as $row) {
             if ($row->rMultiple !== null) {
-                $rValues[] = (int) $row->rMultiple
-                    ->multiply(Decimal::from(self::SCALE))
-                    ->toStorage(scale: 0);
+                $rValues[] = (int) roundClose(
+                    multiply($row->rMultiple, (string) self::SCALE),
+                    precision: 0,
+                );
             }
         }
 
@@ -147,8 +145,8 @@ final readonly class MonteCarloSimulator
         return $buckets;
     }
 
-    private function fromMicro(int $value): Decimal
+    private function fromMicro(int $value): string
     {
-        return Decimal::from($value)->divide(Decimal::from(self::SCALE));
+        return trimTrailingZeros(divide((string) $value, (string) self::SCALE));
     }
 }
