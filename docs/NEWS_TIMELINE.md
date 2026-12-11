@@ -23,9 +23,9 @@ If you want historical high-impact events, use a paid provider (Finnhub calendar
 
 ## Sync
 
-- `./bin/taursa news:sync` — fetch now.
-- `./bin/taursa news:sync --force` — bypass the 30-minute cache.
-- `./bin/taursa schedule:work` — run the scheduler; the calendar sync is scheduled every 30 minutes.
+- `php artisan news:sync` — fetch now.
+- `php artisan news:sync --force` — bypass the 30-minute cache.
+- `php artisan schedule:work` — run the scheduler; the calendar sync is scheduled every 30 minutes.
 - Opening the timeline also refreshes a stale cache, but it never calls the provider more than once per 30 minutes.
 
 Events are stored in UTC in `economic_events`. Only high-impact events are persisted. The sync action is idempotent by `source + external_id`.

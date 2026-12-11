@@ -7,10 +7,10 @@
 ])
 
 @php
-    $base = 'inline-flex select-none items-center justify-center gap-2 rounded-none border text-sm font-semibold tracking-[-0.01em] transition-all duration-150 disabled:pointer-events-none disabled:opacity-50';
+    $base = 'inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-none border text-sm font-semibold tracking-[-0.01em] transition-all duration-150 disabled:pointer-events-none disabled:opacity-50';
 
     $variants = [
-        'primary' => 'border-brand bg-brand text-black hover:border-brand-bright hover:bg-brand-bright active:translate-y-px glow-brand',
+        'primary' => 'border-brand bg-brand text-white hover:border-brand-bright hover:bg-brand-bright active:translate-y-px glow-brand',
         'secondary' => 'border-line bg-raised text-ink hover:border-line-strong hover:bg-elevated active:translate-y-px',
         'ghost' => 'border-transparent bg-transparent text-muted hover:bg-raised hover:text-ink',
         'danger' => 'border-negative/40 bg-negative/10 text-negative hover:border-negative/70 hover:bg-negative/15',

@@ -1,14 +1,11 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\Analytics;
 
 use App\Domain\Data\ClosedTradeRow;
 use App\Domain\Data\DistributionBucket;
 use App\Domain\Data\MonteCarloBand;
 use App\Domain\Data\MonteCarloReport;
-use App\Domain\ValueObjects\Decimal;
 
 final readonly class MonteCarloSimulator
 {
@@ -19,15 +16,16 @@ final readonly class MonteCarloSimulator
      *
      * @param  list<ClosedTradeRow>  $rows
      */
-    public function simulate(array $rows, int $paths = 400, ?int $horizon = null, ?int $seed = null): MonteCarloReport
+    public function simulate(array $rows, int $paths = 400, int|null $horizon = null, int|null $seed = null): MonteCarloReport
     {
         $rValues = [];
 
         foreach ($rows as $row) {
             if ($row->rMultiple !== null) {
-                $rValues[] = (int) $row->rMultiple
-                    ->multiply(Decimal::from(self::SCALE))
-                    ->toStorage(scale: 0);
+                $rValues[] = (int) roundClose(
+                    multiply($row->rMultiple, (string) self::SCALE),
+                    precision: 0,
+                );
             }
         }
 
@@ -129,10 +127,10 @@ final readonly class MonteCarloSimulator
         foreach ($values as $value) {
             $index = match (true) {
                 $value < -10 * self::SCALE => 0,
-                $value < 0 => 1,
-                $value < 10 * self::SCALE => 2,
-                $value < 20 * self::SCALE => 3,
-                default => 4,
+                $value < 0                 => 1,
+                $value < 10 * self::SCALE  => 2,
+                $value < 20 * self::SCALE  => 3,
+                default                    => 4,
             };
 
             $counts[$index]++;
@@ -147,8 +145,8 @@ final readonly class MonteCarloSimulator
         return $buckets;
     }
 
-    private function fromMicro(int $value): Decimal
+    private function fromMicro(int $value): string
     {
-        return Decimal::from($value)->divide(Decimal::from(self::SCALE));
+        return divide((string) $value, (string) self::SCALE);
     }
 }

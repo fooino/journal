@@ -57,7 +57,7 @@
 
     <div class="mt-7 flex items-start gap-3 border border-line bg-surface/60 p-4">
         <x-ui.icon name="shield" class="mt-0.5 size-4 shrink-0 text-brand" />
-        <p class="text-[11px] leading-5 text-faint">
+        <p class="text-[11px] leading-5 text-muted">
             Single-user local access. There is no registration, password reset or external account connected to Taursa.
         </p>
     </div>

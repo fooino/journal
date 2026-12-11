@@ -9,62 +9,77 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        @foreach ($symbols as $symbol)
-            <article class="group border border-line bg-surface p-5 {{ $symbol->is_active ? '' : 'opacity-55' }}">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex min-w-0 items-center gap-3">
-                        @if ($symbol->logoUrl())
-                            <img src="{{ $symbol->logoUrl() }}" alt="" class="size-10 border border-line bg-canvas object-contain p-1" loading="lazy" />
-                        @else
-                            <span class="flex size-10 items-center justify-center border border-brand/25 bg-brand/10 text-[11px] font-bold tracking-[0.04em] text-brand">
-                                {{ Illuminate\Support\Str::upper(Illuminate\Support\Str::substr($symbol->name, 0, 2)) }}
-                            </span>
-                        @endif
-
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="truncate text-base font-semibold tracking-[-0.02em] text-ink">{{ $symbol->name }}</h2>
-                                @unless ($symbol->is_active)
-                                    <x-ui.badge variant="muted">Inactive</x-ui.badge>
-                                @endunless
-                            </div>
-                            <p class="mt-1 truncate text-[11px] text-faint">{{ $symbol->display_name ?: $symbol->type->label() }}</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-1">
-                        <button type="button" wire:click="edit({{ $symbol->id }})" class="p-2 text-faint transition-colors hover:text-ink" aria-label="Edit symbol">
-                            <x-ui.icon name="pencil" class="size-4" />
-                        </button>
-                        <button type="button" wire:click="toggleActive({{ $symbol->id }})" class="p-2 text-faint transition-colors hover:text-ink" aria-label="Toggle symbol">
-                            <x-ui.icon :name="$symbol->is_active ? 'x' : 'check'" class="size-4" />
-                        </button>
-                    </div>
-                </div>
-
-                <div class="mt-5 flex flex-wrap items-center gap-2">
-                    <x-ui.badge variant="neutral">{{ $symbol->type->label() }}</x-ui.badge>
-                    <span class="text-[11px] text-faint">{{ $symbol->base_currency }} / {{ $symbol->quote_currency }}</span>
-                </div>
-
-                <dl class="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
-                    <div>
-                        <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-faint">Contract size</dt>
-                        <dd class="tabular mt-1 text-sm text-ink">{{ $symbol->contract_size->formatTrimmed(precision: 4) }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-faint">Point</dt>
-                        <dd class="tabular mt-1 text-sm text-muted">{{ $symbol->point_size?->formatTrimmed(precision: 6) ?? '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-[9px] font-semibold uppercase tracking-[0.14em] text-faint">Trades</dt>
-                        <dd class="tabular mt-1 text-sm text-muted">{{ $symbol->trades_count }}</dd>
-                    </div>
-                </dl>
-            </article>
-        @endforeach
-    </div>
+    <section class="border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[860px] border-collapse text-left">
+                <thead>
+                    <tr class="border-b border-line text-[9px] uppercase tracking-[0.14em] text-muted">
+                        <th class="w-8 px-3 py-3"></th>
+                        <th class="px-3 py-3 font-medium">Symbol</th>
+                        <th class="px-3 py-3 font-medium">Type</th>
+                        <th class="px-3 py-3 text-right font-medium">Contract</th>
+                        <th class="px-3 py-3 text-right font-medium">Point</th>
+                        <th class="px-3 py-3 text-right font-medium">Trades</th>
+                        <th class="px-3 py-3 font-medium">Status</th>
+                        <th class="px-4 py-3 text-right font-medium">Order</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line" x-data="{ dragging: null }">
+                    @foreach ($symbols as $index => $symbol)
+                        <tr
+                            wire:key="symbol-{{ $symbol->id }}"
+                            class="group text-[12px] transition-colors hover:bg-raised/60"
+                            draggable="true"
+                            @dragstart="dragging = {{ $symbol->id }}"
+                            @dragend="dragging = null"
+                            @dragover.prevent
+                            @drop.prevent="if (dragging && dragging !== {{ $symbol->id }}) $wire.moveBefore(dragging, {{ $symbol->id }})"
+                        >
+                            <td class="cursor-grab px-3 py-3 text-muted active:cursor-grabbing" title="Drag to reorder">
+                                <x-ui.icon name="grip-vertical" class="size-4" />
+                            </td>
+                            <td class="px-3 py-3">
+                                <div class="flex items-center gap-2.5">
+                                    @if ($symbol->imageUrl())
+                                        <img src="{{ $symbol->imageUrl() }}" alt="" class="size-7 border border-line bg-canvas object-contain p-0.5" loading="lazy" />
+                                    @else
+                                        <span class="flex size-7 items-center justify-center border border-brand/25 bg-brand/10 text-[9px] font-bold text-brand">{{ Illuminate\Support\Str::upper(Illuminate\Support\Str::substr($symbol->name, 0, 2)) }}</span>
+                                    @endif
+                                    <div>
+                                        <p class="font-semibold text-ink">{{ $symbol->name }}</p>
+                                        <p class="text-[10px] text-muted">{{ $symbol->display_name ?: $symbol->type->label() }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-3 py-3"><x-ui.badge variant="neutral">{{ $symbol->type->label() }}</x-ui.badge></td>
+                            <td class="tabular px-3 py-3 text-right text-ink">{{ $symbol->contract_size_prettified }}</td>
+                            <td class="tabular px-3 py-3 text-right text-muted">{{ $symbol->point_size_prettified }}</td>
+                            <td class="tabular px-3 py-3 text-right text-muted">{{ numberFormat($symbol->trades_count) }}</td>
+                            <td class="px-3 py-3">
+                                <x-ui.badge :variant="$symbol->is_active ? 'positive' : 'negative'">{{ $symbol->is_active ? 'Active' : 'Inactive' }}</x-ui.badge>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center justify-end gap-1">
+                                    <button type="button" wire:click="moveUp({{ $symbol->id }})" @disabled($index === 0) class="cursor-pointer p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move up" title="Move up">
+                                        <x-ui.icon name="chevron-up" class="size-4" />
+                                    </button>
+                                    <button type="button" wire:click="moveDown({{ $symbol->id }})" @disabled($index === $symbols->count() - 1) class="cursor-pointer p-1.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-25" aria-label="Move down" title="Move down">
+                                        <x-ui.icon name="chevron-down" class="size-4" />
+                                    </button>
+                                    <button type="button" wire:click="edit({{ $symbol->id }})" class="cursor-pointer p-1.5 text-muted hover:text-ink" aria-label="Edit symbol" title="Edit symbol">
+                                        <x-ui.icon name="pencil" class="size-4" />
+                                    </button>
+                                    <button type="button" wire:click="toggleActive({{ $symbol->id }})" class="cursor-pointer p-1.5 text-muted hover:text-ink" aria-label="Toggle symbol" title="{{ $symbol->is_active ? 'Deactivate symbol' : 'Activate symbol' }}">
+                                        <x-ui.icon :name="$symbol->is_active ? 'x' : 'check'" class="size-4" />
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
 
     @if ($showForm)
         <div class="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
@@ -76,7 +91,7 @@
                         <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">{{ $editingId ? 'Edit symbol' : 'New symbol' }}</p>
                         <h2 class="mt-1 text-xl font-semibold tracking-[-0.03em] text-ink">Instrument specification</h2>
                     </div>
-                    <button type="button" wire:click="cancel" class="p-2 text-faint hover:text-ink" aria-label="Close">
+                    <button type="button" wire:click="cancel" class="cursor-pointer p-2 text-muted hover:text-ink" aria-label="Close" title="Close">
                         <x-ui.icon name="x" class="size-5" />
                     </button>
                 </div>
@@ -86,7 +101,7 @@
                     <x-ui.input name="displayName" label="Display name" wire:model="displayName" placeholder="Gold / US Dollar" optional />
 
                     <x-ui.select name="type" label="Type" wire:model="type">
-                        @foreach (App\Enums\SymbolType::cases() as $symbolType)
+                        @foreach ($symbolTypes as $symbolType)
                             <option value="{{ $symbolType->value }}">{{ $symbolType->label() }}</option>
                         @endforeach
                     </x-ui.select>
@@ -115,11 +130,13 @@
                         label="Point size"
                         wire:model="pointSize"
                         inputmode="decimal"
-                        hint="Optional display precision."
-                        optional
+                        hint="Required display precision."
+                        required
                     />
 
-                    <div class="space-y-1.5 sm:col-span-2">
+                    <x-ui.input name="icon" label="Icon key" wire:model="icon" placeholder="xauusd" hint="Optional financial-flag-icons key, e.g. eurusd, btcusd, xauusd." optional />
+
+                    <div class="space-y-1.5">
                         <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Logo</span>
                         <div class="flex items-center gap-3">
                             @if ($logo)

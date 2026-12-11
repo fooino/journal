@@ -1,6 +1,7 @@
 import '@fontsource-variable/inter';
 import Chart from 'chart.js/auto';
 import './timeline';
+import 'emoji-picker-element';
 
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
@@ -87,7 +88,7 @@ function showToast({ message = '', variant = 'default', timeout = 3800 } = {}) {
             .replaceAll('&', '&amp;')
             .replaceAll('<', '&lt;')
             .replaceAll('>', '&gt;')}</span>
-        <button type="button" class="text-faint transition-colors hover:text-ink" aria-label="Dismiss">&times;</button>
+        <button type="button" class="text-muted transition-colors hover:text-ink" aria-label="Dismiss">&times;</button>
     `;
 
     const remove = () => {
@@ -107,8 +108,93 @@ document.addEventListener('livewire:init', () => {
     });
 });
 
-window.addEventListener('notify', (event) => {
-    showToast(event.detail);
+
+function formatNumberInput(value, trimFraction = false) {
+    let raw = String(value ?? '').replace(/[,\s]/g, '');
+    if (raw === '') return '';
+
+    const negative = raw.startsWith('-');
+    raw = raw.replace(/^[+-]/, '');
+
+    const hasDecimal = raw.includes('.');
+    const [integerPart, ...fractionParts] = raw.split('.');
+    let integer = integerPart.replace(/\D/g, '') || '0';
+    let fraction = fractionParts.join('').replace(/\D/g, '');
+
+    if (trimFraction) {
+        fraction = fraction.replace(/0+$/, '');
+    }
+
+    integer = integer.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+    const decimal = fraction !== '' || (hasDecimal && !trimFraction) ? `.${fraction}` : '';
+
+    return `${negative ? '-' : ''}${integer}${decimal}`;
+}
+
+function formatNumberInputElement(el, trimFraction = false) {
+    const oldValue = el.value;
+    const caret = el.selectionStart ?? oldValue.length;
+    const beforeCaret = oldValue.slice(0, caret);
+    const digitsBefore = (beforeCaret.match(/\d/g) || []).length;
+    const dotBefore = beforeCaret.includes('.');
+    const formatted = formatNumberInput(oldValue, trimFraction);
+
+    if (formatted === oldValue) return;
+
+    el.value = formatted;
+
+    if (document.activeElement === el) {
+        let digits = 0;
+        let position = 0;
+
+        while (position < formatted.length) {
+            if (/\d/.test(formatted[position])) digits++;
+            position++;
+
+            if (digits >= digitsBefore) {
+                if (dotBefore && formatted[position] === '.') position++;
+                break;
+            }
+        }
+
+        el.setSelectionRange(position, position);
+    }
+}
+
+function formatNumberInputs(root = document) {
+    if (root.matches?.('input[data-number]')) {
+        formatNumberInputElement(root, true);
+    }
+
+    root.querySelectorAll?.('input[data-number]').forEach((el) => formatNumberInputElement(el, true));
+}
+
+document.addEventListener('DOMContentLoaded', () => scheduleNumberFormatting());
+document.addEventListener('livewire:navigated', () => scheduleNumberFormatting());
+
+document.addEventListener('input', (event) => {
+    if (!(event.target instanceof HTMLInputElement) || !event.target.matches('input[data-number]')) return;
+
+    formatNumberInputElement(event.target, false);
+}, true);
+
+document.addEventListener('blur', (event) => {
+    if (!(event.target instanceof HTMLInputElement) || !event.target.matches('input[data-number]')) return;
+
+    formatNumberInputElement(event.target, true);
+}, true);
+
+function scheduleNumberFormatting(root = document) {
+    requestAnimationFrame(() => {
+        formatNumberInputs(root);
+        requestAnimationFrame(() => formatNumberInputs(root));
+    });
+}
+
+document.addEventListener('livewire:init', () => {
+    Livewire.hook('morph.updated', ({ el }) => scheduleNumberFormatting(el));
+    Livewire.hook('morphed', ({ el }) => scheduleNumberFormatting(el));
 });
 
 document.addEventListener('alpine:init', () => {

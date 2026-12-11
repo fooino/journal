@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Tags;
 
 use App\Models\Tag;
@@ -13,23 +11,28 @@ use Livewire\Component;
 #[Title('Tags')]
 final class Index extends Component
 {
-    public string $newTagName = '';
+    public string|null $newTagName = null;
 
-    public ?int $editingId = null;
+    public int|null $editingId = null;
 
-    public string $editingName = '';
+    public string|null $editingName = null;
 
     /**
      * Create a tag from the quick-add field.
      */
     public function createTag(): void
     {
-        $validated = $this->validate([
-            'newTagName' => ['required', 'string', 'max:60', Rule::unique(table: 'tags', column: 'name')],
+        $validated = $this->doValidation([
+            'newTagName' => [
+                'required',
+                'string',
+                'max:60',
+                Rule::unique(table: 'tags', column: 'name'),
+            ],
         ]);
 
-        Tag::query()->create(['name' => trim($validated['newTagName'])]);
-        $this->newTagName = '';
+        Tag::query()->create(['name' => $validated['newTagName']]);
+        $this->newTagName = null;
         $this->dispatch('notify', message: 'Tag created.', variant: 'success');
     }
 
@@ -53,7 +56,7 @@ final class Index extends Component
             return;
         }
 
-        $validated = $this->validate([
+        $validated = $this->doValidation([
             'editingName' => [
                 'required',
                 'string',
@@ -62,7 +65,7 @@ final class Index extends Component
             ],
         ]);
 
-        Tag::query()->findOrFail($this->editingId)->update(['name' => trim($validated['editingName'])]);
+        Tag::query()->findOrFail($this->editingId)->update(['name' => $validated['editingName']]);
         $this->cancelEdit();
         $this->dispatch('notify', message: 'Tag renamed.', variant: 'success');
     }
@@ -73,7 +76,7 @@ final class Index extends Component
     public function cancelEdit(): void
     {
         $this->editingId = null;
-        $this->editingName = '';
+        $this->editingName = null;
         $this->resetValidation();
     }
 
@@ -87,12 +90,24 @@ final class Index extends Component
     }
 
     /**
+     * @param  array<string, mixed>  $rules
+     * @return array<string, mixed>
+     */
+    private function doValidation(array $rules): array
+    {
+        $this->newTagName = $this->newTagName === null ? null : nullIfBlank(value: $this->newTagName);
+        $this->editingName = $this->editingName === null ? null : nullIfBlank(value: $this->editingName);
+
+        return $this->validate($rules);
+    }
+
+    /**
      * Render the tag library with usage counts.
      */
     public function render(): View
     {
         return view(view: 'livewire.tags.index', data: [
-            'tags' => Tag::query()->withCount('trades')->orderBy('name')->get(),
+            'tags' => Tag::query()->withCount('trades')->orderBy(column: 'name')->get(),
         ]);
     }
 }

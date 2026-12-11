@@ -1,10 +1,6 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\Data;
-
-use App\Domain\ValueObjects\Decimal;
 
 /**
  * Resampled outcome distribution from historical R multiples.
@@ -18,8 +14,8 @@ final readonly class MonteCarloReport
     public function __construct(
         public array $bands,
         public array $finalDistribution,
-        public ?Decimal $medianFinalR,
-        public ?Decimal $p95Drawdown,
+        public string|null $medianFinalR,
+        public string|null $p95Drawdown,
         public int $paths,
         public int $horizon,
         public int $sampleSize,

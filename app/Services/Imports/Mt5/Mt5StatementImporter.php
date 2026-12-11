@@ -1,8 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\Imports\Mt5;
+
+use Fooino\Core\Facades\Math;
 
 use App\Actions\Trades\CreateTradeAction;
 use App\Domain\Contracts\StatementParser;
@@ -15,7 +15,6 @@ use App\Domain\Data\Import\PreparedTrade;
 use App\Domain\Data\TradeData;
 use App\Domain\Data\TradeExitInput;
 use App\Domain\Exceptions\InvalidStatementException;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\ImportStatus;
 use App\Enums\OrderType;
 use App\Enums\TradeSource;
@@ -53,14 +52,14 @@ final readonly class Mt5StatementImporter
             includeCancelledOrders: $includeCancelledOrders,
         );
 
-        $duplicates = count(array_filter($prepared->trades, static fn (PreparedTrade $trade): bool => $trade->duplicate));
+        $duplicates = count(array_filter($prepared->trades, static fn(PreparedTrade $trade): bool => $trade->duplicate));
         $importablePositions = count(array_filter(
             array: $prepared->trades,
-            callback: static fn (PreparedTrade $trade): bool => ! $trade->duplicate && ! $trade->isOrder,
+            callback: static fn(PreparedTrade $trade): bool => !$trade->duplicate && !$trade->isOrder,
         ));
         $importableOrders = count(array_filter(
             array: $prepared->trades,
-            callback: static fn (PreparedTrade $trade): bool => ! $trade->duplicate && $trade->isOrder,
+            callback: static fn(PreparedTrade $trade): bool => !$trade->duplicate && $trade->isOrder,
         ));
 
         return new ImportPreview(
@@ -99,22 +98,22 @@ final readonly class Mt5StatementImporter
 
         return DB::transaction(function () use ($prepared, $accountId, $statementTimezone, $originalFilename): ImportResult {
             $batch = ImportBatch::query()->create([
-                'account_id' => $accountId,
-                'source' => TradeSource::Mt5Html,
-                'original_filename' => Str::limit($originalFilename, 250, ''),
-                'status' => ImportStatus::Pending,
+                'account_id'         => $accountId,
+                'source'             => TradeSource::Mt5Html,
+                'original_filename'  => Str::limit($originalFilename, 250, ''),
+                'status'             => ImportStatus::Pending,
                 'statement_timezone' => $statementTimezone,
-                'statement_from' => $prepared->firstOpenedAtUtc,
-                'statement_to' => $prepared->lastClosedAtUtc,
-                'meta' => [
-                    'account_holder' => $prepared->header->accountHolder,
-                    'account_number' => $prepared->header->accountNumber,
-                    'company' => $prepared->header->company,
-                    'currency' => $prepared->header->currency,
-                    'server' => $prepared->header->server,
-                    'account_type' => $prepared->header->accountType,
+                'statement_from'     => $prepared->firstOpenedAtUtc,
+                'statement_to'       => $prepared->lastClosedAtUtc,
+                'meta'               => [
+                    'account_holder'     => $prepared->header->accountHolder,
+                    'account_number'     => $prepared->header->accountNumber,
+                    'company'            => $prepared->header->company,
+                    'currency'           => $prepared->header->currency,
+                    'server'             => $prepared->header->server,
+                    'account_type'       => $prepared->header->accountType,
                     'generated_at_local' => $prepared->header->generatedAtLocal,
-                    'warnings' => $prepared->warnings,
+                    'warnings'           => $prepared->warnings,
                 ],
             ]);
 
@@ -162,13 +161,13 @@ final readonly class Mt5StatementImporter
             $skippedUnresolved = count($prepared->unresolvedSymbols);
 
             $batch->update([
-                'status' => ImportStatus::Completed,
+                'status'         => ImportStatus::Completed,
                 'imported_count' => $imported,
-                'updated_count' => 0,
-                'skipped_count' => $duplicates + $skippedUnresolved + $skippedInvalid,
-                'meta' => [
+                'updated_count'  => 0,
+                'skipped_count'  => $duplicates + $skippedUnresolved + $skippedInvalid,
+                'meta'           => [
                     ...($batch->meta ?? []),
-                    'warnings' => $warnings,
+                    'warnings'        => $warnings,
                     'skipped_invalid' => $skippedInvalid,
                 ],
             ]);
@@ -193,7 +192,7 @@ final readonly class Mt5StatementImporter
         string $statementTimezone,
         bool $includeCancelledOrders,
     ): PreparedImport {
-        if (! FooinoDate::validateTimezone(timezone: $statementTimezone)) {
+        if (!FooinoDate::validateTimezone(timezone: $statementTimezone)) {
             throw new InvalidStatementException(message: 'Choose a valid statement timezone.');
         }
 
@@ -244,7 +243,7 @@ final readonly class Mt5StatementImporter
                     continue;
                 }
 
-                if (! in_array($order->state, ['canceled', 'cancelled', 'expired', 'rejected'], true)) {
+                if (!in_array($order->state, ['canceled', 'cancelled', 'expired', 'rejected'], true)) {
                     continue;
                 }
 
@@ -271,13 +270,13 @@ final readonly class Mt5StatementImporter
         }
 
         $duplicateIds = Trade::query()
-            ->where('source', TradeSource::Mt5Html->value)
-            ->whereIn('external_id', array_map(static fn (PreparedTrade $trade): string => $trade->externalId, $trades))
-            ->pluck('external_id')
+            ->where(column: (new Trade)->qualifyColumn(column: 'source'), value: TradeSource::Mt5Html->value)
+            ->whereIn(column: (new Trade)->qualifyColumn(column: 'external_id'), values: array_map(static fn(PreparedTrade $trade): string => $trade->externalId, $trades))
+            ->pluck((new Trade)->qualifyColumn(column: 'external_id'))
             ->all();
 
         $trades = array_map(
-            callback: static fn (PreparedTrade $trade): PreparedTrade => new PreparedTrade(
+            callback: static fn(PreparedTrade $trade): PreparedTrade => new PreparedTrade(
                 data: $trade->data,
                 exit: $trade->exit,
                 closedAt: $trade->closedAt,
@@ -334,12 +333,12 @@ final readonly class Mt5StatementImporter
      */
     private function preparePosition(
         ParsedPosition $position,
-        ?ParsedOrder $entryOrder,
+        ParsedOrder|null $entryOrder,
         Account $account,
         Symbol $symbol,
         string $timezone,
         array &$warnings,
-    ): ?PreparedTrade {
+    ): PreparedTrade|null {
         $openedAt = $this->toUtc(local: $position->openedAtLocal, timezone: $timezone);
         $closedAt = $this->toUtc(local: $position->closedAtLocal, timezone: $timezone);
 
@@ -373,15 +372,15 @@ final readonly class Mt5StatementImporter
                 initialStopLoss: $initialStopLoss,
                 initialTakeProfit: $initialTakeProfit,
                 lotSize: $position->volume,
-                conversionRate: Decimal::from(1),
-                commission: $position->commission->absolute(),
+                conversionRate: '1',
+                commission: Math::lessThan($position->commission, 0) ? multiply($position->commission, '-1') : $position->commission,
                 swap: $position->swap,
                 maePrice: null,
                 mfePrice: null,
                 notes: null,
                 tagIds: [],
                 source: TradeSource::Mt5Html,
-                externalId: 'position:'.$position->ticket,
+                externalId: 'position:' . $position->ticket,
             ),
             exit: new TradeExitInput(
                 exitedAt: $closedAt,
@@ -392,7 +391,7 @@ final readonly class Mt5StatementImporter
             closedAt: $closedAt,
             currentStopLoss: $position->stopLoss,
             currentTakeProfit: $position->takeProfit,
-            externalId: 'position:'.$position->ticket,
+            externalId: 'position:' . $position->ticket,
             isOrder: false,
             duplicate: false,
         );
@@ -409,7 +408,7 @@ final readonly class Mt5StatementImporter
         Symbol $symbol,
         string $timezone,
         array &$warnings,
-    ): ?PreparedTrade {
+    ): PreparedTrade|null {
         $openedAt = $this->toUtc(local: $order->openedAtLocal, timezone: $timezone);
 
         if ($openedAt === null) {
@@ -444,21 +443,21 @@ final readonly class Mt5StatementImporter
                 initialStopLoss: $order->stopLoss,
                 initialTakeProfit: $order->takeProfit,
                 lotSize: $order->volume,
-                conversionRate: Decimal::from(1),
-                commission: Decimal::zero(),
-                swap: Decimal::zero(),
+                conversionRate: '1',
+                commission: '0',
+                swap: '0',
                 maePrice: null,
                 mfePrice: null,
                 notes: null,
                 tagIds: [],
                 source: TradeSource::Mt5Html,
-                externalId: 'order:'.$order->ticket,
+                externalId: 'order:' . $order->ticket,
             ),
             exit: null,
             closedAt: $closedAt,
             currentStopLoss: $order->stopLoss,
             currentTakeProfit: $order->takeProfit,
-            externalId: 'order:'.$order->ticket,
+            externalId: 'order:' . $order->ticket,
             isOrder: true,
             duplicate: false,
         );
@@ -491,7 +490,7 @@ final readonly class Mt5StatementImporter
     /**
      * Convert a statement wall-clock timestamp into UTC.
      */
-    private function toUtc(string $local, string $timezone): ?CarbonImmutable
+    private function toUtc(string $local, string $timezone): CarbonImmutable|null
     {
         try {
             $parsed = CarbonImmutable::createFromFormat('Y.m.d H:i:s', $local, $timezone);

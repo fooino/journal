@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 return [
 
     /*
@@ -96,6 +94,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Priority Step
+    |--------------------------------------------------------------------------
+    |
+    | New accounts and symbols are placed above existing records by using
+    | max(priority) + this step. Reordering keeps the same spacing.
+    |
+    */
+
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |
@@ -147,7 +156,7 @@ return [
 
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
-        'store' => env('APP_MAINTENANCE_STORE', 'database'),
+        'store'  => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
 ];

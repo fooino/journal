@@ -1,8 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Actions\Trades;
+
+use Fooino\Core\Facades\Math;
 
 use App\Domain\Data\TradeData;
 use App\Domain\Exceptions\InvalidTradeException;
@@ -10,9 +10,9 @@ use App\Domain\Services\SyncTradeEmotions;
 use App\Domain\Services\SyncTradeTags;
 use App\Domain\Services\TradePlanningService;
 use App\Domain\Services\TradePlanValidator;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\TradeStatus;
 use App\Models\Trade;
+use App\Services\Accounts\AccountBalanceService;
 use Illuminate\Support\Facades\DB;
 
 final readonly class UpdateTradeAction
@@ -23,6 +23,7 @@ final readonly class UpdateTradeAction
         private SyncTradeTags $syncTradeTags,
         private SyncTradeEmotions $syncTradeEmotions,
         private RecalculateTradeResultAction $recalculateTradeResult,
+        private AccountBalanceService $balanceService,
     ) {}
 
     /**
@@ -52,20 +53,19 @@ final readonly class UpdateTradeAction
                 return $locked;
             }
 
-            $exitedLots = $locked->exits->reduce(
-                callback: static fn (Decimal $carry, $exit): Decimal => $carry->add($exit->lot_size),
-                initial: Decimal::zero(),
-            );
+            $exitedLots = $locked->exits->isEmpty()
+                ? '0'
+                : sum('0', ...$locked->exits->pluck('lot_size')->all());
 
-            if ($exitedLots->greaterThan($data->lotSize)) {
+            if (Math::greaterThan($exitedLots, $data->lotSize)) {
                 throw InvalidTradeException::field(field: 'lot_size', message: 'Lot size can not be smaller than the already exited lots.');
             }
 
-            if ($data->status->isUnfilled() && ! $exitedLots->isZero()) {
+            if ($data->status->isUnfilled() && !isZero($exitedLots)) {
                 throw InvalidTradeException::field(field: 'status', message: 'A trade with exits can not be marked unfilled.');
             }
 
-            if ($data->status === TradeStatus::Closed && ! $exitedLots->equals($data->lotSize)) {
+            if ($data->status === TradeStatus::Closed && !Math::equal($exitedLots, $data->lotSize)) {
                 throw InvalidTradeException::field(field: 'status', message: 'A closed trade must be fully exited.');
             }
 
@@ -79,29 +79,33 @@ final readonly class UpdateTradeAction
                 lotSize: $data->lotSize,
             );
 
+            if ($locked->balance_at_entry === null || $locked->opened_at?->ne($data->openedAt)) {
+                $locked->balance_at_entry = $this->balanceService->balanceAt(account: $account, at: $data->openedAt);
+            }
+
             $hasStopAdjustments = $locked->stopLossAdjustments()->exists();
             $hasTakeProfitAdjustments = $locked->takeProfitAdjustments()->exists();
 
             $locked->fill([
-                'direction' => $data->direction,
-                'order_type' => $data->orderType,
-                'status' => $data->status,
-                'opened_at' => $data->openedAt,
-                'entry_price' => $data->entryPrice,
-                'initial_stop_loss' => $data->initialStopLoss,
+                'direction'           => $data->direction,
+                'order_type'          => $data->orderType,
+                'status'              => $data->status,
+                'opened_at'           => $data->openedAt,
+                'entry_price'         => $data->entryPrice,
+                'initial_stop_loss'   => $data->initialStopLoss,
                 'initial_take_profit' => $data->initialTakeProfit,
-                'current_stop_loss' => $hasStopAdjustments ? $locked->current_stop_loss : $data->initialStopLoss,
+                'current_stop_loss'   => $hasStopAdjustments ? $locked->current_stop_loss : $data->initialStopLoss,
                 'current_take_profit' => $hasTakeProfitAdjustments ? $locked->current_take_profit : $data->initialTakeProfit,
-                'lot_size' => $data->lotSize,
-                'risk_amount' => $metrics->risk?->riskAmount,
-                'risk_percent' => $metrics->risk?->riskPercent,
-                'planned_rr' => $metrics->plannedRewardRisk,
-                'conversion_rate' => $data->conversionRate,
-                'commission' => $data->commission,
-                'swap' => $data->swap,
-                'mae_price' => $data->maePrice,
-                'mfe_price' => $data->mfePrice,
-                'notes' => $data->notes,
+                'lot_size'            => $data->lotSize,
+                'risk_amount'         => $metrics->risk?->riskAmount,
+                'risk_percent'        => $metrics->risk?->riskPercent,
+                'planned_rr'          => $metrics->plannedRewardRisk,
+                'conversion_rate'     => $data->conversionRate,
+                'commission'          => $data->commission,
+                'swap'                => $data->swap,
+                'mae_price'           => $data->maePrice,
+                'mfe_price'           => $data->mfePrice,
+                'notes'               => $data->notes,
             ]);
 
             $locked->save();
@@ -111,7 +115,7 @@ final readonly class UpdateTradeAction
 
             $locked = $this->recalculateTradeResult->execute(trade: $locked);
 
-            if ($data->status === TradeStatus::Closed && ! $locked->isClosed()) {
+            if ($data->status === TradeStatus::Closed && !$locked->isClosed()) {
                 throw InvalidTradeException::field(field: 'status', message: 'A closed trade must be fully exited.');
             }
 

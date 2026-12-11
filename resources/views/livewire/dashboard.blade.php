@@ -1,13 +1,13 @@
 @php
-    $summary = $report->summary;
-    $pnlTone = $summary->netPnl->isPositive() ? 'positive' : ($summary->netPnl->isNegative() ? 'negative' : 'neutral');
+    $summary = $report?->summary;
+    $pnlTone = $summary !== null && greaterThan($summary->netPnl, 0) ? 'positive' : ($summary !== null && lessThan($summary->netPnl, 0) ? 'negative' : 'neutral');
 @endphp
 
 <div class="space-y-8">
     <x-ui.page-header
         title="Dashboard"
         eyebrow="Overview"
-        description="A control room for the decisions behind your results, not just the results themselves."
+        description="A control room for {{ $selectedAccount?->label ?? 'the working account' }}: the decisions behind your results, not just the results themselves."
     >
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('calendar.index')" icon="calendar">Calendar</x-ui.button>
@@ -23,10 +23,10 @@
             description="Balance, firm and account type are the foundation for risk percentages and the equity curve."
         >
             <x-slot:action>
-                <x-ui.button :href="route('accounts.index')" icon="plus">Add account</x-ui.button>
+                <x-ui.button :href="route('accounts.create')" icon="plus">Add account</x-ui.button>
             </x-slot:action>
         </x-ui.empty-state>
-    @elseif ($summary->totalTrades === 0)
+    @elseif ($summary === null || $summary->totalTrades === 0)
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <x-ui.stat label="Accounts" :value="$accountCount" hint="Active accounts" icon="wallet" />
             <x-ui.stat label="Logged trades" :value="$tradeCount" hint="All statuses" icon="trades" />
@@ -52,14 +52,14 @@
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <x-ui.stat
                 label="Net P&L"
-                :value="$summary->currency.' '.$summary->netPnl->format(precision: 2)"
+                :value="$summary->currency.' '.numberFormat($summary->netPnl)"
                 :hint="$summary->totalTrades.' closed trades'"
                 :tone="$pnlTone"
                 icon="chart"
             />
-            <x-ui.stat label="Win rate" :value="$summary->winRate->format(precision: 2).'%'" :hint="$summary->wins.' wins · '.$summary->losses.' losses'" icon="target" />
-            <x-ui.stat label="Average R" :value="$summary->avgR ? ($summary->avgR->isPositive() ? '+' : '').$summary->avgR->format(precision: 2).'R' : '—'" hint="Per closed trade" icon="layers" :tone="$summary->avgR?->isPositive() ? 'positive' : ($summary->avgR?->isNegative() ? 'negative' : 'neutral')" />
-            <x-ui.stat label="Profit factor" :value="$summary->profitFactor?->format(precision: 2) ?? '∞'" :hint="$summary->currency.' '.$summary->expectancy->format(precision: 2).' expectancy'" icon="shield" />
+            <x-ui.stat label="Win rate" :value="numberFormat($summary->winRate).'%'" :hint="$summary->wins.' wins · '.$summary->losses.' losses'" icon="target" />
+            <x-ui.stat label="Average R" :value="$summary->avgR !== null ? (greaterThan($summary->avgR, 0) ? '+' : '').numberFormat($summary->avgR).'R' : '—'" hint="Per closed trade" icon="layers" :tone="$summary->avgR !== null && greaterThan($summary->avgR, 0) ? 'positive' : ($summary->avgR !== null && lessThan($summary->avgR, 0) ? 'negative' : 'neutral')" />
+            <x-ui.stat label="Profit factor" :value="$summary->profitFactor !== null ? numberFormat($summary->profitFactor) : '∞'" :hint="$summary->currency.' '.numberFormat($summary->expectancy).' expectancy'" icon="shield" />
         </div>
 
         <div class="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)]">
@@ -67,9 +67,9 @@
                 <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
                     <div>
                         <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Equity curve</p>
-                        <p class="mt-1 text-[11px] text-faint">{{ $summary->currency }} {{ $summary->startingBalance->format(precision: 2) }} → {{ $summary->endingBalance->format(precision: 2) }}</p>
+                        <p class="mt-1 text-[11px] text-muted">{{ $summary->currency }} {{ numberFormat($summary->startingBalance) }} → {{ numberFormat($summary->endingBalance) }}</p>
                     </div>
-                    <x-ui.badge variant="negative">Max DD {{ $summary->maxDrawdownPercent->format(precision: 2) }}%</x-ui.badge>
+                    <x-ui.badge variant="negative">Max DD {{ numberFormat($summary->maxDrawdownPercent) }}%</x-ui.badge>
                 </div>
                 <div class="h-[300px] p-4">
                     <canvas data-chart="{{ json_encode($equityChart) }}" data-chart-key="dashboard-equity"></canvas>
@@ -91,7 +91,7 @@
             <section class="border border-line bg-surface">
                 <div class="flex items-center justify-between border-b border-line px-5 py-4">
                     <div>
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">Recent activity</p>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Recent activity</p>
                         <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">Latest trades</h2>
                     </div>
                     <x-ui.button :href="route('trades.index')" variant="ghost" size="sm" icon="arrow-up-right">All trades</x-ui.button>
@@ -107,11 +107,11 @@
                                     <p class="truncate text-[12px] font-semibold text-ink">{{ $trade->symbol->name }}</p>
                                     <x-ui.badge :variant="$trade->direction === App\Enums\Direction::Buy ? 'positive' : 'negative'">{{ $trade->direction->label() }}</x-ui.badge>
                                 </div>
-                                <p class="mt-0.5 text-[10px] text-faint">{{ $trade->account->name }} · {{ $trade->status->label() }}</p>
+                                <p class="mt-0.5 text-[10px] text-muted">{{ $trade->account->name }} · {{ $trade->account->client_id }} · {{ $trade->status->label() }}</p>
                             </div>
                             <div class="text-right">
-                                <p class="tabular text-[12px] font-semibold {{ $pnl?->isPositive() ? 'text-positive' : ($pnl?->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $pnl?->format(precision: 2) ?? '—' }}</p>
-                                <p class="tabular text-[10px] text-faint">{{ $trade->r_multiple ? $trade->r_multiple->format(precision: 2).'R' : '—' }}</p>
+                                <p class="tabular text-[12px] font-semibold {{ $pnl !== null && greaterThan($pnl, 0) ? 'text-positive' : ($pnl !== null && lessThan($pnl, 0) ? 'text-negative' : 'text-muted') }}">{{ $trade->net_pnl_prettified ?? '—' }}</p>
+                                <p class="tabular text-[10px] text-muted">{{ $trade->r_multiple !== null ? $trade->r_multiple_prettified.'R' : '—' }}</p>
                             </div>
                         </a>
                     @endforeach
@@ -120,7 +120,7 @@
 
             <section class="border border-line bg-surface">
                 <div class="border-b border-line px-5 py-4">
-                    <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">Behavior</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Behavior</p>
                     <h2 class="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">Management snapshot</h2>
                 </div>
 
@@ -131,17 +131,17 @@
                         ['Partial exits', $report->management->partialExits, $report->management->noPartialExits],
                     ] as [$label, $with, $without])
                         <div class="border-b border-line pb-4 last:border-0 last:pb-0">
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">{{ $label }}</p>
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">{{ $label }}</p>
                             <div class="mt-2 grid grid-cols-2 gap-2">
                                 <div>
                                     <p class="text-[10px] text-muted">{{ $with->label }}</p>
-                                    <p class="tabular mt-0.5 text-sm font-semibold {{ $with->netPnl->isPositive() ? 'text-positive' : ($with->netPnl->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $with->netPnl->format(precision: 2) }}</p>
-                                    <p class="text-[9px] text-faint">{{ $with->count }} trades · {{ $with->avgR ? $with->avgR->format(precision: 2).'R' : '—' }}</p>
+                                    <p class="tabular mt-0.5 text-sm font-semibold {{ greaterThan($with->netPnl, 0) ? 'text-positive' : (lessThan($with->netPnl, 0) ? 'text-negative' : 'text-muted') }}">{{ numberFormat($with->netPnl) }}</p>
+                                    <p class="text-[9px] text-muted">{{ $with->count }} trades · {{ $with->avgR !== null ? numberFormat($with->avgR).'R' : '—' }}</p>
                                 </div>
                                 <div>
                                     <p class="text-[10px] text-muted">{{ $without->label }}</p>
-                                    <p class="tabular mt-0.5 text-sm font-semibold {{ $without->netPnl->isPositive() ? 'text-positive' : ($without->netPnl->isNegative() ? 'text-negative' : 'text-muted') }}">{{ $without->netPnl->format(precision: 2) }}</p>
-                                    <p class="text-[9px] text-faint">{{ $without->count }} trades · {{ $without->avgR ? $without->avgR->format(precision: 2).'R' : '—' }}</p>
+                                    <p class="tabular mt-0.5 text-sm font-semibold {{ greaterThan($without->netPnl, 0) ? 'text-positive' : (lessThan($without->netPnl, 0) ? 'text-negative' : 'text-muted') }}">{{ numberFormat($without->netPnl) }}</p>
+                                    <p class="text-[9px] text-muted">{{ $without->count }} trades · {{ $without->avgR !== null ? numberFormat($without->avgR).'R' : '—' }}</p>
                                 </div>
                             </div>
                         </div>

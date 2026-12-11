@@ -1,10 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\Data;
 
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\Direction;
 
 /**
@@ -17,11 +14,11 @@ final readonly class PnlInput
      */
     public function __construct(
         public Direction $direction,
-        public Decimal $entryPrice,
-        public Decimal $contractSize,
-        public Decimal $conversionRate,
+        public string $entryPrice,
+        public string $contractSize,
+        public string $conversionRate,
         public array $exits,
-        public Decimal $commission,
-        public Decimal $swap,
+        public string $commission,
+        public string $swap,
     ) {}
 }

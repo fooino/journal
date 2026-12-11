@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace Tests;
 
 use Illuminate\Foundation\Application;
@@ -18,16 +16,16 @@ abstract class TestCase extends BaseTestCase
     public function createApplication(): Application
     {
         $values = [
-            'APP_ENV' => 'testing',
-            'DB_CONNECTION' => 'mysql',
-            'DB_HOST' => '127.0.0.1',
-            'DB_PORT' => '3306',
-            'DB_DATABASE' => 'taursa_testing',
-            'DB_USERNAME' => 'root',
-            'DB_PASSWORD' => '123',
-            'CACHE_STORE' => 'array',
+            'APP_ENV'          => 'testing',
+            'DB_CONNECTION'    => 'mysql',
+            'DB_HOST'          => '127.0.0.1',
+            'DB_PORT'          => '3306',
+            'DB_DATABASE'      => 'taursa_testing',
+            'DB_USERNAME'      => 'root',
+            'DB_PASSWORD'      => '123',
+            'CACHE_STORE'      => 'array',
             'QUEUE_CONNECTION' => 'sync',
-            'SESSION_DRIVER' => 'array',
+            'SESSION_DRIVER'   => 'array',
         ];
 
         foreach ($values as $key => $value) {

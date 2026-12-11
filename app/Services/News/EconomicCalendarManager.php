@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\News;
 
 use App\Domain\Contracts\EconomicCalendarProvider;
@@ -14,14 +12,14 @@ final readonly class EconomicCalendarManager
     /**
      * Resolve the configured calendar driver.
      */
-    public function driver(?string $name = null): EconomicCalendarProvider
+    public function driver(string|null $name = null): EconomicCalendarProvider
     {
         $name ??= (string) config('news.driver');
 
         return match ($name) {
             'forexfactory' => app(ForexFactoryEconomicCalendarProvider::class),
-            'finnhub' => app(FinnhubEconomicCalendarProvider::class),
-            default => throw new EconomicCalendarUnavailableException(message: sprintf('Unknown economic calendar driver [%s].', $name)),
+            'finnhub'      => app(FinnhubEconomicCalendarProvider::class),
+            default        => throw new EconomicCalendarUnavailableException(message: sprintf('Unknown economic calendar driver [%s].', $name)),
         };
     }
 

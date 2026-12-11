@@ -9,7 +9,7 @@ All notable changes to Taursa are recorded here. The project follows semantic ve
 - Rebranded the project and package to **Taursa** (Taurus + Ursa).
 - New logo lockup, square mark, favicon set and social preview.
 - Adopted the slogan **“If you fail to plan, you plan to fail.”**
-- Renamed the local wrapper to `bin/taursa`, the timezone cookie to `taursa_timezone`, and frontend globals/animations to the Taursa namespace.
+- Renamed the timezone cookie to `taursa_timezone`, and frontend globals/animations to the Taursa namespace.
 - Updated the Composer package to `fooino/taursa` and the GitHub remote to `fooino/taursa`.
 
 ## [0.2.1] - 2026-12-10

@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace Database\Factories;
 
 use App\Enums\AdjustmentType;
@@ -24,12 +22,12 @@ final class TradeAdjustmentFactory extends Factory
     public function definition(): array
     {
         return [
-            'trade_id' => Trade::factory(),
-            'type' => AdjustmentType::StopLossMoved,
+            'trade_id'    => Trade::factory(),
+            'type'        => AdjustmentType::StopLossMoved,
             'occurred_at' => now()->subMinutes(value: 30),
-            'from_price' => '4030.0000000000',
-            'to_price' => '4020.0000000000',
-            'note' => null,
+            'from_price'  => '4030.0000000000',
+            'to_price'    => '4020.0000000000',
+            'note'        => null,
         ];
     }
 }

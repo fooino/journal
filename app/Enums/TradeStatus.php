@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Enums;
 
 enum TradeStatus: string
@@ -18,9 +16,9 @@ enum TradeStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Planned => 'Planned',
-            self::Open => 'Open',
-            self::Closed => 'Closed',
+            self::Planned   => 'Planned',
+            self::Open      => 'Open',
+            self::Closed    => 'Closed',
             self::Cancelled => 'Cancelled',
             self::NotFilled => 'Not filled',
         };

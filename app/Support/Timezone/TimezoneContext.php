@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Support\Timezone;
 
 use Fooino\Core\Facades\Date;
@@ -12,14 +10,14 @@ use InvalidArgumentException;
  */
 final class TimezoneContext
 {
-    private ?string $timezone = null;
+    private string|null $timezone = null;
 
     /**
      * Set the validated timezone for the current request.
      */
     public function set(string $timezone): void
     {
-        if (! Date::validateTimezone(timezone: $timezone)) {
+        if (!Date::validateTimezone(timezone: $timezone)) {
             throw new InvalidArgumentException(message: sprintf('The timezone [%s] is not valid.', $timezone));
         }
 

@@ -1,18 +1,15 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Queries\Analytics;
 
 use App\Domain\Data\ClosedTradeRow;
 use App\Domain\Data\ReportDataset;
 use App\Domain\Data\ReportFilter;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\AdjustmentType;
-use App\Enums\TradeStatus;
 use App\Models\Account;
 use App\Models\Trade;
 use Carbon\CarbonImmutable;
+use RuntimeException;
 
 final readonly class ClosedTradeReportQuery
 {
@@ -21,20 +18,22 @@ final readonly class ClosedTradeReportQuery
      */
     public function fetch(ReportFilter $filter): ReportDataset
     {
-        $trades = Trade::query()
-            ->with(relations: ['symbol:id,name', 'account:id,name,currency', 'tags:id,name', 'emotions:id,name'])
+        $query = Trade::query();
+
+        $trades = $query
+            ->with(relations: ['symbol:id,name', 'account:id,name,client_id', 'tags:id,name', 'emotions:id,name'])
             ->withCount([
-                'adjustments as stop_adjustments_count' => fn ($query) => $query->where('type', AdjustmentType::StopLossMoved->value),
+                'adjustments as stop_adjustments_count' => fn($query) => $query->where(column: $query->qualifyColumn(column: 'type'), value: AdjustmentType::StopLossMoved->value),
                 'exits as exits_count',
             ])
-            ->where('status', TradeStatus::Closed->value)
-            ->whereNotNull('closed_at')
-            ->when($filter->accountId !== null, fn ($query) => $query->where('account_id', $filter->accountId))
-            ->when($filter->symbolId !== null, fn ($query) => $query->where('symbol_id', $filter->symbolId))
-            ->when($filter->tagId !== null, fn ($query) => $query->whereHas('tags', fn ($tagQuery) => $tagQuery->whereKey($filter->tagId)))
-            ->when($filter->fromUtc !== null, fn ($query) => $query->where('closed_at', '>=', $filter->fromUtc))
-            ->when($filter->toUtc !== null, fn ($query) => $query->where('closed_at', '<', $filter->toUtc))
-            ->orderBy('closed_at')
+            ->closed()
+            ->whereNotNull(columns: $query->qualifyColumn(column: 'closed_at'))
+            ->forAccount($filter->accountId)
+            ->when($filter->symbolId !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'symbol_id'), value: $filter->symbolId))
+            ->when($filter->tagId !== null, fn($query) => $query->whereHas(relation: 'tags', callback: fn($tagQuery) => $tagQuery->whereKey(id: $filter->tagId)))
+            ->when($filter->fromUtc !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'closed_at'), operator: '>=', value: $filter->fromUtc))
+            ->when($filter->toUtc !== null, fn($query) => $query->where(column: $query->qualifyColumn(column: 'closed_at'), operator: '<', value: $filter->toUtc))
+            ->orderBy(column: $query->qualifyColumn(column: 'closed_at'))
             ->get();
 
         $rows = [];
@@ -60,7 +59,7 @@ final readonly class ClosedTradeReportQuery
             $symbolName = $trade->symbol === null ? '—' : $trade->symbol->name;
             $account = $trade->account;
             $accountName = $account === null ? '—' : $account->name;
-            $currency = $account === null ? 'USD' : $account->currency;
+            $currency = 'USD';
             if ($trade->closed_at === null) {
                 continue;
             }
@@ -77,8 +76,8 @@ final readonly class ClosedTradeReportQuery
                 entryPrice: $trade->entry_price,
                 initialStopLoss: $trade->initial_stop_loss,
                 initialTakeProfit: $trade->initial_take_profit,
-                grossPnl: $trade->gross_pnl ?? Decimal::zero(),
-                netPnl: $trade->net_pnl ?? Decimal::zero(),
+                grossPnl: $trade->gross_pnl ?? '0',
+                netPnl: $trade->net_pnl ?? '0',
                 commission: $trade->commission,
                 swap: $trade->swap,
                 riskPercent: $trade->risk_percent,
@@ -96,16 +95,17 @@ final readonly class ClosedTradeReportQuery
         }
 
         $accounts = Account::query()
-            ->when($filter->accountId !== null, fn ($query) => $query->whereKey($filter->accountId))
-            ->get(columns: ['id', 'name', 'currency', 'balance']);
+            ->when($filter->accountId !== null, fn($query) => $query->whereKey(id: $filter->accountId))
+            ->get(columns: ['id', 'name', 'balance']);
 
-        $startingBalance = $accounts->reduce(
-            callback: static fn (Decimal $carry, Account $account): Decimal => $carry->add($account->balance),
-            initial: Decimal::zero(),
-        );
+        $balances = $accounts->pluck('balance')->filter(static fn($balance): bool => $balance !== null)->all();
+        $startingBalance = match (count($balances)) {
+            0       => throw new RuntimeException('Cannot build a report without an account.'),
+            1       => trimTrailingZeros((string) $balances[0]),
+            default => sum(...$balances),
+        };
 
-        $currencies = $accounts->pluck('currency')->unique()->values();
-        $currency = $currencies->count() === 1 ? (string) $currencies->first() : 'USD';
+        $currency = 'USD';
         $accountName = $accounts->count() === 1 ? $accounts->first()?->name : null;
 
         return new ReportDataset(

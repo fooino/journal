@@ -9,9 +9,9 @@ The current version is displayed in the sidebar and comes from `APP_VERSION` (`c
 
 ## Non-negotiables
 
-1. **Never run `migrate:fresh` against the production `taursa` MySQL database** after entering real trades.
+1. **Before v1.0.0**, edit the create migrations and use `migrate:fresh --seed` freely. After v1.0.0, never run `migrate:fresh` against real data.
 2. Prefer additive migrations. If a 0.x change requires a destructive migration, stop and discuss the migration path before running it.
-3. Trades are soft-deleted. Accounts and symbols are archived/deactivated instead of removed when they have history.
+3. Accounts, trades, symbols and tags are soft-deleted. Restore them from Trash; hard deletion is not exposed before 1.0.
 4. Tests use `taursa_testing`, never `taursa`.
 5. Back up before schema work:
 
@@ -29,8 +29,8 @@ git pull
 composer install
 npm ci
 npm run build
-./bin/taursa migrate
-./bin/taursa optimize:clear
+php artisan migrate
+php artisan optimize:clear
 ```
 
 `migrate` only applies new migrations. Do not use `--fresh`.

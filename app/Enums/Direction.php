@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Enums;
 
 enum Direction: string
@@ -15,7 +13,7 @@ enum Direction: string
     public function sign(): int
     {
         return match ($this) {
-            self::Buy => 1,
+            self::Buy  => 1,
             self::Sell => -1,
         };
     }
@@ -26,7 +24,7 @@ enum Direction: string
     public function label(): string
     {
         return match ($this) {
-            self::Buy => 'Buy',
+            self::Buy  => 'Buy',
             self::Sell => 'Sell',
         };
     }
@@ -37,7 +35,7 @@ enum Direction: string
     public function opposite(): self
     {
         return match ($this) {
-            self::Buy => self::Sell,
+            self::Buy  => self::Sell,
             self::Sell => self::Buy,
         };
     }

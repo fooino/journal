@@ -6,9 +6,9 @@
     <header class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
         <div>
             <h2 class="text-[13px] font-semibold tracking-[-0.01em] text-ink">Screenshots</h2>
-            <p class="mt-1 text-[11px] text-faint">{{ $shotCount }} attached · multiple charts allowed</p>
+            <p class="mt-1 text-[11px] text-muted">{{ $shotCount }} attached · multiple charts allowed</p>
         </div>
-        <x-ui.icon name="camera" class="size-4 text-faint" />
+        <x-ui.icon name="camera" class="size-4 text-muted" />
     </header>
 
     <div class="p-5">
@@ -23,8 +23,8 @@
                             type="button"
                             wire:click="delete({{ $attachment->id }})"
                             wire:confirm="Remove this screenshot?"
-                            class="absolute right-1.5 top-1.5 flex size-6 items-center justify-center bg-black/75 text-white opacity-0 transition-opacity group-hover:opacity-100"
-                            aria-label="Delete screenshot"
+                            class="absolute right-1.5 top-1.5 flex size-6 cursor-pointer items-center justify-center bg-black/75 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                            aria-label="Delete screenshot" title="Delete screenshot"
                         >
                             <x-ui.icon name="trash" class="size-3" />
                         </button>
@@ -32,7 +32,7 @@
                 @endforeach
             </div>
         @else
-            <p class="border border-dashed border-line bg-canvas px-4 py-6 text-center text-[11px] text-faint">No chart screenshots yet.</p>
+            <p class="border border-dashed border-line bg-canvas px-4 py-6 text-center text-[11px] text-muted">No chart screenshots yet.</p>
         @endif
 
         <div class="mt-4">

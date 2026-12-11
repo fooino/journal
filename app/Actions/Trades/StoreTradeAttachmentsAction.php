@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Actions\Trades;
 
 use App\Domain\Exceptions\InvalidTradeException;
@@ -38,23 +36,23 @@ final readonly class StoreTradeAttachmentsAction
 
         foreach ($files as $index => $file) {
             $path = Storage::disk(name: 'local')->putFileAs(
-                path: 'trades/'.$trade->id,
+                path: 'trades/' . $trade->id,
                 file: $file,
-                name: Str::ulid()->toBase32().'.'.($file->extension() ?: 'bin'),
+                name: Str::ulid()->toBase32() . '.' . ($file->extension() ?: 'bin'),
             );
 
-            if (! is_string($path)) {
+            if (!is_string($path)) {
                 throw InvalidTradeException::field(field: 'screenshots', message: 'The screenshot could not be stored.');
             }
 
             try {
                 $stored[] = $trade->attachments()->create([
-                    'disk' => 'local',
-                    'path' => $path,
+                    'disk'          => 'local',
+                    'path'          => $path,
                     'original_name' => Str::limit($file->getClientOriginalName(), 250, ''),
-                    'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
-                    'size' => $file->getSize() ?: 0,
-                    'sort_order' => $existing + $index,
+                    'mime_type'     => $file->getMimeType() ?: 'application/octet-stream',
+                    'size'          => $file->getSize() ?: 0,
+                    'sort_order'    => $existing + $index,
                 ]);
             } catch (Throwable $exception) {
                 Storage::disk(name: 'local')->delete(paths: $path);

@@ -1,15 +1,13 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Analytics;
 
 use App\Domain\Data\ReportFilter;
-use App\Models\Account;
 use App\Models\Symbol;
 use App\Models\Tag;
 use App\Services\Analytics\AnalyticsService;
 use App\Services\Analytics\ChartData;
+use App\Support\Accounts\SelectedAccount;
 use App\Support\Timezone\LocalDateTime;
 use App\Support\Timezone\TimezoneContext;
 use Illuminate\Contracts\View\View;
@@ -21,9 +19,6 @@ use Throwable;
 #[Title('Analytics')]
 final class Index extends Component
 {
-    #[Url(as: 'account', except: '')]
-    public string $account = '';
-
     #[Url(as: 'symbol', except: '')]
     public string $symbol = '';
 
@@ -47,7 +42,7 @@ final class Index extends Component
      */
     public function clearFilters(): void
     {
-        $this->reset(['account', 'symbol', 'tag', 'from', 'to']);
+        $this->reset(['symbol', 'tag', 'from', 'to']);
     }
 
     /**
@@ -55,6 +50,12 @@ final class Index extends Component
      */
     public function render(): View
     {
+        $selectedAccount = app(SelectedAccount::class)->account();
+
+        if ($selectedAccount === null) {
+            return view(view: 'livewire.analytics.empty')->title('Analytics');
+        }
+
         $localDateTime = app(LocalDateTime::class);
         $fromUtc = null;
         $toUtc = null;
@@ -68,7 +69,7 @@ final class Index extends Component
         }
 
         $filter = new ReportFilter(
-            accountId: $this->account === '' ? null : (int) $this->account,
+            accountId: $selectedAccount->id,
             symbolId: $this->symbol === '' ? null : (int) $this->symbol,
             tagId: $this->tag === '' ? null : (int) $this->tag,
             fromUtc: $fromUtc,
@@ -82,26 +83,29 @@ final class Index extends Component
         $charts = app(ChartData::class);
 
         return view(view: 'livewire.analytics.index', data: [
-            'report' => $report,
+            'report'   => $report,
             'baseline' => $baseline,
-            'tabs' => [
-                'overview' => 'Overview',
+            'tabs'     => [
+                'overview'    => 'Overview',
                 'performance' => 'Performance',
-                'behavior' => 'Behavior',
-                'timing' => 'Timing',
-                'advanced' => 'Advanced',
+                'behavior'    => 'Behavior',
+                'timing'      => 'Timing',
+                'advanced'    => 'Advanced',
             ],
-            'equityChart' => $charts->equity(report: $report),
-            'rChart' => $charts->rDistribution(report: $report),
-            'symbolChart' => $charts->breakdown(rows: $report->breakdowns['symbol']),
-            'riskChart' => $charts->breakdown(rows: $report->breakdowns['risk']),
-            'exitChart' => $charts->exitEfficiency(report: $report->exitEfficiency),
-            'paretoChart' => $charts->pareto(rows: $report->rows),
+            'equityChart'     => $charts->equity(report: $report),
+            'rChart'          => $charts->rDistribution(report: $report),
+            'symbolChart'     => $charts->breakdown(rows: $report->breakdowns['symbol']),
+            'riskChart'       => $charts->breakdown(rows: $report->breakdowns['risk']),
+            'exitChart'       => $charts->exitEfficiency(report: $report->exitEfficiency),
+            'paretoChart'     => $charts->pareto(rows: $report->rows),
             'monteCarloChart' => $charts->monteCarlo(report: $report->monteCarlo),
-            'accounts' => Account::query()->orderBy('name')->get(['id', 'name', 'currency']),
-            'symbols' => Symbol::query()->orderBy('name')->get(['id', 'name']),
-            'tags' => Tag::query()->orderBy('name')->get(['id', 'name']),
-            'hasFilters' => $this->account !== '' || $this->symbol !== '' || $this->tag !== '' || $this->from !== '' || $this->to !== '',
+            'selectedAccount' => $selectedAccount,
+            'guardrailChart'  => $selectedAccount !== null && ($selectedAccount->maxDrawdownFloor() !== null || $selectedAccount->dailyDrawdownFloor() !== null || $selectedAccount->targetLevel() !== null)
+                ? $charts->accountGuardrails(report: $report, account: $selectedAccount)
+                : null,
+            'symbols'    => Symbol::query()->orderedByPriority()->get(['id', 'name']),
+            'tags'       => Tag::query()->orderBy(column: 'name')->get(['id', 'name']),
+            'hasFilters' => $this->symbol !== '' || $this->tag !== '' || $this->from !== '' || $this->to !== '',
         ])->title('Analytics');
     }
 }

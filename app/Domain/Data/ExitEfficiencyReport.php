@@ -1,10 +1,6 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\Data;
-
-use App\Domain\ValueObjects\Decimal;
 
 /**
  * Exit efficiency summary for trades where MFE was recorded.
@@ -18,8 +14,8 @@ final readonly class ExitEfficiencyReport
         public array $points,
         public int $total,
         public int $earlyExits,
-        public ?Decimal $averageCapturePercent,
-        public ?Decimal $totalLeftR,
+        public string|null $averageCapturePercent,
+        public string|null $totalLeftR,
     ) {}
 
     /**

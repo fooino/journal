@@ -21,7 +21,7 @@ erDiagram
 | `type` | enum string | `demo` / `real` |
 | `currency` | char(3) | Account currency |
 | `balance` | decimal(40,10) | **Reference/risk balance** |
-| `is_archived` | bool | Archives without deleting history |
+| `deleted_at` | timestamp | Soft delete; restore from Trash |
 
 `current_balance` is **derived**: `balance + SUM(net_pnl of closed trades)`. It is an accessor, not a second mutable number, so it cannot drift.
 

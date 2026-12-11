@@ -1,10 +1,6 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\Data;
-
-use App\Domain\ValueObjects\Decimal;
 
 /**
  * Headline performance statistics for a filtered set of closed trades.
@@ -16,27 +12,27 @@ final readonly class PerformanceSummary
         public int $wins,
         public int $losses,
         public int $breakevens,
-        public Decimal $netPnl,
-        public Decimal $grossProfit,
-        public Decimal $grossLoss,
-        public ?Decimal $profitFactor,
-        public Decimal $winRate,
-        public ?Decimal $avgR,
-        public Decimal $expectancy,
-        public ?Decimal $avgWin,
-        public ?Decimal $avgLoss,
-        public ?Decimal $payoffRatio,
-        public Decimal $startingBalance,
-        public Decimal $endingBalance,
-        public Decimal $maxDrawdown,
-        public Decimal $maxDrawdownPercent,
+        public string $netPnl,
+        public string $grossProfit,
+        public string $grossLoss,
+        public string|null $profitFactor,
+        public string $winRate,
+        public string|null $avgR,
+        public string $expectancy,
+        public string|null $avgWin,
+        public string|null $avgLoss,
+        public string|null $payoffRatio,
+        public string $startingBalance,
+        public string $endingBalance,
+        public string $maxDrawdown,
+        public string $maxDrawdownPercent,
         public int $maxWinStreak,
         public int $maxLossStreak,
         public int $currentStreak,
-        public ?Decimal $avgMaeR,
-        public ?Decimal $avgMfeR,
-        public ?Decimal $avgPlannedRr,
-        public ?int $avgHoldSeconds,
+        public string|null $avgMaeR,
+        public string|null $avgMfeR,
+        public string|null $avgPlannedRr,
+        public int|null $avgHoldSeconds,
         public int $movedStopCount,
         public int $riskFreeCount,
         public int $partialExitCount,

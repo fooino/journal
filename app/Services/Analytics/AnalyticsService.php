@@ -1,8 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Services\Analytics;
+
+use Fooino\Core\Facades\Math;
 
 use App\Domain\Data\BaselineComparison;
 use App\Domain\Data\BehaviorComparison;
@@ -20,7 +20,6 @@ use App\Domain\Data\PerformanceSummary;
 use App\Domain\Data\ReportDataset;
 use App\Domain\Data\ReportFilter;
 use App\Domain\Services\ExcursionCalculator;
-use App\Domain\ValueObjects\Decimal;
 use App\Queries\Analytics\ClosedTradeReportQuery;
 use Carbon\CarbonImmutable;
 use Throwable;
@@ -47,15 +46,15 @@ final readonly class AnalyticsService
             equityCurve: $equityCurve,
             rDistribution: $this->rDistribution(rows: $dataset->rows),
             breakdowns: [
-                'symbol' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->symbol, label: static fn (ClosedTradeRow $row): string => $row->symbol),
-                'tag' => $this->tagBreakdown(rows: $dataset->rows),
+                'symbol'         => $this->breakdown(rows: $dataset->rows, key: static fn(ClosedTradeRow $row): string => $row->symbol, label: static fn(ClosedTradeRow $row): string => $row->symbol),
+                'tag'            => $this->tagBreakdown(rows: $dataset->rows),
                 'emotion_before' => $this->emotionBreakdown(rows: $dataset->rows, phase: 'before'),
-                'emotion_after' => $this->emotionBreakdown(rows: $dataset->rows, phase: 'after'),
-                'risk' => $this->riskBreakdown(rows: $dataset->rows),
-                'direction' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->direction->value, label: static fn (ClosedTradeRow $row): string => $row->direction->label()),
-                'order_type' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->orderType->value, label: static fn (ClosedTradeRow $row): string => $row->orderType->label()),
-                'weekday' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('D'), label: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('l')),
-                'hour' => $this->breakdown(rows: $dataset->rows, key: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('H:00'), label: static fn (ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('H:00')),
+                'emotion_after'  => $this->emotionBreakdown(rows: $dataset->rows, phase: 'after'),
+                'risk'           => $this->riskBreakdown(rows: $dataset->rows),
+                'direction'      => $this->breakdown(rows: $dataset->rows, key: static fn(ClosedTradeRow $row): string => $row->direction->value, label: static fn(ClosedTradeRow $row): string => $row->direction->label()),
+                'order_type'     => $this->breakdown(rows: $dataset->rows, key: static fn(ClosedTradeRow $row): string => $row->orderType->value, label: static fn(ClosedTradeRow $row): string => $row->orderType->label()),
+                'weekday'        => $this->breakdown(rows: $dataset->rows, key: static fn(ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('D'), label: static fn(ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('l')),
+                'hour'           => $this->breakdown(rows: $dataset->rows, key: static fn(ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('H:00'), label: static fn(ClosedTradeRow $row): string => $row->closedAt->setTimezone($filter->timezone)->format('H:00')),
             ],
             management: $this->management(rows: $dataset->rows),
             exitEfficiency: $this->exitEfficiency(rows: $dataset->rows),
@@ -78,19 +77,21 @@ final readonly class AnalyticsService
         $points = [new EquityPoint(
             label: 'Start',
             equity: $equity,
-            drawdown: Decimal::zero(),
-            drawdownPercent: Decimal::zero(),
+            drawdown: '0',
+            drawdownPercent: '0',
         )];
 
         foreach ($dataset->rows as $row) {
-            $equity = $equity->add($row->netPnl);
+            $equity = sum($equity, $row->netPnl);
 
-            if ($equity->greaterThan($peak)) {
+            if (Math::greaterThan($equity, $peak)) {
                 $peak = $equity;
             }
 
-            $drawdown = $peak->subtract($equity);
-            $drawdownPercent = $peak->isPositive() ? $drawdown->divide($peak)->multiply(Decimal::from(100)) : Decimal::zero();
+            $drawdown = subtract($peak, $equity);
+            $drawdownPercent = Math::greaterThan($peak, 0)
+                ? divide(multiply($drawdown, 100), $peak)
+                : '0';
 
             $points[] = new EquityPoint(
                 label: $row->closedAt->setTimezone($timezone)->format('M j'),
@@ -115,16 +116,16 @@ final readonly class AnalyticsService
         $wins = 0;
         $losses = 0;
         $breakevens = 0;
-        $net = Decimal::zero();
-        $grossProfit = Decimal::zero();
-        $grossLoss = Decimal::zero();
-        $rSum = Decimal::zero();
+        $net = '0';
+        $grossProfit = '0';
+        $grossLoss = '0';
+        $rSum = '0';
         $rCount = 0;
-        $plannedSum = Decimal::zero();
+        $plannedSum = '0';
         $plannedCount = 0;
-        $maeSum = Decimal::zero();
+        $maeSum = '0';
         $maeCount = 0;
-        $mfeSum = Decimal::zero();
+        $mfeSum = '0';
         $mfeCount = 0;
         $holdSum = 0;
         $holdCount = 0;
@@ -136,20 +137,20 @@ final readonly class AnalyticsService
         $movedStopCount = 0;
         $riskFreeCount = 0;
         $partialExitCount = 0;
-        $maxDrawdown = Decimal::zero();
-        $maxDrawdownPercent = Decimal::zero();
+        $maxDrawdown = '0';
+        $maxDrawdownPercent = '0';
 
         foreach ($rows as $row) {
-            $net = $net->add($row->netPnl);
+            $net = sum($net, $row->netPnl);
 
             if ($row->isWin()) {
                 $wins++;
-                $grossProfit = $grossProfit->add($row->netPnl);
+                $grossProfit = sum($grossProfit, $row->netPnl);
                 $winStreak++;
                 $lossStreak = 0;
             } elseif ($row->isLoss()) {
                 $losses++;
-                $grossLoss = $grossLoss->add($row->netPnl->absolute());
+                $grossLoss = sum($grossLoss, $this->absolute($row->netPnl));
                 $lossStreak++;
                 $winStreak = 0;
             } else {
@@ -163,19 +164,19 @@ final readonly class AnalyticsService
             $currentStreak = $winStreak > 0 ? $winStreak : -$lossStreak;
 
             if ($row->rMultiple !== null) {
-                $rSum = $rSum->add($row->rMultiple);
+                $rSum = sum($rSum, $row->rMultiple);
                 $rCount++;
             }
 
             if ($row->plannedRr !== null) {
-                $plannedSum = $plannedSum->add($row->plannedRr);
+                $plannedSum = sum($plannedSum, $row->plannedRr);
                 $plannedCount++;
             }
 
             if ($row->initialStopLoss !== null) {
                 if ($row->maePrice !== null) {
                     try {
-                        $maeSum = $maeSum->add($this->excursionCalculator->calculate(
+                        $maeSum = sum($maeSum, $this->excursionCalculator->calculate(
                             direction: $row->direction,
                             entryPrice: $row->entryPrice,
                             initialStopLoss: $row->initialStopLoss,
@@ -189,7 +190,7 @@ final readonly class AnalyticsService
 
                 if ($row->mfePrice !== null) {
                     try {
-                        $mfeSum = $mfeSum->add($this->excursionCalculator->calculate(
+                        $mfeSum = sum($mfeSum, $this->excursionCalculator->calculate(
                             direction: $row->direction,
                             entryPrice: $row->entryPrice,
                             initialStopLoss: $row->initialStopLoss,
@@ -219,20 +220,22 @@ final readonly class AnalyticsService
         }
 
         foreach ($equityCurve as $point) {
-            if ($point->drawdown->greaterThan($maxDrawdown)) {
+            if (Math::greaterThan($point->drawdown, $maxDrawdown)) {
                 $maxDrawdown = $point->drawdown;
             }
 
-            if ($point->drawdownPercent->greaterThan($maxDrawdownPercent)) {
+            if (Math::greaterThan($point->drawdownPercent, $maxDrawdownPercent)) {
                 $maxDrawdownPercent = $point->drawdownPercent;
             }
         }
 
-        $winRate = $total > 0 ? Decimal::from($wins)->divide(Decimal::from($total))->multiply(Decimal::from(100)) : Decimal::zero();
-        $avgWin = $wins > 0 ? $grossProfit->divide(Decimal::from($wins)) : null;
-        $avgLoss = $losses > 0 ? $grossLoss->divide(Decimal::from($losses)) : null;
-        $profitFactor = $grossLoss->isPositive() ? $grossProfit->divide($grossLoss) : null;
-        $payoffRatio = $avgWin !== null && $avgLoss !== null && $avgLoss->isPositive() ? $avgWin->divide($avgLoss) : null;
+        $winRate = $total > 0 ? divide(multiply((string) $wins, 100), (string) $total) : '0';
+        $avgWin = $wins > 0 ? divide($grossProfit, (string) $wins) : null;
+        $avgLoss = $losses > 0 ? divide($grossLoss, (string) $losses) : null;
+        $profitFactor = Math::greaterThan($grossLoss, 0) ? divide($grossProfit, $grossLoss) : null;
+        $payoffRatio = $avgWin !== null && $avgLoss !== null && Math::greaterThan($avgLoss, 0)
+            ? divide($avgWin, $avgLoss)
+            : null;
 
         return new PerformanceSummary(
             totalTrades: $total,
@@ -244,21 +247,21 @@ final readonly class AnalyticsService
             grossLoss: $grossLoss,
             profitFactor: $profitFactor,
             winRate: $winRate,
-            avgR: $rCount > 0 ? $rSum->divide(Decimal::from($rCount)) : null,
-            expectancy: $total > 0 ? $net->divide(Decimal::from($total)) : Decimal::zero(),
+            avgR: $rCount > 0 ? divide($rSum, (string) $rCount) : null,
+            expectancy: $total > 0 ? divide($net, (string) $total) : '0',
             avgWin: $avgWin,
             avgLoss: $avgLoss,
             payoffRatio: $payoffRatio,
             startingBalance: $dataset->startingBalance,
-            endingBalance: $dataset->startingBalance->add($net),
+            endingBalance: sum($dataset->startingBalance, $net),
             maxDrawdown: $maxDrawdown,
             maxDrawdownPercent: $maxDrawdownPercent,
             maxWinStreak: $maxWinStreak,
             maxLossStreak: $maxLossStreak,
             currentStreak: $currentStreak,
-            avgMaeR: $maeCount > 0 ? $maeSum->divide(Decimal::from($maeCount)) : null,
-            avgMfeR: $mfeCount > 0 ? $mfeSum->divide(Decimal::from($mfeCount)) : null,
-            avgPlannedRr: $plannedCount > 0 ? $plannedSum->divide(Decimal::from($plannedCount)) : null,
+            avgMaeR: $maeCount > 0 ? divide($maeSum, (string) $maeCount) : null,
+            avgMfeR: $mfeCount > 0 ? divide($mfeSum, (string) $mfeCount) : null,
+            avgPlannedRr: $plannedCount > 0 ? divide($plannedSum, (string) $plannedCount) : null,
             avgHoldSeconds: $holdCount > 0 ? intdiv($holdSum, $holdCount) : null,
             movedStopCount: $movedStopCount,
             riskFreeCount: $riskFreeCount,
@@ -316,7 +319,7 @@ final readonly class AnalyticsService
             $this->metricDelta(label: 'Average R', current: $currentSummary->avgR, baseline: $baselineSummary->avgR, suffix: 'R', higherIsBetter: true),
             $this->metricDelta(label: 'Profit factor', current: $currentSummary->profitFactor, baseline: $baselineSummary->profitFactor, suffix: '', higherIsBetter: true),
             $this->metricDelta(label: 'Expectancy', current: $currentSummary->expectancy, baseline: $baselineSummary->expectancy, suffix: '', higherIsBetter: true),
-            $this->metricDelta(label: 'Trades', current: Decimal::from($currentSummary->totalTrades), baseline: Decimal::from($baselineSummary->totalTrades), suffix: '', higherIsBetter: false),
+            $this->metricDelta(label: 'Trades', current: $currentSummary->totalTrades, baseline: $baselineSummary->totalTrades, suffix: '', higherIsBetter: false),
             $this->metricDelta(label: 'Max drawdown', current: $currentSummary->maxDrawdownPercent, baseline: $baselineSummary->maxDrawdownPercent, suffix: '%', higherIsBetter: false),
         ];
 
@@ -341,8 +344,8 @@ final readonly class AnalyticsService
     private function exitEfficiency(array $rows): ExitEfficiencyReport
     {
         $points = [];
-        $captureSum = Decimal::zero();
-        $leftSum = Decimal::zero();
+        $captureSum = '0';
+        $leftSum = '0';
         $earlyExits = 0;
 
         foreach ($rows as $row) {
@@ -361,23 +364,23 @@ final readonly class AnalyticsService
                 continue;
             }
 
-            if (! $mfeR->isPositive()) {
+            if (!Math::greaterThan($mfeR, 0)) {
                 continue;
             }
 
             $realizedR = $row->rMultiple;
-            $capture = $realizedR->divide($mfeR)->multiply(Decimal::from(100));
+            $capture = divide(multiply($realizedR, 100), $mfeR);
 
-            if ($mfeR->greaterThanOrEqual(Decimal::from(1)) && $realizedR->lessThan(Decimal::from(1))) {
+            if (Math::greaterThanOrEqual($mfeR, 1) && Math::lessThan($realizedR, 1)) {
                 $earlyExits++;
             }
 
-            $captureSum = $captureSum->add($capture);
-            $leftSum = $leftSum->add($mfeR->subtract($realizedR));
+            $captureSum = sum($captureSum, $capture);
+            $leftSum = sum($leftSum, subtract($mfeR, $realizedR));
 
             $points[] = new ExitEfficiencyPoint(
                 tradeId: $row->id,
-                label: $row->symbol.' #'.$row->id,
+                label: $row->symbol . ' #' . $row->id,
                 mfeR: $mfeR,
                 realizedR: $realizedR,
                 capturePercent: $capture,
@@ -390,7 +393,7 @@ final readonly class AnalyticsService
             points: $points,
             total: $count,
             earlyExits: $earlyExits,
-            averageCapturePercent: $count > 0 ? $captureSum->divide(Decimal::from($count)) : null,
+            averageCapturePercent: $count > 0 ? divide($captureSum, (string) $count) : null,
             totalLeftR: $count > 0 ? $leftSum : null,
         );
     }
@@ -405,28 +408,28 @@ final readonly class AnalyticsService
         $sorted = $rows;
         usort(
             array: $sorted,
-            callback: static fn (ClosedTradeRow $left, ClosedTradeRow $right): int => $right->netPnl->compare($left->netPnl),
+            callback: static fn(ClosedTradeRow $left, ClosedTradeRow $right): int => $right->netPnl <=> $left->netPnl,
         );
 
-        $net = Decimal::zero();
-        $grossProfit = Decimal::zero();
+        $net = '0';
+        $grossProfit = '0';
         $topWinners = [];
-        $largestWinner = Decimal::zero();
+        $largestWinner = '0';
 
         foreach ($rows as $row) {
-            $net = $net->add($row->netPnl);
+            $net = sum($net, $row->netPnl);
 
             if ($row->isWin()) {
-                $grossProfit = $grossProfit->add($row->netPnl);
+                $grossProfit = sum($grossProfit, $row->netPnl);
                 $topWinners[] = $row->netPnl;
             }
         }
 
         usort(
             array: $topWinners,
-            callback: static fn (Decimal $left, Decimal $right): int => $right->compare($left),
+            callback: static fn(string $left, string $right): int => $right <=> $left,
         );
-        $largestWinner = $topWinners[0] ?? Decimal::zero();
+        $largestWinner = $topWinners[0] ?? '0';
         $top1 = $this->sumTop(values: $topWinners, count: 1);
         $top3 = $this->sumTop(values: $topWinners, count: 3);
         $top5 = $this->sumTop(values: $topWinners, count: 5);
@@ -436,26 +439,26 @@ final readonly class AnalyticsService
         return new ConcentrationReport(
             totalTrades: count($rows),
             netPnl: $net,
-            netWithoutTop1: $net->subtract($top1),
-            netWithoutTop3: $net->subtract($top3),
-            netWithoutTop5: $net->subtract($top5),
+            netWithoutTop1: subtract($net, $top1),
+            netWithoutTop3: subtract($net, $top3),
+            netWithoutTop5: subtract($net, $top5),
             largestWinner: $largestWinner,
-            largestWinnerShare: $grossProfit->isPositive() ? $largestWinner->divide($grossProfit)->multiply(Decimal::from(100)) : null,
-            topFivePercentShare: $grossProfit->isPositive() ? $topFivePercent->divide($grossProfit)->multiply(Decimal::from(100)) : null,
+            largestWinnerShare: Math::greaterThan($grossProfit, 0) ? divide(multiply($largestWinner, 100), $grossProfit) : null,
+            topFivePercentShare: Math::greaterThan($grossProfit, 0) ? divide(multiply($topFivePercent, 100), $grossProfit) : null,
             tradesFor50Percent: $this->tradesToReach(rows: $sorted, targetShare: 50),
             tradesFor80Percent: $this->tradesToReach(rows: $sorted, targetShare: 80),
         );
     }
 
     /**
-     * @param  list<Decimal>  $values
+     * @param  list<string>  $values
      */
-    private function sumTop(array $values, int $count): Decimal
+    private function sumTop(array $values, int $count): string
     {
-        $sum = Decimal::zero();
+        $sum = '0';
 
         foreach (array_slice($values, 0, $count) as $value) {
-            $sum = $sum->add($value);
+            $sum = sum($sum, $value);
         }
 
         return $sum;
@@ -464,31 +467,31 @@ final readonly class AnalyticsService
     /**
      * @param  list<ClosedTradeRow>  $rows
      */
-    private function tradesToReach(array $rows, int $targetShare): ?int
+    private function tradesToReach(array $rows, int $targetShare): int|null
     {
-        $grossProfit = Decimal::zero();
+        $grossProfit = '0';
 
         foreach ($rows as $row) {
             if ($row->isWin()) {
-                $grossProfit = $grossProfit->add($row->netPnl);
+                $grossProfit = sum($grossProfit, $row->netPnl);
             }
         }
 
-        if (! $grossProfit->isPositive()) {
+        if (!Math::greaterThan($grossProfit, 0)) {
             return null;
         }
 
-        $target = $grossProfit->multiply(Decimal::from($targetShare))->divide(Decimal::from(100));
-        $cumulative = Decimal::zero();
+        $target = divide(multiply($grossProfit, (string) $targetShare), 100);
+        $cumulative = '0';
 
         foreach ($rows as $index => $row) {
-            if (! $row->isWin()) {
+            if (!$row->isWin()) {
                 continue;
             }
 
-            $cumulative = $cumulative->add($row->netPnl);
+            $cumulative = sum($cumulative, $row->netPnl);
 
-            if ($cumulative->greaterThanOrEqual($target)) {
+            if (Math::greaterThanOrEqual($cumulative, $target)) {
                 return $index + 1;
             }
         }
@@ -498,23 +501,26 @@ final readonly class AnalyticsService
 
     private function metricDelta(
         string $label,
-        Decimal|int|null $current,
-        Decimal|int|null $baseline,
+        string|int|null $current,
+        string|int|null $baseline,
         string $suffix,
         bool $higherIsBetter,
     ): MetricDelta {
-        $currentDecimal = $current === null ? null : ($current instanceof Decimal ? $current : Decimal::from($current));
-        $baselineDecimal = $baseline === null ? null : ($baseline instanceof Decimal ? $baseline : Decimal::from($baseline));
+        $currentValue = $current === null ? null : $current;
+        $baselineValue = $baseline === null ? null : $baseline;
         $delta = null;
 
-        if ($currentDecimal !== null && $baselineDecimal !== null && ! $baselineDecimal->isZero()) {
-            $delta = $currentDecimal->subtract($baselineDecimal)->divide($baselineDecimal->absolute())->multiply(Decimal::from(100));
+        if ($currentValue !== null && $baselineValue !== null && !isZero($baselineValue)) {
+            $delta = divide(
+                multiply(subtract($currentValue, $baselineValue), 100),
+                $this->absolute($baselineValue),
+            );
         }
 
         return new MetricDelta(
             label: $label,
-            current: $currentDecimal === null ? '—' : $currentDecimal->format(precision: 2).$suffix,
-            baseline: $baselineDecimal === null ? '—' : $baselineDecimal->format(precision: 2).$suffix,
+            current: $currentValue === null ? '—' : $this->format($currentValue) . $suffix,
+            baseline: $baselineValue === null ? '—' : $this->format($baselineValue) . $suffix,
             deltaPercent: $delta,
             higherIsBetter: $higherIsBetter,
         );
@@ -545,7 +551,7 @@ final readonly class AnalyticsService
 
         usort(
             array: $result,
-            callback: static fn (BreakdownRow $left, BreakdownRow $right): int => $right->netPnl->compare($left->netPnl),
+            callback: static fn(BreakdownRow $left, BreakdownRow $right): int => $right->netPnl <=> $left->netPnl,
         );
 
         return $result;
@@ -564,22 +570,22 @@ final readonly class AnalyticsService
             $risk = $row->riskPercent;
 
             $key = match (true) {
-                $risk === null => 'none',
-                $risk->lessThanOrEqual(Decimal::from('0.25')) => '0.25',
-                $risk->lessThanOrEqual(Decimal::from('0.50')) => '0.50',
-                $risk->lessThanOrEqual(Decimal::from('0.75')) => '0.75',
-                default => 'above',
+                $risk === null                       => 'none',
+                Math::lessThanOrEqual($risk, '0.25') => '0.25',
+                Math::lessThanOrEqual($risk, '0.50') => '0.50',
+                Math::lessThanOrEqual($risk, '0.75') => '0.75',
+                default                              => 'above',
             };
 
             $groups[$key][] = $row;
         }
 
         $labels = [
-            '0.25' => '≤ 0.25%',
-            '0.50' => '0.25–0.50%',
-            '0.75' => '0.50–0.75%',
+            '0.25'  => '≤ 0.25%',
+            '0.50'  => '0.25–0.50%',
+            '0.75'  => '0.50–0.75%',
             'above' => '> 0.75%',
-            'none' => 'No risk data',
+            'none'  => 'No risk data',
         ];
 
         $result = [];
@@ -590,7 +596,7 @@ final readonly class AnalyticsService
 
         usort(
             array: $result,
-            callback: static fn (BreakdownRow $left, BreakdownRow $right): int => ($order[$left->key] ?? 99) <=> ($order[$right->key] ?? 99),
+            callback: static fn(BreakdownRow $left, BreakdownRow $right): int => ($order[$left->key] ?? 99) <=> ($order[$right->key] ?? 99),
         );
 
         return $result;
@@ -615,13 +621,13 @@ final readonly class AnalyticsService
             }
 
             $index = match (true) {
-                $r->lessThan(Decimal::from(-2)) => 0,
-                $r->lessThan(Decimal::from(-1)) => 1,
-                $r->lessThan(Decimal::zero()) => 2,
-                $r->lessThan(Decimal::from(1)) => 3,
-                $r->lessThan(Decimal::from(2)) => 4,
-                $r->lessThan(Decimal::from(3)) => 5,
-                default => 6,
+                Math::lessThan($r, -2) => 0,
+                Math::lessThan($r, -1) => 1,
+                Math::lessThan($r, 0)  => 2,
+                Math::lessThan($r, 1)  => 3,
+                Math::lessThan($r, 2)  => 4,
+                Math::lessThan($r, 3)  => 5,
+                default                => 6,
             };
 
             $counts[$index]++;
@@ -666,7 +672,7 @@ final readonly class AnalyticsService
 
         usort(
             array: $result,
-            callback: static fn (BreakdownRow $left, BreakdownRow $right): int => $right->netPnl->compare($left->netPnl),
+            callback: static fn(BreakdownRow $left, BreakdownRow $right): int => $right->netPnl <=> $left->netPnl,
         );
 
         return $result;
@@ -698,7 +704,7 @@ final readonly class AnalyticsService
 
         usort(
             array: $result,
-            callback: static fn (BreakdownRow $left, BreakdownRow $right): int => $right->netPnl->compare($left->netPnl),
+            callback: static fn(BreakdownRow $left, BreakdownRow $right): int => $right->netPnl <=> $left->netPnl,
         );
 
         return $result;
@@ -711,24 +717,24 @@ final readonly class AnalyticsService
     {
         $count = count($rows);
         $wins = 0;
-        $net = Decimal::zero();
-        $rSum = Decimal::zero();
+        $net = '0';
+        $rSum = '0';
         $rCount = 0;
-        $grossProfit = Decimal::zero();
-        $grossLoss = Decimal::zero();
+        $grossProfit = '0';
+        $grossLoss = '0';
 
         foreach ($rows as $row) {
-            $net = $net->add($row->netPnl);
+            $net = sum($net, $row->netPnl);
 
             if ($row->isWin()) {
                 $wins++;
-                $grossProfit = $grossProfit->add($row->netPnl);
+                $grossProfit = sum($grossProfit, $row->netPnl);
             } elseif ($row->isLoss()) {
-                $grossLoss = $grossLoss->add($row->netPnl->absolute());
+                $grossLoss = sum($grossLoss, $this->absolute($row->netPnl));
             }
 
             if ($row->rMultiple !== null) {
-                $rSum = $rSum->add($row->rMultiple);
+                $rSum = sum($rSum, $row->rMultiple);
                 $rCount++;
             }
         }
@@ -739,9 +745,9 @@ final readonly class AnalyticsService
             count: $count,
             wins: $wins,
             netPnl: $net,
-            avgR: $rCount > 0 ? $rSum->divide(Decimal::from($rCount)) : null,
-            winRate: $count > 0 ? Decimal::from($wins)->divide(Decimal::from($count))->multiply(Decimal::from(100)) : null,
-            profitFactor: $grossLoss->isPositive() ? $grossProfit->divide($grossLoss) : null,
+            avgR: $rCount > 0 ? divide($rSum, (string) $rCount) : null,
+            winRate: $count > 0 ? divide(multiply((string) $wins, 100), (string) $count) : null,
+            profitFactor: Math::greaterThan($grossLoss, 0) ? divide($grossProfit, $grossLoss) : null,
         );
     }
 
@@ -796,20 +802,20 @@ final readonly class AnalyticsService
     private function behavior(string $label, array $rows): BehaviorComparison
     {
         $count = count($rows);
-        $net = Decimal::zero();
-        $rSum = Decimal::zero();
+        $net = '0';
+        $rSum = '0';
         $rCount = 0;
         $wins = 0;
 
         foreach ($rows as $row) {
-            $net = $net->add($row->netPnl);
+            $net = sum($net, $row->netPnl);
 
             if ($row->isWin()) {
                 $wins++;
             }
 
             if ($row->rMultiple !== null) {
-                $rSum = $rSum->add($row->rMultiple);
+                $rSum = sum($rSum, $row->rMultiple);
                 $rCount++;
             }
         }
@@ -818,8 +824,24 @@ final readonly class AnalyticsService
             label: $label,
             count: $count,
             netPnl: $net,
-            avgR: $rCount > 0 ? $rSum->divide(Decimal::from($rCount)) : null,
-            winRate: $count > 0 ? Decimal::from($wins)->divide(Decimal::from($count))->multiply(Decimal::from(100)) : Decimal::zero(),
+            avgR: $rCount > 0 ? divide($rSum, (string) $rCount) : null,
+            winRate: $count > 0 ? divide(multiply((string) $wins, 100), (string) $count) : '0',
         );
+    }
+
+    /**
+     * Return the absolute value of a numeric string.
+     */
+    private function absolute(string $value): string
+    {
+        return Math::lessThan($value, 0) ? multiply($value, '-1') : $value;
+    }
+
+    /**
+     * Format a numeric string for metric display.
+     */
+    private function format(string $value): string
+    {
+        return numberFormat($value);
     }
 }

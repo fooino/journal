@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Trades;
 
 use App\Actions\Trades\CreateTradeAction;
@@ -9,11 +7,9 @@ use App\Actions\Trades\StoreTradeAttachmentsAction;
 use App\Actions\Trades\UpdateTradeAction;
 use App\Domain\Data\TradeData;
 use App\Domain\Data\TradeExitInput;
-use App\Domain\Exceptions\InvalidDecimalException;
 use App\Domain\Exceptions\InvalidTradeException;
 use App\Domain\Exceptions\InvalidTradePlanException;
 use App\Domain\Services\TradePlanningService;
-use App\Domain\ValueObjects\Decimal;
 use App\Enums\Direction;
 use App\Enums\OrderType;
 use App\Enums\TradeStatus;
@@ -22,6 +18,7 @@ use App\Models\Emotion;
 use App\Models\Symbol;
 use App\Models\Tag;
 use App\Models\Trade;
+use App\Support\Accounts\SelectedAccount;
 use App\Support\Timezone\LocalDateTime;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -40,11 +37,11 @@ final class Form extends Component
     use WithFileUploads;
 
     #[Locked]
-    public ?int $tradeId = null;
+    public int|null $tradeId = null;
 
-    public ?int $account_id = null;
+    public int|null $account_id = null;
 
-    public ?int $symbol_id = null;
+    public int|null $symbol_id = null;
 
     public string $direction = 'buy';
 
@@ -54,25 +51,25 @@ final class Form extends Component
 
     public string $opened_at_local = '';
 
-    public string $entry_price = '';
+    public string|null $entry_price = null;
 
-    public string $initial_stop_loss = '';
+    public string|null $initial_stop_loss = null;
 
-    public string $initial_take_profit = '';
+    public string|null $initial_take_profit = null;
 
-    public string $lot_size = '0.01';
+    public string|null $lot_size = '0.01';
 
-    public string $conversion_rate = '1';
+    public string|null $conversion_rate = '1';
 
-    public string $commission = '0';
+    public string|null $commission = '0';
 
-    public string $swap = '0';
+    public string|null $swap = '0';
 
-    public string $mae_price = '';
+    public string|null $mae_price = null;
 
-    public string $mfe_price = '';
+    public string|null $mfe_price = null;
 
-    public string $notes = '';
+    public string|null $notes = null;
 
     public string $tag_search = '';
 
@@ -85,7 +82,7 @@ final class Form extends Component
     /** @var array<int, int> */
     public array $emotion_ids_after = [];
 
-    /** @var array<int, array{id: int, name: string, color: string|null}> */
+    /** @var array<int, array{id: int, name: string, emoji: string|null, color: string|null}> */
     public array $emotions = [];
 
     /** @var array<int, TemporaryUploadedFile> */
@@ -93,11 +90,11 @@ final class Form extends Component
 
     public string $exit_at_local = '';
 
-    public string $exit_price = '';
+    public string|null $exit_price = null;
 
-    public string $exit_lots = '';
+    public string|null $exit_lots = null;
 
-    public string $exit_note = '';
+    public string|null $exit_note = null;
 
     /**
      * @var array<int, array{id: int, name: string, currency: string, balance: string, balance_display: string}>
@@ -112,7 +109,7 @@ final class Form extends Component
     /**
      * Load the form, either blank or from an existing trade.
      */
-    public function mount(?Trade $trade = null): void
+    public function mount(Trade|null $trade = null): void
     {
         $this->loadLibraries();
         $this->emotions = $this->loadEmotions();
@@ -127,36 +124,36 @@ final class Form extends Component
             $this->opened_at_local = $trade->opened_at === null
                 ? app(LocalDateTime::class)->nowForInput()
                 : app(LocalDateTime::class)->toInput(value: $trade->opened_at);
-            $this->entry_price = $trade->entry_price->value();
-            $this->initial_stop_loss = $trade->initial_stop_loss?->value() ?? '';
-            $this->initial_take_profit = $trade->initial_take_profit?->value() ?? '';
-            $this->lot_size = $trade->lot_size->value();
-            $this->conversion_rate = $trade->conversion_rate->value();
-            $this->commission = $trade->commission->value();
-            $this->swap = $trade->swap->value();
-            $this->mae_price = $trade->mae_price?->value() ?? '';
-            $this->mfe_price = $trade->mfe_price?->value() ?? '';
-            $this->notes = $trade->notes ?? '';
-            $this->tag_ids = $trade->tags()->pluck('tags.id')->map(static fn ($id): int => (int) $id)->all();
+            $this->entry_price = $trade->entry_price;
+            $this->initial_stop_loss = nullIfBlank(value: $trade->initial_stop_loss);
+            $this->initial_take_profit = nullIfBlank(value: $trade->initial_take_profit);
+            $this->lot_size = $trade->lot_size;
+            $this->conversion_rate = $trade->conversion_rate;
+            $this->commission = $trade->commission;
+            $this->swap = $trade->swap;
+            $this->mae_price = nullIfBlank(value: $trade->mae_price);
+            $this->mfe_price = nullIfBlank(value: $trade->mfe_price);
+            $this->notes = nullIfBlank(value: $trade->notes);
+            $this->tag_ids = $trade->tags()->pluck('tags.id')->map(static fn($id): int => (int) $id)->all();
 
             $trade->load(relations: 'emotions');
             $this->emotion_ids_before = $trade->emotions
-                ->filter(static fn (Emotion $emotion): bool => $emotion->phase() === 'before')
+                ->filter(static fn(Emotion $emotion): bool => $emotion->phase() === 'before')
                 ->pluck('id')
-                ->map(static fn ($id): int => (int) $id)
+                ->map(static fn($id): int => (int) $id)
                 ->values()
                 ->all();
             $this->emotion_ids_after = $trade->emotions
-                ->filter(static fn (Emotion $emotion): bool => $emotion->phase() === 'after')
+                ->filter(static fn(Emotion $emotion): bool => $emotion->phase() === 'after')
                 ->pluck('id')
-                ->map(static fn ($id): int => (int) $id)
+                ->map(static fn($id): int => (int) $id)
                 ->values()
                 ->all();
 
             return;
         }
 
-        $this->account_id = $this->accounts[0]['id'] ?? null;
+        $this->account_id = app(SelectedAccount::class)->id() ?? ($this->accounts[0]['id'] ?? null);
         $this->symbol_id = $this->symbols[0]['id'] ?? null;
         $this->opened_at_local = app(LocalDateTime::class)->nowForInput();
         $this->exit_at_local = app(LocalDateTime::class)->nowForInput();
@@ -171,14 +168,10 @@ final class Form extends Component
      */
     public function save(): void
     {
-        if (! $this->normalizeDecimalInputs()) {
-            return;
-        }
-
-        $validated = $this->validate();
+        $validated = $this->doValidation();
 
         try {
-            $openedAt = app(LocalDateTime::class)->toUtc(value: $this->opened_at_local);
+            $openedAt = app(LocalDateTime::class)->toUtc(value: $validated['opened_at_local']);
         } catch (Throwable) {
             $this->addError(name: 'opened_at_local', message: 'Enter a valid entry date and time.');
 
@@ -190,15 +183,13 @@ final class Form extends Component
         if ($this->requiresExit()) {
             try {
                 $exit = new TradeExitInput(
-                    exitedAt: app(LocalDateTime::class)->toUtc(value: $this->exit_at_local !== '' ? $this->exit_at_local : $this->opened_at_local),
-                    price: Decimal::from(value: $this->exit_price),
-                    lotSize: $this->blank($this->exit_lots)
-                        ? Decimal::from(value: $this->lot_size)
-                        : Decimal::from(value: $this->exit_lots),
-                    note: $this->blank($this->exit_note) ? null : trim($this->exit_note),
+                    exitedAt: app(LocalDateTime::class)->toUtc(value: $validated['exit_at_local'] !== '' ? $validated['exit_at_local'] : $validated['opened_at_local']),
+                    price: $validated['exit_price'],
+                    lotSize: $validated['exit_lots'] === null ? $validated['lot_size'] : $validated['exit_lots'],
+                    note: $validated['exit_note'],
                 );
             } catch (Throwable) {
-                $this->addError(name: 'exit_price', message: 'Enter a valid exit price and lot size.');
+                $this->addError(name: 'exit_at_local', message: 'Enter a valid exit date and time.');
 
                 return;
             }
@@ -211,19 +202,19 @@ final class Form extends Component
             orderType: OrderType::from($validated['order_type']),
             status: TradeStatus::from($validated['status']),
             openedAt: $openedAt,
-            entryPrice: Decimal::from(value: $this->entry_price),
-            initialStopLoss: $this->blank($this->initial_stop_loss) ? null : Decimal::from(value: $this->initial_stop_loss),
-            initialTakeProfit: $this->blank($this->initial_take_profit) ? null : Decimal::from(value: $this->initial_take_profit),
-            lotSize: Decimal::from(value: $this->lot_size),
-            conversionRate: Decimal::from(value: $this->conversion_rate),
-            commission: Decimal::from(value: $this->commission),
-            swap: Decimal::from(value: $this->swap),
-            maePrice: $this->blank($this->mae_price) ? null : Decimal::from(value: $this->mae_price),
-            mfePrice: $this->blank($this->mfe_price) ? null : Decimal::from(value: $this->mfe_price),
-            notes: $this->blank($this->notes) ? null : trim($this->notes),
-            tagIds: array_values(array_map(static fn ($id): int => (int) $id, $this->tag_ids)),
-            emotionIdsBefore: array_values(array_map(static fn ($id): int => (int) $id, $this->emotion_ids_before)),
-            emotionIdsAfter: array_values(array_map(static fn ($id): int => (int) $id, $this->emotion_ids_after)),
+            entryPrice: $validated['entry_price'],
+            initialStopLoss: $validated['initial_stop_loss'],
+            initialTakeProfit: $validated['initial_take_profit'],
+            lotSize: $validated['lot_size'],
+            conversionRate: $validated['conversion_rate'],
+            commission: $validated['commission'],
+            swap: $validated['swap'],
+            maePrice: $validated['mae_price'],
+            mfePrice: $validated['mfe_price'],
+            notes: $validated['notes'],
+            tagIds: array_values(array_map(static fn($id): int => (int) $id, $this->tag_ids)),
+            emotionIdsBefore: array_values(array_map(static fn($id): int => (int) $id, $this->emotion_ids_before)),
+            emotionIdsAfter: array_values(array_map(static fn($id): int => (int) $id, $this->emotion_ids_after)),
         );
 
         try {
@@ -275,7 +266,7 @@ final class Form extends Component
 
         $tag = Tag::query()->firstOrCreate(['name' => $name]);
 
-        if (! in_array($tag->id, $this->tag_ids, true)) {
+        if (!in_array($tag->id, $this->tag_ids, true)) {
             $this->tag_ids[] = $tag->id;
         }
 
@@ -290,13 +281,38 @@ final class Form extends Component
         if (in_array($tagId, $this->tag_ids, true)) {
             $this->tag_ids = array_values(array_filter(
                 array: $this->tag_ids,
-                callback: static fn (int $id): bool => $id !== $tagId,
+                callback: static fn(int $id): bool => $id !== $tagId,
             ));
 
             return;
         }
 
         $this->tag_ids[] = $tagId;
+    }
+
+    /**
+     * Toggle an emotion chosen from the emoji picker.
+     */
+    public function toggleEmotionByEmoji(string $emoji, string $phase): void
+    {
+        $normalizedEmoji = str_replace(search: "\u{FE0F}", replace: '', subject: $emoji);
+
+        $emotion = Emotion::query()
+            ->where(column: (new Emotion)->qualifyColumn(column: 'is_active'), value: true)
+            ->get()
+            ->first(static fn(Emotion $candidate): bool => str_replace(
+                search: "\u{FE0F}",
+                replace: '',
+                subject: (string) $candidate->emoji,
+            ) === $normalizedEmoji);
+
+        if ($emotion === null) {
+            $this->dispatch(event: 'notify', message: 'That emoji is not in your emotion library.', variant: 'warning');
+
+            return;
+        }
+
+        $this->toggleEmotion(phase: $phase, emotionId: $emotion->id);
     }
 
     /**
@@ -309,7 +325,7 @@ final class Form extends Component
         if (in_array($emotionId, $this->{$property}, true)) {
             $this->{$property} = array_values(array_filter(
                 array: $this->{$property},
-                callback: static fn (int $id): bool => $id !== $emotionId,
+                callback: static fn(int $id): bool => $id !== $emotionId,
             ));
 
             return;
@@ -325,7 +341,7 @@ final class Form extends Component
     {
         $this->tag_ids = array_values(array_filter(
             array: $this->tag_ids,
-            callback: static fn (int $id): bool => $id !== $tagId,
+            callback: static fn(int $id): bool => $id !== $tagId,
         ));
     }
 
@@ -349,8 +365,8 @@ final class Form extends Component
         $search = trim($this->tag_search);
 
         return Tag::query()
-            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$search.'%'))
-            ->orderBy('name')
+            ->when($search !== '', fn($query) => $query->where(column: $query->qualifyColumn(column: 'name'), operator: 'like', value: '%' . $search . '%'))
+            ->orderBy(column: (new Tag)->qualifyColumn(column: 'name'))
             ->limit(8)
             ->get();
     }
@@ -363,7 +379,7 @@ final class Form extends Component
     #[Computed]
     public function selectedTags(): Collection
     {
-        return Tag::query()->whereIn('id', $this->tag_ids)->orderBy('name')->get();
+        return Tag::query()->whereIn(column: (new Tag)->qualifyColumn(column: 'id'), values: $this->tag_ids)->orderBy(column: (new Tag)->qualifyColumn(column: 'name'))->get();
     }
 
     /**
@@ -376,59 +392,171 @@ final class Form extends Component
         $preview = $this->preview();
 
         return view(view: 'livewire.trades.form', data: [
-            'account' => $account,
-            'symbol' => $symbol,
-            'riskAmount' => $preview['risk_amount'],
-            'riskPercent' => $preview['risk_percent'],
-            'plannedRr' => $preview['planned_rr'],
+            'account'            => $account,
+            'symbol'             => $symbol,
+            'riskAmount'         => $preview['risk_amount'],
+            'riskPercent'        => $preview['risk_percent'],
+            'plannedRr'          => $preview['planned_rr'],
             'conversionRequired' => $account !== null && $symbol !== null && $account['currency'] !== $symbol['quote_currency'],
         ])->title($this->tradeId === null ? 'New trade' : 'Edit trade');
     }
 
     /**
-     * Validation rules for the trade plan.
-     *
-     * @return array<string, array<int, mixed>>
+     * @return array<string, mixed>
      */
-    protected function rules(): array
+    private function doValidation(): array
     {
+        $this->normalizeInputs();
+
         $requiresStop = in_array($this->status, [TradeStatus::Open->value, TradeStatus::Closed->value], true);
         $requiresExit = $this->requiresExit();
 
-        return [
-            'account_id' => ['required', 'integer', Rule::exists(table: 'accounts', column: 'id')],
-            'symbol_id' => ['required', 'integer', Rule::exists(table: 'symbols', column: 'id')],
-            'direction' => ['required', Rule::enum(Direction::class)],
-            'order_type' => ['required', Rule::enum(OrderType::class)],
-            'status' => ['required', Rule::enum(TradeStatus::class)],
-            'opened_at_local' => ['required', 'string', 'max:19'],
-            'entry_price' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'initial_stop_loss' => [Rule::requiredIf($requiresStop), 'nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'initial_take_profit' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'lot_size' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'conversion_rate' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'commission' => ['required', 'numeric', 'decimal:0,10', 'min:0'],
-            'swap' => ['required', 'numeric', 'decimal:0,10'],
-            'mae_price' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'mfe_price' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'notes' => ['nullable', 'string', 'max:20000'],
-            'tag_ids' => ['array'],
-            'tag_ids.*' => ['integer', Rule::exists(table: 'tags', column: 'id')],
-            'emotion_ids_before' => ['array'],
-            'emotion_ids_before.*' => ['integer', Rule::exists(table: 'emotions', column: 'id')],
-            'emotion_ids_after' => ['array'],
-            'emotion_ids_after.*' => ['integer', Rule::exists(table: 'emotions', column: 'id')],
-            'screenshots' => ['array', 'max:8'],
-            'screenshots.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-            'exit_at_local' => [$requiresExit ? 'required' : 'nullable', 'string', 'max:19'],
-            'exit_price' => [$requiresExit ? 'required' : 'nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'exit_lots' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'exit_note' => ['nullable', 'string', 'max:1000'],
-        ];
+        return $this->validate([
+            'account_id' => [
+                'required',
+                'integer',
+                Rule::exists(table: 'accounts', column: 'id'),
+            ],
+            'symbol_id' => [
+                'required',
+                'integer',
+                Rule::exists(table: 'symbols', column: 'id'),
+            ],
+            'direction' => [
+                'required',
+                Rule::enum(Direction::class),
+            ],
+            'order_type' => [
+                'required',
+                Rule::enum(OrderType::class),
+            ],
+            'status' => [
+                'required',
+                Rule::enum(TradeStatus::class),
+            ],
+            'opened_at_local' => [
+                'required',
+                'string',
+                'max:19',
+            ],
+            'entry_price' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'initial_stop_loss' => [
+                Rule::requiredIf($requiresStop),
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'initial_take_profit' => [
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'lot_size' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'conversion_rate' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'commission' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'min:0',
+            ],
+            'swap' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+            ],
+            'mae_price' => [
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'mfe_price' => [
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'notes' => [
+                'nullable',
+                'string',
+                'max:20000',
+            ],
+            'tag_ids' => [
+                'array',
+            ],
+            'tag_ids.*' => [
+                'integer',
+                Rule::exists(table: 'tags', column: 'id'),
+            ],
+            'emotion_ids_before' => [
+                'array',
+            ],
+            'emotion_ids_before.*' => [
+                'integer',
+                Rule::exists(table: 'emotions', column: 'id'),
+            ],
+            'emotion_ids_after' => [
+                'array',
+            ],
+            'emotion_ids_after.*' => [
+                'integer',
+                Rule::exists(table: 'emotions', column: 'id'),
+            ],
+            'screenshots' => [
+                'array',
+                'max:8',
+            ],
+            'screenshots.*' => [
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:10240',
+            ],
+            'exit_at_local' => [
+                Rule::requiredIf($requiresExit),
+                'nullable',
+                'string',
+                'max:19',
+            ],
+            'exit_price' => [
+                Rule::requiredIf($requiresExit),
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'exit_lots' => [
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'exit_note' => [
+                'nullable',
+                'string',
+                'max:1000',
+            ],
+        ]);
     }
 
     /**
-     * @return array{risk_amount: ?string, risk_percent: ?string, planned_rr: ?string}
+     * @return array{risk_amount: string|null, risk_percent: string|null, planned_rr: string|null}
      */
     private function preview(): array
     {
@@ -437,28 +565,28 @@ final class Form extends Component
         $account = collect($this->accounts)->firstWhere('id', $this->account_id);
         $symbol = collect($this->symbols)->firstWhere('id', $this->symbol_id);
 
-        if ($account === null || $symbol === null || $this->blank($this->entry_price) || $this->blank($this->initial_stop_loss)) {
+        if ($account === null || $symbol === null || $this->blank($this->entry_price) || $this->blank($this->initial_stop_loss) || $this->blank($this->lot_size) || $this->blank($this->conversion_rate)) {
             return $empty;
         }
 
         try {
             $metrics = app(TradePlanningService::class)->calculate(
-                accountBalance: Decimal::from(value: $account['balance']),
-                contractSize: Decimal::from(value: $symbol['contract_size']),
-                conversionRate: Decimal::from(value: $this->conversion_rate),
-                entryPrice: Decimal::from(value: $this->entry_price),
-                initialStopLoss: Decimal::from(value: $this->initial_stop_loss),
-                initialTakeProfit: $this->blank($this->initial_take_profit) ? null : Decimal::from(value: $this->initial_take_profit),
-                lotSize: Decimal::from(value: $this->lot_size),
+                accountBalance: $account['balance'],
+                contractSize: $symbol['contract_size'],
+                conversionRate: (string) $this->conversion_rate,
+                entryPrice: (string) $this->entry_price,
+                initialStopLoss: (string) $this->initial_stop_loss,
+                initialTakeProfit: $this->initial_take_profit,
+                lotSize: (string) $this->lot_size,
             );
         } catch (Throwable) {
             return $empty;
         }
 
         return [
-            'risk_amount' => $metrics->risk?->riskAmount->format(precision: 2),
-            'risk_percent' => $metrics->risk?->riskPercent->format(precision: 2),
-            'planned_rr' => $metrics->plannedRewardRisk?->format(precision: 2),
+            'risk_amount'  => $this->format($metrics->risk?->riskAmount),
+            'risk_percent' => $this->format($metrics->risk?->riskPercent),
+            'planned_rr'   => $this->format($metrics->plannedRewardRisk),
         ];
     }
 
@@ -471,54 +599,51 @@ final class Form extends Component
     }
 
     /**
-     * Normalize decimal strings before validation and persistence.
+     * Normalize blank form values before validation.
      */
-    private function normalizeDecimalInputs(): bool
+    private function normalizeInputs(): void
     {
-        $fields = [
+        foreach ([
             'entry_price', 'initial_stop_loss', 'initial_take_profit', 'lot_size', 'conversion_rate',
             'commission', 'swap', 'mae_price', 'mfe_price', 'exit_price', 'exit_lots',
-        ];
-
-        foreach ($fields as $field) {
-            if ($this->blank($this->{$field})) {
-                continue;
-            }
-
-            try {
-                $this->{$field} = Decimal::from(value: $this->{$field})->value();
-            } catch (InvalidDecimalException) {
-                $this->addError(name: $field, message: 'Enter a valid number without malformed separators.');
-
-                return false;
-            }
+        ] as $field) {
+            $this->{$field} = sanitizeNumber(value: nullIfBlank(value: $this->{$field}));
         }
 
-        return true;
+        $this->notes = $this->notes === null ? null : nullIfBlank(value: $this->notes);
+        $this->exit_note = $this->exit_note === null ? null : nullIfBlank(value: $this->exit_note);
     }
 
     /**
      * Determine whether a string is blank.
      */
-    private function blank(string $value): bool
+    private function blank(string|null $value): bool
     {
-        return trim($value) === '';
+        return $value === null || trim($value) === '';
+    }
+
+    /**
+     * Format a numeric string with two decimals for the live preview.
+     */
+    private function format(string|null $value): string|null
+    {
+        return $value === null ? null : numberFormat($value);
     }
 
     /**
      * Load the active emotion vocabulary.
      *
-     * @return array<int, array{id: int, name: string, color: string|null}>
+     * @return array<int, array{id: int, name: string, emoji: string|null, color: string|null}>
      */
     private function loadEmotions(): array
     {
         return Emotion::query()
-            ->where('is_active', true)
-            ->orderBy('name')
+            ->where(column: (new Emotion)->qualifyColumn(column: 'is_active'), value: true)
             ->get()
-            ->map(static fn (Emotion $emotion): array => [
-                'id' => $emotion->id,
-                'name' => $emotion->name,
+            ->map(static fn(Emotion $emotion): array => [
+                'id'    => $emotion->id,
+                'name'  => $emotion->name,
+                'emoji' => $emotion->emoji,
                 'color' => $emotion->color,
             ])
             ->values()
@@ -531,28 +656,27 @@ final class Form extends Component
     private function loadLibraries(): void
     {
         $this->accounts = Account::query()
-            ->where('is_archived', false)
-            ->orderBy('name')
+            ->orderedByPriority()
             ->get()
-            ->map(static fn (Account $account): array => [
-                'id' => $account->id,
-                'name' => $account->name,
-                'currency' => $account->currency,
-                'balance' => $account->balance->value(),
-                'balance_display' => $account->balance->format(precision: 2),
+            ->map(static fn(Account $account): array => [
+                'id'              => $account->id,
+                'name'            => $account->label,
+                'currency'        => $account->currency,
+                'balance'         => $account->balance,
+                'balance_display' => $account->balance_prettified,
             ])
             ->values()
             ->all();
 
         $this->symbols = Symbol::query()
-            ->where('is_active', true)
-            ->orderBy('name')
+            ->active()
+            ->orderedByPriority()
             ->get()
-            ->map(static fn (Symbol $symbol): array => [
-                'id' => $symbol->id,
-                'name' => $symbol->name,
-                'display_name' => $symbol->label(),
-                'contract_size' => $symbol->contract_size->value(),
+            ->map(static fn(Symbol $symbol): array => [
+                'id'             => $symbol->id,
+                'name'           => $symbol->name,
+                'display_name'   => $symbol->label,
+                'contract_size'  => $symbol->contract_size,
                 'quote_currency' => $symbol->quote_currency,
             ])
             ->values()

@@ -1,6 +1,26 @@
 {
     "preset": "laravel",
     "rules": {
-        "declare_strict_types": true
+        "binary_operator_spaces": {
+            "default": "single_space",
+            "operators": {
+                "=>": "align_single_space_minimal"
+            }
+        },
+        "concat_space": {
+            "spacing": "one"
+        },
+        "fully_qualified_strict_types": false,
+        "function_declaration": {
+            "closure_fn_spacing": "none"
+        },
+        "new_with_parentheses": false,
+        "no_extra_blank_lines": false,
+        "not_operator_with_successor_space": false,
+        "nullable_type_declaration": false,
+        "ordered_imports": false,
+        "single_line_empty_body": true,
+        "trailing_comma_in_multiline": false,
+        "declare_strict_types": false
     }
 }

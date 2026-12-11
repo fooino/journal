@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace Database\Factories;
 
 use App\Models\Trade;
@@ -23,11 +21,11 @@ final class TradeExitFactory extends Factory
     public function definition(): array
     {
         return [
-            'trade_id' => Trade::factory(),
+            'trade_id'  => Trade::factory(),
             'exited_at' => now()->subHour(),
-            'price' => '4040.0000000000',
-            'lot_size' => '0.0500000000',
-            'note' => null,
+            'price'     => '4040.0000000000',
+            'lot_size'  => '0.0500000000',
+            'note'      => null,
         ];
     }
 }

@@ -24,21 +24,21 @@
 
                     <div class="mt-10 grid grid-cols-3 border border-line bg-canvas/50">
                         <div class="border-r border-line p-4">
-                            <p class="text-[9px] uppercase tracking-[0.16em] text-faint">Plan</p>
+                            <p class="text-[9px] uppercase tracking-[0.16em] text-muted">Plan</p>
                             <p class="mt-2 text-sm font-medium text-ink">The thesis</p>
                         </div>
                         <div class="border-r border-line p-4">
-                            <p class="text-[9px] uppercase tracking-[0.16em] text-faint">Execute</p>
+                            <p class="text-[9px] uppercase tracking-[0.16em] text-muted">Execute</p>
                             <p class="mt-2 text-sm font-medium text-ink">The decision</p>
                         </div>
                         <div class="p-4">
-                            <p class="text-[9px] uppercase tracking-[0.16em] text-faint">Review</p>
+                            <p class="text-[9px] uppercase tracking-[0.16em] text-muted">Review</p>
                             <p class="mt-2 text-sm font-medium text-brand">The evidence</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="relative z-10 flex items-center justify-between border-t border-line px-10 py-5 text-[10px] uppercase tracking-[0.14em] text-faint">
+                <div class="relative z-10 flex items-center justify-between border-t border-line px-10 py-5 text-[10px] uppercase tracking-[0.14em] text-muted">
                     <span>Private · Local · Yours</span>
                     <span>v{{ config('app.version') }}</span>
                 </div>
@@ -52,7 +52,7 @@
 
                     {{ $slot }}
 
-                    <div class="mt-8 flex items-center justify-between border-t border-line pt-4 text-[10px] uppercase tracking-[0.14em] text-faint">
+                    <div class="mt-8 flex items-center justify-between border-t border-line pt-4 text-[10px] uppercase tracking-[0.14em] text-muted">
                         <span>Private access</span>
                         <span>v{{ config('app.version') }}</span>
                     </div>

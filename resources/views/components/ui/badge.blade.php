@@ -8,7 +8,7 @@
         'negative' => 'border-negative/30 bg-negative/10 text-negative',
         'warning' => 'border-warning/30 bg-warning/10 text-warning',
         'info' => 'border-info/30 bg-info/10 text-info',
-        'muted' => 'border-transparent bg-transparent text-faint',
+        'muted' => 'border-transparent bg-transparent text-muted',
     ];
 @endphp
 

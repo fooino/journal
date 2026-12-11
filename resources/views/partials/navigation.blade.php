@@ -14,6 +14,7 @@
         ],
         'Data' => [
             ['label' => 'Import statement', 'icon' => 'upload', 'route' => 'imports.create', 'path' => 'imports'],
+            ['label' => 'Trash', 'icon' => 'trash', 'route' => 'trash.index', 'path' => 'trash'],
         ],
     ];
 @endphp
@@ -21,7 +22,7 @@
 <nav class="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
     @foreach ($sections as $heading => $items)
         <div>
-            <p class="mb-2 px-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-faint">{{ $heading }}</p>
+            <p class="mb-2 px-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-muted">{{ $heading }}</p>
             <div class="space-y-0.5">
                 @foreach ($items as $item)
                     @php
@@ -52,17 +53,17 @@
         </span>
         <div class="min-w-0 flex-1">
             <p class="truncate text-[12px] font-medium text-ink">{{ $user?->name ?? 'Taursa' }}</p>
-            <p class="truncate text-[10px] text-faint">{{ $user?->email }}</p>
+            <p class="truncate text-[10px] text-muted">{{ $user?->email }}</p>
         </div>
     </div>
 
     <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button type="submit" class="group flex h-9 w-full items-center gap-3 border-l-2 border-transparent px-3 text-[13px] font-medium text-muted transition-colors hover:bg-raised hover:text-negative">
-            <x-ui.icon name="log-out" class="size-4 shrink-0 text-faint group-hover:text-negative" />
+            <x-ui.icon name="log-out" class="size-4 shrink-0 text-muted group-hover:text-negative" />
             <span>Log out</span>
         </button>
     </form>
 
-    <p class="mt-4 px-3 text-[9px] uppercase tracking-[0.16em] text-faint">v{{ config('app.version') }} · Local only</p>
+    <p class="mt-4 px-3 text-[9px] uppercase tracking-[0.16em] text-muted">v{{ config('app.version') }} · Local only</p>
 </div>

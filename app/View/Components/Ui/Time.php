@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\View\Components\Ui;
 
 use App\Support\Timezone\TimezoneContext;
@@ -14,7 +12,7 @@ use Illuminate\View\Component;
 final class Time extends Component
 {
     public function __construct(
-        public readonly ?DateTimeInterface $value = null,
+        public readonly DateTimeInterface|null $value = null,
         public readonly bool $showDate = true,
         public readonly string $align = 'left',
     ) {}
@@ -26,13 +24,13 @@ final class Time extends Component
     {
         if ($this->value === null) {
             return view(view: 'components.ui.time', data: [
-                'iso' => null,
-                'label' => null,
-                'utc' => null,
-                'local' => null,
-                'jalali' => null,
+                'iso'      => null,
+                'label'    => null,
+                'utc'      => null,
+                'local'    => null,
+                'jalali'   => null,
                 'timezone' => null,
-                'align' => $this->align,
+                'align'    => $this->align,
             ]);
         }
 
@@ -41,10 +39,10 @@ final class Time extends Component
         $local = $utc->setTimezone($timezone);
 
         return view(view: 'components.ui.time', data: [
-            'iso' => $utc->toIso8601String(),
-            'label' => $this->showDate ? $local->format('M j, Y · H:i') : $local->format('H:i'),
-            'utc' => $utc->format('Y-m-d H:i:s').' UTC',
-            'local' => $local->format('Y-m-d H:i:s P'),
+            'iso'    => $utc->toIso8601String(),
+            'label'  => $this->showDate ? $local->format('M j, Y · H:i') : $local->format('H:i'),
+            'utc'    => $utc->format('Y-m-d H:i:s') . ' UTC',
+            'local'  => $local->format('Y-m-d H:i:s P'),
             'jalali' => Date::convert(
                 date: $utc->format('Y-m-d H:i:s'),
                 format: 'Y-m-d H:i:s',
@@ -53,7 +51,7 @@ final class Time extends Component
                 fallback: '—',
             ),
             'timezone' => $timezone,
-            'align' => $this->align,
+            'align'    => $this->align,
         ]);
     }
 }

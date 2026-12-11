@@ -13,7 +13,7 @@
     @unless ($compact)
         <span class="flex flex-col leading-none">
             <span class="text-[13px] font-bold uppercase tracking-[0.26em] text-ink">Taursa</span>
-            <span class="mt-1 text-[9px] uppercase tracking-[0.14em] text-faint">Plan. Execute. Review.</span>
+            <span class="mt-1 text-[9px] uppercase tracking-[0.14em] text-muted">Plan. Execute. Review.</span>
         </span>
     @endunless
 </a>

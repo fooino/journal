@@ -1,10 +1,6 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\Data;
-
-use App\Domain\ValueObjects\Decimal;
 
 /**
  * Gross and net profit plus the weighted average exit information.
@@ -12,9 +8,9 @@ use App\Domain\ValueObjects\Decimal;
 final readonly class PnlResult
 {
     public function __construct(
-        public Decimal $grossPnl,
-        public Decimal $netPnl,
-        public Decimal $exitedLots,
-        public ?Decimal $averageExitPrice,
+        public string $grossPnl,
+        public string $netPnl,
+        public string $exitedLots,
+        public string|null $averageExitPrice,
     ) {}
 }

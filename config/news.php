@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 return [
     /*
     |--------------------------------------------------------------------------
@@ -20,7 +18,7 @@ return [
     'drivers' => [
         'finnhub' => [
             'base_url' => 'https://finnhub.io/api/v1',
-            'key' => env('FINNHUB_API_KEY'),
+            'key'      => env('FINNHUB_API_KEY'),
         ],
         'forexfactory' => [
             'url' => env(

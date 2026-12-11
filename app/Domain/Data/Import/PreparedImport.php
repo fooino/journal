@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\Data\Import;
 
 use Carbon\CarbonImmutable;
@@ -25,7 +23,7 @@ final readonly class PreparedImport
         public array $unresolvedSymbols,
         public array $positions,
         public array $orders,
-        public ?CarbonImmutable $firstOpenedAtUtc,
-        public ?CarbonImmutable $lastClosedAtUtc,
+        public CarbonImmutable|null $firstOpenedAtUtc,
+        public CarbonImmutable|null $lastClosedAtUtc,
     ) {}
 }

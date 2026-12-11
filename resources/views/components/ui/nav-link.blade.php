@@ -14,12 +14,12 @@
         'border-transparent text-muted hover:bg-raised hover:text-ink' => ! $active,
     ])
 >
-    <x-ui.icon :name="$icon" :class="$active ? 'size-4 shrink-0 text-brand' : 'size-4 shrink-0 text-faint group-hover:text-muted'" />
+    <x-ui.icon :name="$icon" :class="$active ? 'size-4 shrink-0 text-brand' : 'size-4 shrink-0 text-muted group-hover:text-muted'" />
 
     <span class="truncate">{{ $slot }}</span>
 
     @if ($badge)
-        <span class="ml-auto border border-line bg-canvas px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-faint">{{ $badge }}</span>
+        <span class="ml-auto border border-line bg-canvas px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted">{{ $badge }}</span>
     @endif
 
     @if ($active)

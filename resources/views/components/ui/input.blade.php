@@ -7,6 +7,7 @@
     'prefix' => null,
     'suffix' => null,
     'optional' => false,
+    'required' => false,
 ])
 
 @php
@@ -20,26 +21,26 @@
     @if ($label)
         <div class="flex items-baseline justify-between gap-3">
             <label for="{{ $id }}" class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-                {{ $label }}
+                {{ $label }}@if ($required)<span class="ml-1 text-negative">*</span>@endif
             </label>
-            @if ($optional)
-                <span class="text-[10px] uppercase tracking-[0.12em] text-faint">Optional</span>
-            @endif
         </div>
     @endif
 
     <div class="relative">
         @if ($prefix)
-            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs text-faint">{{ $prefix }}</span>
+            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs text-muted">{{ $prefix }}</span>
         @endif
 
         <input
             @if ($id) id="{{ $id }}" @endif
             @if ($name) name="{{ $name }}" @endif
             type="{{ $type }}"
+            @if ($attributes->get('inputmode') === 'decimal') data-number @endif
+            @if ($required) required @endif
             @if ($isPassword) x-bind:type="revealed ? 'text' : 'password'" @endif
+            wire:dirty.class="field-dirty"
             {{ $attributes->except(['class', 'id', 'name', 'type'])->merge([
-                'class' => 'h-10 w-full rounded-[4px] border bg-canvas text-sm text-ink placeholder:text-faint transition-colors duration-150 focus:outline-none focus:ring-1 disabled:cursor-not-allowed disabled:opacity-50 '
+                'class' => 'h-10 w-full rounded-[4px] border bg-canvas text-sm text-ink placeholder:text-muted transition-colors duration-150 focus:outline-none focus:ring-1 disabled:cursor-not-allowed disabled:opacity-50 '
                     .($prefix ? 'pl-9 ' : 'pl-3 ')
                     .($suffix || $isPassword ? 'pr-10 ' : 'pr-3 ')
                     .($hasError
@@ -50,13 +51,13 @@
         />
 
         @if ($suffix)
-            <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs text-faint">{{ $suffix }}</span>
+            <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs text-muted">{{ $suffix }}</span>
         @endif
 
         @if ($isPassword)
             <button
                 type="button"
-                class="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-faint transition-colors hover:text-ink"
+                class="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted transition-colors hover:text-ink"
                 @click="revealed = !revealed"
                 aria-label="Toggle password visibility"
             >
@@ -71,7 +72,7 @@
     </div>
 
     @if ($hint && ! $hasError)
-        <p class="text-[11px] leading-4 text-faint">{{ $hint }}</p>
+        <p class="text-[11px] leading-4 text-muted">{{ $hint }}</p>
     @endif
 
     @if ($errorMessage)

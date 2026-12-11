@@ -19,7 +19,7 @@
     <div class="flex items-start justify-between gap-4">
         <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{{ $label }}</p>
         @if ($icon)
-            <x-ui.icon :name="$icon" class="size-4 text-faint" />
+            <x-ui.icon :name="$icon" class="size-4 text-muted" />
         @endif
     </div>
 
@@ -28,6 +28,6 @@
     </p>
 
     @if ($hint)
-        <p class="mt-1 text-[11px] leading-4 text-faint">{{ $hint }}</p>
+        <p class="mt-1 text-[11px] leading-4 text-muted">{{ $hint }}</p>
     @endif
 </div>

@@ -100,9 +100,9 @@ cp .env.example .env
 mysql -uroot -p -e "CREATE DATABASE taursa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
 composer install
-./bin/taursa key:generate
-./bin/taursa migrate --seed
-./bin/taursa storage:link
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
 npm install
 npm run build
 ```
@@ -110,11 +110,11 @@ npm run build
 Then start the app:
 
 ```bash
-./bin/taursa serve
+php artisan serve
 # http://localhost:8000
 ```
 
-`bin/taursa` exports the project `.env` before running Artisan. Use it if your shell has globally exported `APP_ENV`/`DB_*` values, which take precedence over `.env` in Laravel.
+Run Artisan directly. If your shell exports `APP_ENV`/`DB_*`, unset those variables or use a clean shell; exported values take precedence over `.env` in Laravel.
 
 The seed creates one login and a starter symbol library. The credentials live in [`database/seeders/UserSeeder.php`](database/seeders/UserSeeder.php). There is intentionally no registration or password-reset flow.
 
@@ -126,9 +126,9 @@ composer lint                      # Pint
 composer types:check               # PHPStan level 8
 composer test                      # lint check + PHPStan + Pest
 npm run build                      # production frontend assets
-./bin/taursa news:sync --force    # refresh high-impact economic events
-./bin/taursa schedule:work        # optional: run the 30-minute news scheduler
-./bin/taursa migrate              # apply additive migrations
+php artisan news:sync --force    # refresh high-impact economic events
+php artisan schedule:work        # optional: run the 30-minute news scheduler
+php artisan migrate              # apply additive migrations
 ```
 
 Tests use a separate `taursa_testing` MySQL database. They never touch the `taursa` MySQL database.
@@ -154,7 +154,7 @@ The timeline uses a provider contract with two drivers:
 - **forexfactory** — free current-week JSON feed, the default. It is enough for ongoing logging but does not backfill old weeks.
 - **finnhub** — kept as a driver, but the economic-calendar endpoint requires a paid Finnhub plan; the current key receives HTTP 403.
 
-Switch the driver in `.env` with `ECONOMIC_CALENDAR_DRIVER`. The timeline refreshes at most once per 30 minutes; `./bin/taursa schedule:work` runs the scheduled refresh, and opening the timeline also refreshes a stale cache. Events are stored in UTC; sessions and timestamps are rendered in your timezone. See [`docs/NEWS_TIMELINE.md`](docs/NEWS_TIMELINE.md).
+Switch the driver in `.env` with `ECONOMIC_CALENDAR_DRIVER`. The timeline refreshes at most once per 30 minutes; `php artisan schedule:work` runs the scheduled refresh, and opening the timeline also refreshes a stale cache. Events are stored in UTC; sessions and timestamps are rendered in your timezone. See [`docs/NEWS_TIMELINE.md`](docs/NEWS_TIMELINE.md).
 
 ## Data and precision rules
 
@@ -194,11 +194,11 @@ The project is on **0.x** until the data model and workflow are frozen. A **1.0.
 
 Rules already in force:
 
-- destructive Artisan commands (`migrate:fresh`, `db:wipe`) are blocked when the default connection points at the `taursa` MySQL database;
-- never run `migrate:fresh` against the `taursa` MySQL database after entering real data;
+- before **v1.0.0**, schema changes are made directly in the create migrations and `migrate:fresh --seed` is allowed;
+- after **v1.0.0**, never reset the database; use additive migrations and `migrate`.
 - prefer additive migrations; discuss breaking schema changes before 1.0;
 - trades are soft-deleted;
-- accounts and symbols with history are archived/deactivated, not deleted;
+- accounts, trades, symbols and tags are soft-deleted and can be restored from Trash;
 - tests use `taursa_testing`;
 - back up before schema work:
 

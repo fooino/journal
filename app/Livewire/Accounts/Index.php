@@ -1,159 +1,65 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Accounts;
 
-use App\Domain\Exceptions\InvalidDecimalException;
-use App\Domain\ValueObjects\Decimal;
-use App\Enums\AccountType;
+use App\Livewire\Concerns\ReordersByPriority;
 use App\Models\Account;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Title('Accounts')]
 final class Index extends Component
 {
-    public bool $showForm = false;
+    use ReordersByPriority;
 
-    public bool $showArchived = false;
+    public int|null $deletingId = null;
 
-    public ?int $editingId = null;
+    public string $deletingName = '';
 
-    public string $name = '';
-
-    public string $firmName = '';
-
-    public string $type = 'demo';
-
-    public string $currency = 'USD';
-
-    public string $balance = '10000';
-
-    /**
-     * Prepare a blank account form.
-     */
-    public function create(): void
+    protected function priorityModel(): string
     {
-        $this->resetForm();
-        $this->showForm = true;
+        return Account::class;
     }
 
-    /**
-     * Load an account into the edit form.
-     */
-    public function edit(int $accountId): void
+    public function requestDelete(int $accountId): void
     {
         $account = Account::query()->findOrFail($accountId);
-
-        $this->editingId = $account->id;
-        $this->name = $account->name;
-        $this->firmName = $account->firm_name ?? '';
-        $this->type = $account->type->value;
-        $this->currency = $account->currency;
-        $this->balance = $account->balance->value();
-        $this->showForm = true;
-        $this->resetValidation();
+        $this->deletingId = $account->id;
+        $this->deletingName = $account->name;
     }
 
-    /**
-     * Persist the account currently being edited or created.
-     */
-    public function save(): void
+    public function cancelDelete(): void
     {
-        $this->currency = Str::upper(trim($this->currency));
+        $this->deletingId = null;
+        $this->deletingName = '';
+    }
 
-        try {
-            $balance = Decimal::from(value: $this->balance);
-            $this->balance = $balance->value();
-        } catch (InvalidDecimalException) {
-            $this->addError(name: 'balance', message: 'Enter a valid balance.');
-
+    public function deleteAccount(): void
+    {
+        if ($this->deletingId === null) {
             return;
         }
 
-        $validated = $this->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'firmName' => ['nullable', 'string', 'max:120'],
-            'type' => ['required', Rule::enum(AccountType::class)],
-            'currency' => ['required', 'string', 'size:3'],
-            'balance' => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-        ]);
+        $account = Account::findOrFail($this->deletingId);
+        $name = $account->name;
+        $account->delete();
 
-        $attributes = [
-            'name' => $validated['name'],
-            'firm_name' => $validated['firmName'] ?: null,
-            'type' => AccountType::from($validated['type']),
-            'currency' => $validated['currency'],
-            'balance' => $balance,
-        ];
-
-        if ($this->editingId !== null) {
-            Account::query()->findOrFail($this->editingId)->update($attributes);
-            $message = 'Account updated.';
-        } else {
-            Account::query()->create([...$attributes, 'is_archived' => false]);
-            $message = 'Account added.';
-        }
-
-        $this->showForm = false;
-        $this->resetForm();
-        $this->dispatch('notify', message: $message, variant: 'success');
+        $this->deletingId = null;
+        $this->deletingName = '';
+        $this->dispatch('notify', message: $name . ' moved to trash.', variant: 'success');
     }
 
-    /**
-     * Toggle the archived state without deleting trading history.
-     */
-    public function toggleArchived(int $accountId): void
-    {
-        $account = Account::query()->findOrFail($accountId);
-        $account->update(['is_archived' => ! $account->is_archived]);
-
-        $this->dispatch(
-            event: 'notify',
-            message: $account->is_archived ? 'Account archived.' : 'Account restored.',
-            variant: 'success',
-        );
-    }
-
-    /**
-     * Close the form without saving.
-     */
-    public function cancel(): void
-    {
-        $this->showForm = false;
-        $this->resetForm();
-        $this->resetValidation();
-    }
-
-    /**
-     * Render the accounts library.
-     */
     public function render(): View
     {
-        return view(view: 'livewire.accounts.index', data: [
-            'accounts' => Account::query()
-                ->withCount('trades')
-                ->when(! $this->showArchived, fn ($query) => $query->where('is_archived', false))
-                ->orderBy('is_archived')
-                ->orderBy('name')
-                ->get(),
-        ]);
-    }
-
-    /**
-     * Reset the form to its initial state.
-     */
-    private function resetForm(): void
-    {
-        $this->editingId = null;
-        $this->name = '';
-        $this->firmName = '';
-        $this->type = AccountType::Demo->value;
-        $this->currency = 'USD';
-        $this->balance = '10000';
+        return view(
+            view: 'livewire.accounts.index',
+            data: [
+                'accounts' => Account::query()
+                    ->withCount('trades')
+                    ->orderedByPriority()
+                    ->get(),
+            ]
+        );
     }
 }

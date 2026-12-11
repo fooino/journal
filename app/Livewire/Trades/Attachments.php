@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Livewire\Trades;
 
 use App\Actions\Trades\DeleteTradeAttachmentAction;
@@ -37,10 +35,7 @@ final class Attachments extends Component
      */
     public function add(): void
     {
-        $this->validate([
-            'screenshots' => ['array', 'max:8'],
-            'screenshots.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-        ]);
+        $this->doValidation();
 
         $trade = Trade::query()->findOrFail($this->tradeId);
 
@@ -51,12 +46,30 @@ final class Attachments extends Component
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    private function doValidation(): array
+    {
+        return $this->validate([
+            'screenshots' => [
+                'array',
+                'max:8',
+            ],
+            'screenshots.*' => [
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:10240',
+            ],
+        ]);
+    }
+
+    /**
      * Remove one screenshot.
      */
     public function delete(int $attachmentId): void
     {
         $attachment = TradeAttachment::query()
-            ->where('trade_id', $this->tradeId)
+            ->where(column: (new TradeAttachment)->qualifyColumn(column: 'trade_id'), value: $this->tradeId)
             ->findOrFail($attachmentId);
 
         app(DeleteTradeAttachmentAction::class)->execute(attachment: $attachment);
@@ -70,9 +83,9 @@ final class Attachments extends Component
     {
         return view(view: 'livewire.trades.attachments', data: [
             'attachments' => TradeAttachment::query()
-                ->where('trade_id', $this->tradeId)
-                ->orderBy('sort_order')
-                ->orderBy('id')
+                ->where(column: (new TradeAttachment)->qualifyColumn(column: 'trade_id'), value: $this->tradeId)
+                ->orderBy(column: (new TradeAttachment)->qualifyColumn(column: 'sort_order'))
+                ->orderBy(column: (new TradeAttachment)->qualifyColumn(column: 'id'))
                 ->get(),
         ]);
     }

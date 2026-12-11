@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Support\Timezone;
 
 use Carbon\CarbonImmutable;
@@ -20,7 +18,7 @@ trait HasLocalizedTimestamps
      * The Fooino date facade uses the Jalali calendar for official Iranian
      * timezones and Gregorian elsewhere.
      */
-    protected function toCalendarLocal(?DateTimeInterface $value): ?string
+    protected function toCalendarLocal(DateTimeInterface|null $value): string|null
     {
         if ($value === null) {
             return null;
@@ -40,7 +38,7 @@ trait HasLocalizedTimestamps
     /**
      * Convert a UTC timestamp to a Gregorian wall clock in the browser timezone.
      */
-    protected function toLocalTime(?DateTimeInterface $value, string $format = 'Y-m-d H:i:s'): ?string
+    protected function toLocalTime(DateTimeInterface|null $value, string $format = 'Y-m-d H:i:s'): string|null
     {
         if ($value === null) {
             return null;
@@ -54,7 +52,7 @@ trait HasLocalizedTimestamps
     /**
      * Convert a UTC timestamp to an ISO 8601 UTC string for data attributes.
      */
-    protected function toUtcIso(?DateTimeInterface $value): ?string
+    protected function toUtcIso(DateTimeInterface|null $value): string|null
     {
         return $value === null ? null : $this->asCarbon(value: $value)->utc()->toIso8601String();
     }

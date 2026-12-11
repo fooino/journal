@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Enums;
 
 enum TradeSource: string
@@ -15,7 +13,7 @@ enum TradeSource: string
     public function label(): string
     {
         return match ($this) {
-            self::Manual => 'Manual',
+            self::Manual  => 'Manual',
             self::Mt5Html => 'MetaTrader 5 statement',
         };
     }
