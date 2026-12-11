@@ -124,7 +124,7 @@ final class Index extends Component
      */
     private function applyPriorities(array $ids): void
     {
-        $step = max(1, (int) config('app.priority_step', 100));
+        $step = max(1, FOOINO_PRIORITY_STEP);
         $top = max((int) Account::query()->max('priority'), count($ids) * $step);
 
         DB::transaction(function () use ($ids, $step, $top): void {

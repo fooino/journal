@@ -13,9 +13,9 @@ use App\Models\Trade;
 use App\Services\Trades\TradeTimeline;
 use App\Support\Timezone\LocalDateTime;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use InvalidArgumentException;
 use Throwable;
 
 final class Show extends Component
@@ -25,19 +25,19 @@ final class Show extends Component
 
     public string|null $activeAction = null;
 
-    public string $exit_price = '';
+    public string|null $exit_price = null;
 
-    public string $exit_lots = '';
+    public string|null $exit_lots = null;
 
     public string $exit_at_local = '';
 
-    public string $exit_note = '';
+    public string|null $exit_note = null;
 
-    public string $level_price = '';
+    public string|null $level_price = null;
 
     public string $level_at_local = '';
 
-    public string $level_note = '';
+    public string|null $level_note = null;
 
     /**
      * Bind the page to a trade.
@@ -60,10 +60,10 @@ final class Show extends Component
 
         $this->activeAction = $action;
         $this->resetValidation();
-        $this->exit_price = '';
+        $this->exit_price = null;
         $this->exit_at_local = app(LocalDateTime::class)->nowForInput();
-        $this->exit_note = '';
-        $this->level_note = '';
+        $this->exit_note = null;
+        $this->level_note = null;
         $this->level_at_local = app(LocalDateTime::class)->nowForInput();
 
         if (in_array($action, ['reduce', 'close'], true)) {
@@ -71,11 +71,11 @@ final class Show extends Component
         }
 
         if ($action === 'stop') {
-            $this->level_price = $trade->current_stop_loss ?? '';
+            $this->level_price = $trade->current_stop_loss;
         }
 
         if ($action === 'target') {
-            $this->level_price = $trade->current_take_profit ?? '';
+            $this->level_price = $trade->current_take_profit;
         }
     }
 
@@ -104,16 +104,37 @@ final class Show extends Component
      */
     public function recordExit(): void
     {
+        $validated = $this->doValidation([
+            'exit_price' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'exit_lots' => [
+                Rule::requiredIf($this->activeAction !== 'close'),
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'exit_at_local' => [
+                'required',
+                'string',
+            ],
+            'exit_note' => [
+                'nullable',
+                'string',
+                'max:1000',
+            ],
+        ]);
+
         $trade = $this->trade();
 
         try {
-            $price = $this->normalizeNumber($this->exit_price);
-            $lots = $this->activeAction === 'close'
-                ? $trade->remainingLots()
-                : $this->normalizeNumber($this->exit_lots);
-            $exitedAt = app(LocalDateTime::class)->toUtc(value: $this->exit_at_local);
+            $exitedAt = app(LocalDateTime::class)->toUtc(value: $validated['exit_at_local']);
         } catch (Throwable) {
-            $this->addError(name: 'exit_price', message: 'Enter a valid exit price, lot size and time.');
+            $this->addError(name: 'exit_at_local', message: 'Enter a valid exit time.');
 
             return;
         }
@@ -123,9 +144,11 @@ final class Show extends Component
                 trade: $trade,
                 input: new TradeExitInput(
                     exitedAt: $exitedAt,
-                    price: $price,
-                    lotSize: $lots,
-                    note: $this->exit_note !== '' ? trim($this->exit_note) : null,
+                    price: $validated['exit_price'],
+                    lotSize: $this->activeAction === 'close'
+                        ? $trade->remainingLots()
+                        : $validated['exit_lots'],
+                    note: $validated['exit_note'],
                 ),
             );
         } catch (InvalidTradeException $exception) {
@@ -143,11 +166,28 @@ final class Show extends Component
      */
     public function moveStop(): void
     {
+        $validated = $this->doValidation([
+            'level_price' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'level_at_local' => [
+                'required',
+                'string',
+            ],
+            'level_note' => [
+                'nullable',
+                'string',
+                'max:1000',
+            ],
+        ]);
+
         try {
-            $price = $this->normalizeNumber($this->level_price);
-            $occurredAt = app(LocalDateTime::class)->toUtc(value: $this->level_at_local);
+            $occurredAt = app(LocalDateTime::class)->toUtc(value: $validated['level_at_local']);
         } catch (Throwable) {
-            $this->addError(name: 'level_price', message: 'Enter a valid price and time.');
+            $this->addError(name: 'level_at_local', message: 'Enter a valid time.');
 
             return;
         }
@@ -156,8 +196,8 @@ final class Show extends Component
             app(MoveStopLossAction::class)->execute(
                 trade: $this->trade(),
                 occurredAt: $occurredAt,
-                price: $price,
-                note: $this->level_note !== '' ? trim($this->level_note) : null,
+                price: $validated['level_price'],
+                note: $validated['level_note'],
             );
         } catch (InvalidTradeException $exception) {
             $this->addError(name: 'level_price', message: $exception->getMessage());
@@ -174,11 +214,28 @@ final class Show extends Component
      */
     public function moveTarget(): void
     {
+        $validated = $this->doValidation([
+            'level_price' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'level_at_local' => [
+                'required',
+                'string',
+            ],
+            'level_note' => [
+                'nullable',
+                'string',
+                'max:1000',
+            ],
+        ]);
+
         try {
-            $price = $this->normalizeNumber($this->level_price);
-            $occurredAt = app(LocalDateTime::class)->toUtc(value: $this->level_at_local);
+            $occurredAt = app(LocalDateTime::class)->toUtc(value: $validated['level_at_local']);
         } catch (Throwable) {
-            $this->addError(name: 'level_price', message: 'Enter a valid price and time.');
+            $this->addError(name: 'level_at_local', message: 'Enter a valid time.');
 
             return;
         }
@@ -187,8 +244,8 @@ final class Show extends Component
             app(MoveTakeProfitAction::class)->execute(
                 trade: $this->trade(),
                 occurredAt: $occurredAt,
-                price: $price,
-                note: $this->level_note !== '' ? trim($this->level_note) : null,
+                price: $validated['level_price'],
+                note: $validated['level_note'],
             );
         } catch (InvalidTradeException $exception) {
             $this->addError(name: 'level_price', message: $exception->getMessage());
@@ -198,6 +255,21 @@ final class Show extends Component
 
         $this->activeAction = null;
         $this->dispatch('notify', message: 'Take profit updated.', variant: 'success');
+    }
+
+    /**
+     * @param  array<string, mixed>  $rules
+     * @return array<string, mixed>
+     */
+    private function doValidation(array $rules): array
+    {
+        $this->exit_price = nullIfBlank(value: $this->exit_price);
+        $this->exit_lots = nullIfBlank(value: $this->exit_lots);
+        $this->exit_note = $this->exit_note === null ? null : nullIfBlank(value: $this->exit_note);
+        $this->level_price = nullIfBlank(value: $this->level_price);
+        $this->level_note = $this->level_note === null ? null : nullIfBlank(value: $this->level_note);
+
+        return $this->validate($rules);
     }
 
     /**
@@ -239,20 +311,6 @@ final class Show extends Component
         return Trade::query()
             ->with(relations: ['account', 'symbol', 'exits', 'adjustments', 'tags', 'emotions', 'attachments'])
             ->findOrFail($this->tradeId);
-    }
-
-    /**
-     * Normalize a numeric form input to a plain decimal string.
-     */
-    private function normalizeNumber(string $value): string
-    {
-        $sanitized = sanitizeNumber(value: $value);
-
-        if (!is_string($sanitized) && !is_int($sanitized) && !is_float($sanitized)) {
-            throw new InvalidArgumentException(message: 'The value is not a number.');
-        }
-
-        return trimTrailingZeros($sanitized);
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Models\Account;
 use App\Support\Accounts\SelectedAccount;
 use App\Services\Imports\Mt5\Mt5StatementImporter;
 use Fooino\Core\Facades\Date as FooinoDate;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
@@ -23,9 +24,9 @@ final class Create extends Component
 
     public TemporaryUploadedFile|null $statement = null;
 
-    public string $account_id = '';
+    public string|null $account_id = null;
 
-    public string $statement_timezone = 'UTC';
+    public string|null $statement_timezone = null;
 
     public bool $includeCancelledOrders = true;
 
@@ -50,22 +51,16 @@ final class Create extends Component
      */
     public function analyze(): void
     {
-        $this->validate([
-            'statement'          => ['required', 'file', 'extensions:html,htm', 'max:10240'],
-            'account_id'         => ['required', 'integer', Rule::exists(table: 'accounts', column: 'id')],
-            'statement_timezone' => ['required', 'string', function (string $attribute, mixed $value, \Closure $fail): void {
-                if (!is_string($value) || !FooinoDate::validateTimezone(timezone: $value)) {
-                    $fail('Choose a valid timezone for the statement timestamps.');
-                }
-            }],
-            'includeCancelledOrders' => ['boolean'],
-        ]);
+        $validated = $this->doValidation();
+
+        $this->account_id = $validated['account_id'];
+        $this->statement_timezone = $validated['statement_timezone'];
 
         try {
             $preview = app(Mt5StatementImporter::class)->analyze(
                 contents: $this->contents(),
-                accountId: (int) $this->account_id,
-                statementTimezone: $this->statement_timezone,
+                accountId: (int) $validated['account_id'],
+                statementTimezone: $validated['statement_timezone'],
                 includeCancelledOrders: $this->includeCancelledOrders,
             );
         } catch (InvalidStatementException $exception) {
@@ -82,6 +77,41 @@ final class Create extends Component
         $this->preview = $preview->toArray();
         $this->result = null;
         $this->stage = 'preview';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function doValidation(): array
+    {
+        $this->account_id = (string) nullIfBlank(value: $this->account_id);
+        $this->statement_timezone = nullIfBlank(value: $this->statement_timezone);
+
+        return $this->validate([
+            'statement' => [
+                'required',
+                'file',
+                'extensions:html,htm',
+                'max:10240',
+            ],
+            'account_id' => [
+                'required',
+                'integer',
+                Rule::exists(table: 'accounts', column: 'id'),
+            ],
+            'statement_timezone' => [
+                'required',
+                'string',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (!is_string($value) || !FooinoDate::validateTimezone(timezone: $value)) {
+                        $fail('Choose a valid timezone for the statement timestamps.');
+                    }
+                },
+            ],
+            'includeCancelledOrders' => [
+                'boolean',
+            ],
+        ]);
     }
 
     /**

@@ -36,7 +36,7 @@ final readonly class SaveAccountAction
             ];
 
             if ($account === null) {
-                $attributes['priority'] = (int) Account::query()->max('priority') + (int) config('app.priority_step', 100);
+                $attributes['priority'] = (int) Account::query()->max('priority') + FOOINO_PRIORITY_STEP;
                 $attributes['current_balance'] = $balance;
 
                 return Account::query()->create($attributes);

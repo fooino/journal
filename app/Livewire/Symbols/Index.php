@@ -8,13 +8,11 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use InvalidArgumentException;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
-use Throwable;
 
 #[Title('Symbols')]
 final class Index extends Component
@@ -25,19 +23,19 @@ final class Index extends Component
 
     public int|null $editingId = null;
 
-    public string $name = '';
+    public string|null $name = null;
 
-    public string $displayName = '';
+    public string|null $displayName = null;
 
     public string $type = 'forex';
 
-    public string $baseCurrency = '';
+    public string|null $baseCurrency = null;
 
     public string $quoteCurrency = 'USD';
 
-    public string $contractSize = '100000';
+    public string|null $contractSize = '100000';
 
-    public string $pointSize = '0.00001';
+    public string|null $pointSize = '0.00001';
 
     public bool $isActive = true;
 
@@ -62,12 +60,12 @@ final class Index extends Component
 
         $this->editingId = $symbol->id;
         $this->name = $symbol->name;
-        $this->displayName = $symbol->display_name ?? '';
+        $this->displayName = nullIfBlank(value: $symbol->display_name);
         $this->type = $symbol->type->value;
         $this->baseCurrency = $symbol->base_currency;
         $this->quoteCurrency = $symbol->quote_currency;
         $this->contractSize = $symbol->contract_size;
-        $this->pointSize = $symbol->point_size ?? '';
+        $this->pointSize = nullIfBlank(value: $symbol->point_size);
         $this->isActive = $symbol->is_active;
         $this->logo = null;
         $this->showForm = true;
@@ -79,41 +77,16 @@ final class Index extends Component
      */
     public function save(): void
     {
-        $this->name = Str::upper(trim($this->name));
-        $this->baseCurrency = Str::upper(trim($this->baseCurrency));
-        $this->quoteCurrency = Str::upper(trim($this->quoteCurrency));
-
-        try {
-            $contractSize = $this->normalizeNumber($this->contractSize);
-            $pointSize = $this->pointSize === '' ? null : $this->normalizeNumber($this->pointSize);
-            $this->contractSize = $contractSize;
-            $this->pointSize = $pointSize ?? '';
-        } catch (Throwable) {
-            $this->addError(name: 'contractSize', message: 'Enter valid numeric contract and point sizes.');
-
-            return;
-        }
-
-        $validated = $this->validate([
-            'name'          => ['required', 'string', 'max:40', Rule::unique(table: 'symbols', column: 'name')->ignore($this->editingId)],
-            'displayName'   => ['nullable', 'string', 'max:80'],
-            'type'          => ['required', Rule::enum(SymbolType::class)],
-            'baseCurrency'  => ['required', 'string', 'max:10'],
-            'quoteCurrency' => ['required', 'string', 'max:10'],
-            'contractSize'  => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'pointSize'     => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'logo'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'isActive'      => ['boolean'],
-        ]);
+        $validated = $this->doValidation();
 
         $attributes = [
             'name'           => $validated['name'],
-            'display_name'   => $validated['displayName'] ?: null,
+            'display_name'   => $validated['displayName'],
             'type'           => SymbolType::from($validated['type']),
             'base_currency'  => $validated['baseCurrency'],
             'quote_currency' => $validated['quoteCurrency'],
-            'contract_size'  => $contractSize,
-            'point_size'     => $pointSize,
+            'contract_size'  => $validated['contractSize'],
+            'point_size'     => $validated['pointSize'],
             'is_active'      => $validated['isActive'],
         ];
 
@@ -143,7 +116,7 @@ final class Index extends Component
                 );
             }
 
-            $attributes['priority'] = (int) Symbol::query()->max('priority') + (int) config('app.priority_step', 100);
+            $attributes['priority'] = (int) Symbol::query()->max('priority') + FOOINO_PRIORITY_STEP;
             Symbol::query()->create($attributes);
             $message = 'Symbol added.';
         }
@@ -212,6 +185,68 @@ final class Index extends Component
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    private function doValidation(): array
+    {
+        $this->name = Str::upper((string) nullIfBlank(value: $this->name));
+        $this->displayName = $this->displayName === null ? null : nullIfBlank(value: $this->displayName);
+        $this->baseCurrency = Str::upper((string) nullIfBlank(value: $this->baseCurrency));
+        $this->quoteCurrency = Str::upper((string) nullIfBlank(value: $this->quoteCurrency));
+        $this->contractSize = nullIfBlank(value: $this->contractSize);
+        $this->pointSize = nullIfBlank(value: $this->pointSize);
+
+        return $this->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:40',
+                Rule::unique(table: 'symbols', column: 'name')->ignore($this->editingId),
+            ],
+            'displayName' => [
+                'nullable',
+                'string',
+                'max:80',
+            ],
+            'type' => [
+                'required',
+                Rule::enum(SymbolType::class),
+            ],
+            'baseCurrency' => [
+                'required',
+                'string',
+                'max:10',
+            ],
+            'quoteCurrency' => [
+                'required',
+                'string',
+                'max:10',
+            ],
+            'contractSize' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'pointSize' => [
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'logo' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+            'isActive' => [
+                'boolean',
+            ],
+        ]);
+    }
+
+    /**
      * Render the instrument library.
      */
     public function render(): View
@@ -259,7 +294,7 @@ final class Index extends Component
      */
     private function applyPriorities(array $ids): void
     {
-        $step = max(1, (int) config('app.priority_step', 100));
+        $step = max(1, FOOINO_PRIORITY_STEP);
         $top = max((int) Symbol::query()->max('priority'), count($ids) * $step);
 
         DB::transaction(function () use ($ids, $step, $top): void {
@@ -270,29 +305,15 @@ final class Index extends Component
     }
 
     /**
-     * Normalize a numeric form input to a plain decimal string.
-     */
-    private function normalizeNumber(string $value): string
-    {
-        $sanitized = sanitizeNumber(value: $value);
-
-        if (!is_string($sanitized) && !is_int($sanitized) && !is_float($sanitized)) {
-            throw new InvalidArgumentException(message: 'The value is not a number.');
-        }
-
-        return trimTrailingZeros($sanitized);
-    }
-
-    /**
      * Reset the form to its initial state.
      */
     private function resetForm(): void
     {
         $this->editingId = null;
-        $this->name = '';
-        $this->displayName = '';
+        $this->name = null;
+        $this->displayName = null;
         $this->type = SymbolType::Forex->value;
-        $this->baseCurrency = '';
+        $this->baseCurrency = null;
         $this->quoteCurrency = 'USD';
         $this->contractSize = '100000';
         $this->pointSize = '0.00001';

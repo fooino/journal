@@ -26,11 +26,11 @@ final class Calendar extends Component
 
     public string|null $selectedDate = null;
 
-    public string $preSessionNotes = '';
+    public string|null $preSessionNotes = null;
 
-    public string $postSessionNotes = '';
+    public string|null $postSessionNotes = null;
 
-    public string $marketNotes = '';
+    public string|null $marketNotes = null;
 
     /**
      * Start on the current local month.
@@ -87,9 +87,9 @@ final class Calendar extends Component
         $this->selectedDate = $selected->toDateString();
         $note = DailyNote::query()->where(column: (new DailyNote)->qualifyColumn(column: 'note_date'), value: $this->selectedDate)->first();
 
-        $this->preSessionNotes = $note === null ? '' : ($note->pre_session_notes ?? '');
-        $this->postSessionNotes = $note === null ? '' : ($note->post_session_notes ?? '');
-        $this->marketNotes = $note === null ? '' : ($note->market_notes ?? '');
+        $this->preSessionNotes = $note?->pre_session_notes;
+        $this->postSessionNotes = $note?->post_session_notes;
+        $this->marketNotes = $note?->market_notes;
     }
 
     /**
@@ -98,9 +98,9 @@ final class Calendar extends Component
     public function closeDay(): void
     {
         $this->selectedDate = null;
-        $this->preSessionNotes = '';
-        $this->postSessionNotes = '';
-        $this->marketNotes = '';
+        $this->preSessionNotes = null;
+        $this->postSessionNotes = null;
+        $this->marketNotes = null;
         $this->resetValidation();
     }
 
@@ -113,23 +113,50 @@ final class Calendar extends Component
             return;
         }
 
-        $validated = $this->validate([
-            'selectedDate'     => ['required', 'date_format:Y-m-d'],
-            'preSessionNotes'  => ['nullable', 'string', 'max:20000'],
-            'postSessionNotes' => ['nullable', 'string', 'max:20000'],
-            'marketNotes'      => ['nullable', 'string', 'max:20000'],
-        ]);
+        $validated = $this->doValidation();
 
         DailyNote::query()->updateOrCreate(
             attributes: ['note_date' => $validated['selectedDate']],
             values: [
-                'pre_session_notes'  => trim((string) $this->preSessionNotes) ?: null,
-                'post_session_notes' => trim((string) $this->postSessionNotes) ?: null,
-                'market_notes'       => trim((string) $this->marketNotes) ?: null,
+                'pre_session_notes'  => $validated['preSessionNotes'],
+                'post_session_notes' => $validated['postSessionNotes'],
+                'market_notes'       => $validated['marketNotes'],
             ],
         );
 
         $this->dispatch('notify', message: 'Daily notes saved.', variant: 'success');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function doValidation(): array
+    {
+        $this->preSessionNotes = $this->preSessionNotes === null ? null : nullIfBlank(value: $this->preSessionNotes);
+        $this->postSessionNotes = $this->postSessionNotes === null ? null : nullIfBlank(value: $this->postSessionNotes);
+        $this->marketNotes = $this->marketNotes === null ? null : nullIfBlank(value: $this->marketNotes);
+
+        return $this->validate([
+            'selectedDate' => [
+                'required',
+                'date_format:Y-m-d',
+            ],
+            'preSessionNotes' => [
+                'nullable',
+                'string',
+                'max:20000',
+            ],
+            'postSessionNotes' => [
+                'nullable',
+                'string',
+                'max:20000',
+            ],
+            'marketNotes' => [
+                'nullable',
+                'string',
+                'max:20000',
+            ],
+        ]);
     }
 
     /**

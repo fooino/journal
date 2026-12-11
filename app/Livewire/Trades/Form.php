@@ -24,7 +24,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
-use InvalidArgumentException;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -52,25 +51,25 @@ final class Form extends Component
 
     public string $opened_at_local = '';
 
-    public string $entry_price = '';
+    public string|null $entry_price = null;
 
-    public string $initial_stop_loss = '';
+    public string|null $initial_stop_loss = null;
 
-    public string $initial_take_profit = '';
+    public string|null $initial_take_profit = null;
 
-    public string $lot_size = '0.01';
+    public string|null $lot_size = '0.01';
 
-    public string $conversion_rate = '1';
+    public string|null $conversion_rate = '1';
 
-    public string $commission = '0';
+    public string|null $commission = '0';
 
-    public string $swap = '0';
+    public string|null $swap = '0';
 
-    public string $mae_price = '';
+    public string|null $mae_price = null;
 
-    public string $mfe_price = '';
+    public string|null $mfe_price = null;
 
-    public string $notes = '';
+    public string|null $notes = null;
 
     public string $tag_search = '';
 
@@ -91,11 +90,11 @@ final class Form extends Component
 
     public string $exit_at_local = '';
 
-    public string $exit_price = '';
+    public string|null $exit_price = null;
 
-    public string $exit_lots = '';
+    public string|null $exit_lots = null;
 
-    public string $exit_note = '';
+    public string|null $exit_note = null;
 
     /**
      * @var array<int, array{id: int, name: string, currency: string, balance: string, balance_display: string}>
@@ -126,15 +125,15 @@ final class Form extends Component
                 ? app(LocalDateTime::class)->nowForInput()
                 : app(LocalDateTime::class)->toInput(value: $trade->opened_at);
             $this->entry_price = $trade->entry_price;
-            $this->initial_stop_loss = $trade->initial_stop_loss ?? '';
-            $this->initial_take_profit = $trade->initial_take_profit ?? '';
+            $this->initial_stop_loss = nullIfBlank(value: $trade->initial_stop_loss);
+            $this->initial_take_profit = nullIfBlank(value: $trade->initial_take_profit);
             $this->lot_size = $trade->lot_size;
             $this->conversion_rate = $trade->conversion_rate;
             $this->commission = $trade->commission;
             $this->swap = $trade->swap;
-            $this->mae_price = $trade->mae_price ?? '';
-            $this->mfe_price = $trade->mfe_price ?? '';
-            $this->notes = $trade->notes ?? '';
+            $this->mae_price = nullIfBlank(value: $trade->mae_price);
+            $this->mfe_price = nullIfBlank(value: $trade->mfe_price);
+            $this->notes = nullIfBlank(value: $trade->notes);
             $this->tag_ids = $trade->tags()->pluck('tags.id')->map(static fn($id): int => (int) $id)->all();
 
             $trade->load(relations: 'emotions');
@@ -169,14 +168,10 @@ final class Form extends Component
      */
     public function save(): void
     {
-        if (!$this->normalizeDecimalInputs()) {
-            return;
-        }
-
-        $validated = $this->validate();
+        $validated = $this->doValidation();
 
         try {
-            $openedAt = app(LocalDateTime::class)->toUtc(value: $this->opened_at_local);
+            $openedAt = app(LocalDateTime::class)->toUtc(value: $validated['opened_at_local']);
         } catch (Throwable) {
             $this->addError(name: 'opened_at_local', message: 'Enter a valid entry date and time.');
 
@@ -188,15 +183,13 @@ final class Form extends Component
         if ($this->requiresExit()) {
             try {
                 $exit = new TradeExitInput(
-                    exitedAt: app(LocalDateTime::class)->toUtc(value: $this->exit_at_local !== '' ? $this->exit_at_local : $this->opened_at_local),
-                    price: $this->normalizeNumber($this->exit_price),
-                    lotSize: $this->blank($this->exit_lots)
-                        ? $this->lot_size
-                        : $this->normalizeNumber($this->exit_lots),
-                    note: $this->blank($this->exit_note) ? null : trim($this->exit_note),
+                    exitedAt: app(LocalDateTime::class)->toUtc(value: $validated['exit_at_local'] !== '' ? $validated['exit_at_local'] : $validated['opened_at_local']),
+                    price: $validated['exit_price'],
+                    lotSize: $validated['exit_lots'] === null ? $validated['lot_size'] : $validated['exit_lots'],
+                    note: $validated['exit_note'],
                 );
             } catch (Throwable) {
-                $this->addError(name: 'exit_price', message: 'Enter a valid exit price and lot size.');
+                $this->addError(name: 'exit_at_local', message: 'Enter a valid exit date and time.');
 
                 return;
             }
@@ -209,16 +202,16 @@ final class Form extends Component
             orderType: OrderType::from($validated['order_type']),
             status: TradeStatus::from($validated['status']),
             openedAt: $openedAt,
-            entryPrice: $this->entry_price,
-            initialStopLoss: $this->blank($this->initial_stop_loss) ? null : $this->initial_stop_loss,
-            initialTakeProfit: $this->blank($this->initial_take_profit) ? null : $this->initial_take_profit,
-            lotSize: $this->lot_size,
-            conversionRate: $this->conversion_rate,
-            commission: $this->commission,
-            swap: $this->swap,
-            maePrice: $this->blank($this->mae_price) ? null : $this->mae_price,
-            mfePrice: $this->blank($this->mfe_price) ? null : $this->mfe_price,
-            notes: $this->blank($this->notes) ? null : trim($this->notes),
+            entryPrice: $validated['entry_price'],
+            initialStopLoss: $validated['initial_stop_loss'],
+            initialTakeProfit: $validated['initial_take_profit'],
+            lotSize: $validated['lot_size'],
+            conversionRate: $validated['conversion_rate'],
+            commission: $validated['commission'],
+            swap: $validated['swap'],
+            maePrice: $validated['mae_price'],
+            mfePrice: $validated['mfe_price'],
+            notes: $validated['notes'],
             tagIds: array_values(array_map(static fn($id): int => (int) $id, $this->tag_ids)),
             emotionIdsBefore: array_values(array_map(static fn($id): int => (int) $id, $this->emotion_ids_before)),
             emotionIdsAfter: array_values(array_map(static fn($id): int => (int) $id, $this->emotion_ids_after)),
@@ -384,45 +377,157 @@ final class Form extends Component
     }
 
     /**
-     * Validation rules for the trade plan.
-     *
-     * @return array<string, array<int, mixed>>
+     * @return array<string, mixed>
      */
-    protected function rules(): array
+    private function doValidation(): array
     {
+        $this->normalizeInputs();
+
         $requiresStop = in_array($this->status, [TradeStatus::Open->value, TradeStatus::Closed->value], true);
         $requiresExit = $this->requiresExit();
 
-        return [
-            'account_id'           => ['required', 'integer', Rule::exists(table: 'accounts', column: 'id')],
-            'symbol_id'            => ['required', 'integer', Rule::exists(table: 'symbols', column: 'id')],
-            'direction'            => ['required', Rule::enum(Direction::class)],
-            'order_type'           => ['required', Rule::enum(OrderType::class)],
-            'status'               => ['required', Rule::enum(TradeStatus::class)],
-            'opened_at_local'      => ['required', 'string', 'max:19'],
-            'entry_price'          => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'initial_stop_loss'    => [Rule::requiredIf($requiresStop), 'nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'initial_take_profit'  => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'lot_size'             => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'conversion_rate'      => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'commission'           => ['required', 'numeric', 'decimal:0,10', 'min:0'],
-            'swap'                 => ['required', 'numeric', 'decimal:0,10'],
-            'mae_price'            => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'mfe_price'            => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'notes'                => ['nullable', 'string', 'max:20000'],
-            'tag_ids'              => ['array'],
-            'tag_ids.*'            => ['integer', Rule::exists(table: 'tags', column: 'id')],
-            'emotion_ids_before'   => ['array'],
-            'emotion_ids_before.*' => ['integer', Rule::exists(table: 'emotions', column: 'id')],
-            'emotion_ids_after'    => ['array'],
-            'emotion_ids_after.*'  => ['integer', Rule::exists(table: 'emotions', column: 'id')],
-            'screenshots'          => ['array', 'max:8'],
-            'screenshots.*'        => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-            'exit_at_local'        => [$requiresExit ? 'required' : 'nullable', 'string', 'max:19'],
-            'exit_price'           => [$requiresExit ? 'required' : 'nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'exit_lots'            => ['nullable', 'numeric', 'decimal:0,10', 'gt:0'],
-            'exit_note'            => ['nullable', 'string', 'max:1000'],
-        ];
+        return $this->validate([
+            'account_id' => [
+                'required',
+                'integer',
+                Rule::exists(table: 'accounts', column: 'id'),
+            ],
+            'symbol_id' => [
+                'required',
+                'integer',
+                Rule::exists(table: 'symbols', column: 'id'),
+            ],
+            'direction' => [
+                'required',
+                Rule::enum(Direction::class),
+            ],
+            'order_type' => [
+                'required',
+                Rule::enum(OrderType::class),
+            ],
+            'status' => [
+                'required',
+                Rule::enum(TradeStatus::class),
+            ],
+            'opened_at_local' => [
+                'required',
+                'string',
+                'max:19',
+            ],
+            'entry_price' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'initial_stop_loss' => [
+                Rule::requiredIf($requiresStop),
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'initial_take_profit' => [
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'lot_size' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'conversion_rate' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'commission' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'min:0',
+            ],
+            'swap' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+            ],
+            'mae_price' => [
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'mfe_price' => [
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'notes' => [
+                'nullable',
+                'string',
+                'max:20000',
+            ],
+            'tag_ids' => [
+                'array',
+            ],
+            'tag_ids.*' => [
+                'integer',
+                Rule::exists(table: 'tags', column: 'id'),
+            ],
+            'emotion_ids_before' => [
+                'array',
+            ],
+            'emotion_ids_before.*' => [
+                'integer',
+                Rule::exists(table: 'emotions', column: 'id'),
+            ],
+            'emotion_ids_after' => [
+                'array',
+            ],
+            'emotion_ids_after.*' => [
+                'integer',
+                Rule::exists(table: 'emotions', column: 'id'),
+            ],
+            'screenshots' => [
+                'array',
+                'max:8',
+            ],
+            'screenshots.*' => [
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:10240',
+            ],
+            'exit_at_local' => [
+                Rule::requiredIf($requiresExit),
+                'nullable',
+                'string',
+                'max:19',
+            ],
+            'exit_price' => [
+                Rule::requiredIf($requiresExit),
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'exit_lots' => [
+                'nullable',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'exit_note' => [
+                'nullable',
+                'string',
+                'max:1000',
+            ],
+        ]);
     }
 
     /**
@@ -435,7 +540,7 @@ final class Form extends Component
         $account = collect($this->accounts)->firstWhere('id', $this->account_id);
         $symbol = collect($this->symbols)->firstWhere('id', $this->symbol_id);
 
-        if ($account === null || $symbol === null || $this->blank($this->entry_price) || $this->blank($this->initial_stop_loss)) {
+        if ($account === null || $symbol === null || $this->blank($this->entry_price) || $this->blank($this->initial_stop_loss) || $this->blank($this->lot_size) || $this->blank($this->conversion_rate)) {
             return $empty;
         }
 
@@ -443,11 +548,11 @@ final class Form extends Component
             $metrics = app(TradePlanningService::class)->calculate(
                 accountBalance: $account['balance'],
                 contractSize: $symbol['contract_size'],
-                conversionRate: $this->conversion_rate,
-                entryPrice: $this->entry_price,
-                initialStopLoss: $this->initial_stop_loss,
-                initialTakeProfit: $this->blank($this->initial_take_profit) ? null : $this->initial_take_profit,
-                lotSize: $this->lot_size,
+                conversionRate: (string) $this->conversion_rate,
+                entryPrice: (string) $this->entry_price,
+                initialStopLoss: (string) $this->initial_stop_loss,
+                initialTakeProfit: $this->initial_take_profit,
+                lotSize: (string) $this->lot_size,
             );
         } catch (Throwable) {
             return $empty;
@@ -469,52 +574,27 @@ final class Form extends Component
     }
 
     /**
-     * Normalize decimal strings before validation and persistence.
+     * Normalize blank form values before validation.
      */
-    private function normalizeDecimalInputs(): bool
+    private function normalizeInputs(): void
     {
-        $fields = [
+        foreach ([
             'entry_price', 'initial_stop_loss', 'initial_take_profit', 'lot_size', 'conversion_rate',
             'commission', 'swap', 'mae_price', 'mfe_price', 'exit_price', 'exit_lots',
-        ];
-
-        foreach ($fields as $field) {
-            if ($this->blank($this->{$field})) {
-                continue;
-            }
-
-            try {
-                $this->{$field} = $this->normalizeNumber($this->{$field});
-            } catch (Throwable) {
-                $this->addError(name: $field, message: 'Enter a valid number without malformed separators.');
-
-                return false;
-            }
+        ] as $field) {
+            $this->{$field} = nullIfBlank(value: $this->{$field});
         }
 
-        return true;
+        $this->notes = $this->notes === null ? null : nullIfBlank(value: $this->notes);
+        $this->exit_note = $this->exit_note === null ? null : nullIfBlank(value: $this->exit_note);
     }
 
     /**
      * Determine whether a string is blank.
      */
-    private function blank(string $value): bool
+    private function blank(string|null $value): bool
     {
-        return trim($value) === '';
-    }
-
-    /**
-     * Normalize a numeric form input to a plain decimal string.
-     */
-    private function normalizeNumber(string $value): string
-    {
-        $sanitized = sanitizeNumber(value: $value);
-
-        if (!is_string($sanitized) && !is_int($sanitized) && !is_float($sanitized)) {
-            throw new InvalidArgumentException(message: 'The value is not a number.');
-        }
-
-        return trimTrailingZeros($sanitized);
+        return $value === null || trim($value) === '';
     }
 
     /**

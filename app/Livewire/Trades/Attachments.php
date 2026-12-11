@@ -35,10 +35,7 @@ final class Attachments extends Component
      */
     public function add(): void
     {
-        $this->validate([
-            'screenshots'   => ['array', 'max:8'],
-            'screenshots.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-        ]);
+        $this->doValidation();
 
         $trade = Trade::query()->findOrFail($this->tradeId);
 
@@ -46,6 +43,24 @@ final class Attachments extends Component
 
         $this->screenshots = [];
         $this->dispatch('notify', message: 'Screenshots attached.', variant: 'success');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function doValidation(): array
+    {
+        return $this->validate([
+            'screenshots' => [
+                'array',
+                'max:8',
+            ],
+            'screenshots.*' => [
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:10240',
+            ],
+        ]);
     }
 
     /**

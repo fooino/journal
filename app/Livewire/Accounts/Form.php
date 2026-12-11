@@ -11,28 +11,27 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-use Throwable;
 
 #[Title('Account')]
 final class Form extends Component
 {
     public int|null $accountId = null;
 
-    public string $name = '';
+    public string|null $name = null;
 
-    public string $firmName = '';
+    public string|null $firmName = null;
 
-    public string $clientId = '';
+    public string|null $clientId = null;
 
     public string $type = 'demo';
 
-    public string $balance = '10000';
+    public string|null $balance = '10000';
 
-    public string $dailyMaxDrawdownPercent = '';
+    public string|null $dailyMaxDrawdownPercent = null;
 
-    public string $maxDrawdownPercent = '';
+    public string|null $maxDrawdownPercent = null;
 
-    public string $targetPercent = '';
+    public string|null $targetPercent = null;
 
     public function mount(Account|null $account = null): void
     {
@@ -41,42 +40,23 @@ final class Form extends Component
         }
 
         $this->accountId = $account->id;
-        $this->name = $account->name;
-        $this->firmName = $account->firm_name ?? '';
-        $this->clientId = $account->client_id ?? '';
+
+        $this->name = nullIfBlank(value: $account->name);
+        $this->firmName = nullIfBlank(value: $account->firm_name);
+        $this->clientId = nullIfBlank(value: $account->client_id);
+        
         $this->type = $account->type->value;
-        $this->balance = $account->balance;
-        $this->dailyMaxDrawdownPercent = $account->daily_max_drawdown_percent ?? '';
-        $this->maxDrawdownPercent = $account->max_drawdown_percent ?? '';
-        $this->targetPercent = $account->target_percent ?? '';
+        $this->balance = nullIfBlank(value: $account->balance);
+        
+        $this->dailyMaxDrawdownPercent = nullIfBlankOrZero(value: $account->daily_max_drawdown_percent);
+        $this->maxDrawdownPercent = nullIfBlankOrZero(value: $account->max_drawdown_percent);
+        $this->targetPercent = nullIfBlankOrZero(value: $account->target_percent);
     }
 
     public function save(SaveAccountAction $saveAccount): void
     {
-        $accountType = AccountType::tryFrom($this->type) ?? AccountType::Demo;
-        $rules = [
-            'name'                    => ['required', 'string', 'max:120'],
-            'firmName'                => ['nullable', 'string', 'max:120'],
-            'clientId'                => ['required', 'string', 'max:40', Rule::unique(table: 'accounts', column: 'client_id')->ignore($this->accountId)],
-            'type'                    => ['required', Rule::enum(AccountType::class)],
-            'balance'                 => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'dailyMaxDrawdownPercent' => [$accountType->isProp() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
-            'maxDrawdownPercent'      => [$accountType->isProp() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
-            'targetPercent'           => [$accountType->requiresTarget() ? 'required' : 'nullable', 'numeric', 'decimal:0,5', 'gt:0', 'lte:100'],
-        ];
-
-        $validated = $this->validate($rules);
-
-        try {
-            $balance = trimTrailingZeros($this->balance);
-            $daily = $this->decimalOrNull($this->dailyMaxDrawdownPercent);
-            $max = $this->decimalOrNull($this->maxDrawdownPercent);
-            $target = $this->decimalOrNull($this->targetPercent);
-        } catch (Throwable) {
-            $this->addError(name: 'balance', message: 'Enter valid numeric values.');
-
-            return;
-        }
+        $validated = $this->doValidation();
+        $accountType = AccountType::from($validated['type']);
 
         $account = $this->accountId === null
             ? null
@@ -84,14 +64,14 @@ final class Form extends Component
 
         $account = $saveAccount->execute(
             data: new AccountData(
-                name: trim($validated['name']),
-                firmName: trim((string) ($validated['firmName'] ?? '')) ?: null,
-                clientId: trim($validated['clientId']),
+                name: $validated['name'],
+                firmName: $validated['firmName'],
+                clientId: $validated['clientId'],
                 type: $accountType,
-                balance: $balance,
-                dailyMaxDrawdownPercent: $daily,
-                maxDrawdownPercent: $max,
-                targetPercent: $target,
+                balance: $validated['balance'],
+                dailyMaxDrawdownPercent: $validated['dailyMaxDrawdownPercent'],
+                maxDrawdownPercent: $validated['maxDrawdownPercent'],
+                targetPercent: $validated['targetPercent'],
             ),
             account: $account,
         );
@@ -116,12 +96,77 @@ final class Form extends Component
         ])->title($this->accountId === null ? 'New account' : 'Edit account');
     }
 
-    private function decimalOrNull(string $value): string|null
+    /**
+     * @return array<string, mixed>
+     */
+    private function doValidation(): array
     {
-        try {
-            return $value === '' ? null : trimTrailingZeros($value);
-        } catch (Throwable) {
-            return null;
-        }
+        $this->normalizeInputs();
+
+        $accountType = AccountType::tryFrom($this->type) ?? AccountType::Demo;
+
+        return $this->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'firmName' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+            'clientId' => [
+                'required',
+                'string',
+                'max:40',
+                Rule::unique(table: 'accounts', column: 'client_id')->ignore($this->accountId),
+            ],
+            'type' => [
+                'required',
+                Rule::enum(AccountType::class),
+            ],
+            'balance' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'dailyMaxDrawdownPercent' => [
+                Rule::requiredIf($accountType->isProp()),
+                'nullable',
+                'numeric',
+                'decimal:0,5',
+                'gt:0',
+                'lte:100',
+            ],
+            'maxDrawdownPercent' => [
+                Rule::requiredIf($accountType->isProp()),
+                'nullable',
+                'numeric',
+                'decimal:0,5',
+                'gt:0',
+                'lte:100',
+            ],
+            'targetPercent' => [
+                Rule::requiredIf($accountType->requiresTarget()),
+                'nullable',
+                'numeric',
+                'decimal:0,5',
+                'gt:0',
+                'lte:100',
+            ],
+        ]);
+    }
+
+    private function normalizeInputs(): void
+    {
+        $this->name = nullIfBlank(value: $this->name);
+        $this->firmName = nullIfBlank(value: $this->firmName);
+        $this->clientId = nullIfBlank(value: $this->clientId);
+        $this->balance = nullIfBlank(value: $this->balance);
+        $this->dailyMaxDrawdownPercent = nullIfBlankOrZero(value: $this->dailyMaxDrawdownPercent);
+        $this->maxDrawdownPercent = nullIfBlankOrZero(value: $this->maxDrawdownPercent);
+        $this->targetPercent = nullIfBlankOrZero(value: $this->targetPercent);
     }
 }

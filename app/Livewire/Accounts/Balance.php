@@ -19,11 +19,11 @@ final class Balance extends Component
 
     public string $type = 'deposit';
 
-    public string $amount = '';
+    public string|null $amount = null;
 
     public string $occurredAtLocal = '';
 
-    public string $note = '';
+    public string|null $note = null;
 
     public function mount(Account $account): void
     {
@@ -33,18 +33,12 @@ final class Balance extends Component
 
     public function save(RecordAccountTransactionAction $action): void
     {
-        $validated = $this->validate([
-            'type'            => ['required', Rule::enum(AccountTransactionType::class)],
-            'amount'          => ['required', 'numeric', 'decimal:0,10', 'gt:0'],
-            'occurredAtLocal' => ['required', 'string'],
-            'note'            => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $this->doValidation();
 
         try {
-            $amount = trimTrailingZeros($this->amount);
             $occurredAt = app(LocalDateTime::class)->toUtc($validated['occurredAtLocal']);
         } catch (Throwable) {
-            $this->addError(name: 'amount', message: 'Enter a valid amount and date.');
+            $this->addError(name: 'occurredAtLocal', message: 'Enter a valid date and time.');
 
             return;
         }
@@ -53,15 +47,46 @@ final class Balance extends Component
         $action->execute(
             account: $account,
             type: AccountTransactionType::from($validated['type']),
-            amount: $amount,
+            amount: $validated['amount'],
             occurredAt: $occurredAt,
-            note: trim((string) $this->note) ?: null,
+            note: $validated['note'],
         );
 
-        $this->amount = '';
-        $this->note = '';
+        $this->amount = null;
+        $this->note = null;
         $this->occurredAtLocal = app(LocalDateTime::class)->nowForInput();
         $this->dispatch('notify', message: 'Balance transaction recorded.', variant: 'success');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function doValidation(): array
+    {
+        $this->amount = nullIfBlank(value: $this->amount);
+        $this->note = $this->note === null ? null : nullIfBlank(value: $this->note);
+
+        return $this->validate([
+            'type' => [
+                'required',
+                Rule::enum(AccountTransactionType::class),
+            ],
+            'amount' => [
+                'required',
+                'numeric',
+                'decimal:0,10',
+                'gt:0',
+            ],
+            'occurredAtLocal' => [
+                'required',
+                'string',
+            ],
+            'note' => [
+                'nullable',
+                'string',
+                'max:1000',
+            ],
+        ]);
     }
 
     public function render(): View
